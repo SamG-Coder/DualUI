@@ -22,10 +22,10 @@ The median was **200 ms** with a range of 194 to 445 ms. The preceding version m
 
 | Asset | Raw bytes | Brotli bytes on the local server |
 | --- | ---: | ---: |
-| WASM | 7,988,649 | 2,425,715 |
+| WASM | 7,989,876 | 2,425,973 |
 | JS glue | 156,967 | 22,211 |
 
-GitHub Pages negotiates its own transfer encoding. The local server serves the Brotli companions when supported. The new controls added 50,878 bytes to the compressed WASM compared with the previous 2,374,837-byte build.
+GitHub Pages negotiates its own transfer encoding. The local server serves the Brotli companions when supported. The new controls added 51,136 bytes to the compressed WASM compared with the previous 2,374,837-byte build.
 
 ### Scrolling through 100,000 rows
 

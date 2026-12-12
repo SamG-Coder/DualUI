@@ -207,6 +207,19 @@ impl DualUi {
         let form = self.session.form.as_mut().unwrap();
         let w = r.width() - 40.;
         let area = rect(r.left() + 20., r.top() + 8., w, r.height() - 76.);
+        let send = rect(r.right() - 148., r.bottom() - 52., 128., 42.);
+        // A browser can deliver the last keystroke and a press on Apply in one pass.
+        // Let the focused text field consume the queued input before validation.
+        let applying = ui.input(|i| {
+            i.pointer.interact_pos().is_some_and(|p| send.contains(p))
+                && (i.pointer.primary_pressed() || i.pointer.primary_released())
+        });
+        let focus_policy = ui.ctx().options(|o| o.input_options.surrender_focus_on);
+        if applying {
+            ui.ctx().options_mut(|o| {
+                o.input_options.surrender_focus_on = egui::SurrenderFocusOn::Never
+            });
+        }
         let mut pane = child(ui, area, "inputs");
         ScrollArea::vertical()
             .id_salt(command)
@@ -244,12 +257,19 @@ impl DualUi {
                     ui.add_space(6.);
                 }
             });
-        let send = rect(r.right() - 148., r.bottom() - 52., 128., 42.);
+        if applying {
+            ui.ctx()
+                .options_mut(|o| o.input_options.surrender_focus_on = focus_policy);
+        }
         if self.session.can_submit() {
             if button(pal, ui, send, "submit", &submit, Icon::Check, true) {
                 *intent = Intent::Submit;
             }
         } else {
+            // egui hit-tests the previous frame. Keep the same target while disabled so
+            // input completing a field and a click arriving together reach the valid branch.
+            let disabled = ui.interact(send, ui.make_persistent_id("submit"), egui::Sense::click());
+            disabled.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, false, &submit));
             fill(ui, send, 7, pal.field);
             label(
                 ui,

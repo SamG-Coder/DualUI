@@ -163,3 +163,56 @@ fn worksheet_virtualizes_large_data_and_honours_motion_preference() {
     assert!(app.rows_painted() > 0 && app.rows_painted() < 22);
     assert_eq!(app.snapshot()["reducedMotion"], true);
 }
+
+#[test]
+fn completing_a_field_and_clicking_apply_in_the_same_pass_submits_once() {
+    use egui::{Event as InputEvent, Modifiers, PointerButton, pos2};
+    let ctx = egui::Context::default();
+    let spec = AppSpec::from_json(include_str!("../web/examples/credential.json")).unwrap();
+    let mut app = DualUi::new(&ctx, spec, Options::default()).unwrap();
+    app.session.invoke("credential");
+    app.session
+        .form
+        .as_mut()
+        .unwrap()
+        .values
+        .insert("confirm".into(), "true".into());
+    let clicks = |x, y| {
+        let pos = pos2(x, y);
+        let button = |pressed| InputEvent::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        vec![InputEvent::PointerMoved(pos), button(true), button(false)]
+    };
+    let mut render = |events| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1366., 850.),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut submitted = 0;
+        let mut out = ctx.run_ui(input, |ui| {
+            if matches!(app.show(ui), Some(Event::Command { .. })) {
+                submitted += 1;
+            }
+        });
+        out.textures_delta.clear();
+        submitted
+    };
+    for _ in 0..3 {
+        render(vec![]);
+    }
+    render(clicks(500., 382.));
+    assert_eq!(render(clicks(894., 540.)), 0);
+    render(clicks(500., 382.));
+    let mut events = vec![InputEvent::Text("Example".into())];
+    events.extend(clicks(894., 540.));
+    assert_eq!(render(events), 1);
+    assert_eq!(render(vec![]), 0);
+}
