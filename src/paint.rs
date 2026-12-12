@@ -142,6 +142,7 @@ pub fn hit(ui: &Ui, r: Rect, key: &str, name: &str) -> Response {
         .interact(r, ui.make_persistent_id(key), Sense::click())
         .on_hover_cursor(CursorIcon::PointingHand);
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, name));
+    crate::interaction::hint(&response, key, name, "");
     if response.has_focus() && !response.hovered() {
         outline(ui, r.shrink(1.), 5, ui.visuals().selection.stroke.color);
     }
@@ -149,7 +150,7 @@ pub fn hit(ui: &Ui, r: Rect, key: &str, name: &str) -> Response {
 }
 
 pub fn tool(ui: &Ui, r: Rect, key: &str, name: &str, glyph: Icon, color: Color) -> bool {
-    let resp = hit(ui, r, key, name).on_hover_text(name);
+    let resp = hit(ui, r, key, name);
     if resp.hovered() {
         fill(ui, r.shrink(3.), 6, ui.visuals().faint_bg_color);
     }

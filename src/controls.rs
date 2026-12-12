@@ -142,7 +142,7 @@ pub(crate) fn field(
         }
         Input::Select => {
             ui.spacing_mut().interact_size.y = 36.;
-            egui::ComboBox::from_id_salt(id)
+            let choice = egui::ComboBox::from_id_salt(id)
                 .width(w)
                 .selected_text(if value.is_empty() {
                     "Choose an option"
@@ -155,13 +155,15 @@ pub(crate) fn field(
                         ui.selectable_value(value, option.clone(), option);
                     }
                 });
+            interaction::hint(&choice.response, &f.id, &f.label, "Choose a value");
         }
         Input::Radio => {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 15.;
                 ui.spacing_mut().interact_size.y = 36.;
                 for option in &f.options {
-                    ui.radio_value(value, option.clone(), option);
+                    let radio = ui.radio_value(value, option.clone(), option);
+                    interaction::hint(&radio, &f.id, &f.label, option);
                 }
             });
         }
@@ -172,17 +174,36 @@ pub(crate) fn field(
                 ui.spacing_mut().slider_width = (w - 72.).max(45.);
                 ui.spacing_mut().interact_size.y = 36.;
                 let changed = if f.input == Input::Slider {
-                    ui.add(
+                    let slider = ui.add(
                         egui::Slider::new(&mut n, f.range())
                             .trailing_fill(true)
                             .handle_shape(egui::style::HandleShape::Circle),
-                    )
-                    .changed()
+                    );
+                    if slider.dragged() {
+                        interaction::inspect(
+                            ui,
+                            id,
+                            slider
+                                .interact_pointer_pos()
+                                .unwrap_or(slider.rect.center()),
+                            f.label.clone(),
+                            n.to_string(),
+                        );
+                    } else {
+                        interaction::hint(&slider, &f.id, &f.label, "Drag or type a value");
+                    }
+                    slider.changed()
                 } else {
                     let minus = ui.add_sized([40., 36.], egui::Button::new("−")).clicked();
-                    let drag = ui
-                        .add_sized([88., 36.], egui::DragValue::new(&mut n).range(f.range()))
-                        .changed();
+                    let amount =
+                        ui.add_sized([88., 36.], egui::DragValue::new(&mut n).range(f.range()));
+                    interaction::hint(
+                        &amount,
+                        &f.id,
+                        &f.label,
+                        "Drag horizontally or type a number",
+                    );
+                    let drag = amount.changed();
                     let plus = ui.add_sized([40., 36.], egui::Button::new("+")).clicked();
                     if minus {
                         n = n.saturating_sub(1).max(*f.range().start());
@@ -199,12 +220,18 @@ pub(crate) fn field(
         }
         _ => {
             let secret = f.input == Input::Password;
+            let picker = matches!(f.input, Input::Date | Input::Time | Input::Color);
+            if picker {
+                editors::picker(ui, id, w, f, value, pal);
+            }
+            if f.input == Input::Richtext {
+                editors::format_bar(ui, id, value);
+            }
             let mut reveal = false;
             if secret {
                 let start = ui.cursor().left_top();
                 let b = rect(start.x + w - 40., start.y, 40., 38.);
-                let eye = hit(ui, b, &format!("eye-{}", f.id), "Hold to reveal")
-                    .on_hover_text("Hold to reveal");
+                let eye = hit(ui, b, &format!("eye-{}", f.id), "Hold to reveal");
                 reveal = eye.is_pointer_button_down_on();
                 icon(
                     ui,
@@ -217,6 +244,8 @@ pub(crate) fn field(
             let hint = match f.input {
                 Input::Date => "YYYY-MM-DD",
                 Input::Time => "HH:MM",
+                Input::Color => "#RRGGBB",
+                Input::Masked => &f.mask,
                 _ => "",
             };
             let frame = Frame::NONE
@@ -224,7 +253,7 @@ pub(crate) fn field(
                 .corner_radius(6)
                 .fill(pal.surface)
                 .stroke((1., pal.rule));
-            let edit = if f.multiline {
+            let edit = if f.multiline || f.input == Input::Richtext {
                 TextEdit::multiline(value).desired_rows(5)
             } else {
                 TextEdit::singleline(value)
@@ -236,9 +265,42 @@ pub(crate) fn field(
                     .font(font(15., false))
                     .text_color(pal.ink)
                     .frame(frame)
-                    .desired_width(w - 20. - if secret { 42. } else { 0. }),
+                    .desired_width(w - 20. - if secret || picker { 42. } else { 0. }),
+            );
+            interaction::hint(
+                &response,
+                &f.id,
+                &f.label,
+                if secret {
+                    "Hold the eye to reveal"
+                } else {
+                    hint
+                },
             );
             text_menu(&response, value, secret);
+            if f.input == Input::Autocomplete {
+                editors::suggest(ui, id, &response, value, &f.options);
+            }
+            if f.input == Input::Richtext {
+                editors::preview(ui, value, pal);
+            }
+            if f.input == Input::Masked && response.changed() {
+                // Include automatic separators in the stored caret position before the next keystroke.
+                if let Some(mut state) = TextEdit::load_state(ui.ctx(), id)
+                    && let Some(mut range) = state.cursor.char_range()
+                {
+                    let mut prefix: String = value
+                        .chars()
+                        .take(usize::from(range.primary.index))
+                        .collect();
+                    editors::apply_mask(&mut prefix, &f.mask);
+                    range.primary.index = prefix.chars().count().into();
+                    range.secondary = range.primary;
+                    state.cursor.set_char_range(Some(range));
+                    state.store(ui.ctx(), id);
+                }
+                editors::apply_mask(value, &f.mask);
+            }
         }
     }
 }

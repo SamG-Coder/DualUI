@@ -344,5 +344,6 @@
   "chart": {
     "metric": "orders",
     "kind": "line"
-  }
+  },
+  "reorderable": true
 }

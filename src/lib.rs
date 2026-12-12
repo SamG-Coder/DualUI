@@ -5,9 +5,13 @@ mod charts;
 mod collections;
 mod controls;
 mod detail;
+mod editors;
+pub mod interaction;
+use interaction::DragSession;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 mod paint;
+mod planner;
 mod popups;
 mod properties;
 mod shell;
@@ -54,6 +58,14 @@ enum Overlay {
 
 #[derive(Default)]
 struct Local {
+    drag: DragSession,
+    splitter: Option<f32>,
+    planner: planner::Planner,
+    dock: usize,
+    tabs: Vec<String>,
+    last_tab: String,
+    quick_item: Option<String>,
+    edge_origin: Option<egui::Pos2>,
     sheet: worksheet::Sheet,
     chart: charts::ChartState,
     reduced_motion: bool,
@@ -78,7 +90,15 @@ enum Intent {
     Navigate(String),
     Command(String),
     Open(usize),
+    OpenTab(String),
     ActOn(String, String),
+    Reorder(String, String, bool),
+    ResetColumns,
+    ClearSort,
+    Then(String),
+    ColumnFilter(String, String),
+    Group(Option<String>),
+    Refresh,
     Edit(Vec<CellEdit>),
     Undo,
     Filter(Scope),
@@ -110,6 +130,7 @@ impl DualUi {
         let palette = Palette::resolve(theme, ctx);
         let session = Session::new(spec)?;
         setup(ctx);
+        interaction::configure(ctx, &session.spec().tooltips);
         palette.apply(ctx);
         Ok(Self {
             theme,
@@ -140,8 +161,17 @@ impl DualUi {
         self.density = density;
         self.ctx.request_repaint();
     }
+    pub fn cancel_interaction(&mut self) {
+        self.local.drag.cancel();
+        self.local.chart.cancel();
+        self.local.edge_origin = None;
+        self.ctx.stop_dragging();
+        self.ctx.request_repaint();
+    }
     pub fn set_platform(&mut self, platform: Platform) {
         self.options.platform = platform;
+        self.cancel_interaction();
+        self.local.splitter = None;
         self.local.overlay = Overlay::None;
         self.ctx.request_repaint();
     }
@@ -153,12 +183,20 @@ impl DualUi {
 
     pub fn upsert(&mut self, item: Item) -> Result<(), String> {
         self.session.upsert(item)?;
+        self.local.sheet.clear_selection();
         self.local.sheet.totals = None;
         self.local.sheet.undo.clear();
         self.ctx.request_repaint();
         Ok(())
     }
 
+    pub fn upsert_many(&mut self, items: Vec<Item>) -> Result<(), String> {
+        self.session.upsert_many(items)?;
+        self.local.sheet.clear_selection();
+        self.local.sheet.undo.clear();
+        self.ctx.request_repaint();
+        Ok(())
+    }
     pub fn rows_painted(&self) -> usize {
         self.local.rows_painted
     }
@@ -168,6 +206,12 @@ impl DualUi {
     pub fn snapshot(&self) -> serde_json::Value {
         let s = &self.session;
         serde_json::json!({
+            "secondary":s.secondary(),"filters":s.column_filters(),"group":s.grouping(),
+            "cellRange":self.local.sheet.selection,"table":self.local.sheet.phone,
+            "actions":matches!(self.local.overlay,Overlay::Commands),
+            "inspecting":self.local.chart.inspecting, "chartStart":self.local.chart.start,"chartZoom":self.local.chart.zoom,
+            "drag":self.local.drag.snapshot(), "tooltip":interaction::visible_hint(&self.ctx),
+            "paneWidth":self.local.splitter,"dock":self.local.dock,"tabs":self.local.tabs,"schedule":self.local.planner.mode,
             "reducedMotion":self.local.reduced_motion, "checked":self.local.sheet.checked.len(),
             "columnWidths":self.local.sheet.widths, "columns":self.local.sheet.order,
             "chart":self.local.chart.kind.or(s.spec().chart.as_ref().map(|c|c.kind)),
@@ -213,7 +257,44 @@ impl DualUi {
         let r = ui.max_rect();
         self.plan = Plan::resolve(self.options.platform, self.options.phone, r.width());
         let mut intent = Intent::None;
+        interaction::begin_hints(ui.ctx());
+        self.local.drag.begin(ui.ctx());
         let active = self.session.form.is_none() && matches!(self.local.overlay, Overlay::None);
+        if active {
+            self.local.quick_item = None;
+            if ui.input_mut(|i| i.consume_key(egui::Modifiers::SHIFT, Key::F10))
+                && self.session.selected().is_some()
+            {
+                self.local.overlay = Overlay::Commands;
+                self.ctx.request_repaint();
+            }
+            if self.plan.layout == Layout::Stack {
+                if ui.input(|i| i.pointer.primary_pressed()) {
+                    self.local.edge_origin = ui.input(|i| i.pointer.press_origin());
+                }
+                if ui.input(|i| i.pointer.primary_released())
+                    && self.local.drag.object().is_none()
+                    && let Some(start) = self.local.edge_origin.take()
+                    && let Some(end) = self.local.drag.pointer()
+                {
+                    let delta = end - start;
+                    if self.session.is_open()
+                        && start.x < 32.
+                        && delta.x > 65.
+                        && delta.y.abs() < 50.
+                    {
+                        intent = Intent::Back;
+                    }
+                    if !self.session.is_open()
+                        && start.y < 115.
+                        && delta.y > 85.
+                        && delta.x.abs() < 46.
+                    {
+                        intent = Intent::Refresh;
+                    }
+                }
+            }
+        }
         if active && self.local.sheet.editor.is_none() && !self.ctx.egui_wants_keyboard_input() {
             if self
                 .ctx
@@ -233,7 +314,15 @@ impl DualUi {
                     current.saturating_sub(1)
                 };
                 if next < self.session.len() {
-                    intent = Intent::Open(next);
+                    if self.ctx.input(|i| i.events.iter().any(|e|matches!(e,egui::Event::Key{key:Key::ArrowUp|Key::ArrowDown,pressed:true,modifiers,..} if modifiers.alt)))
+                        && self.session.spec().reorderable
+                        && let (Some(a), Some(b)) =
+                            (self.session.row(current), self.session.row(next))
+                    {
+                        intent = Intent::Reorder(a.id.clone(), b.id.clone(), next > current);
+                    } else {
+                        intent = Intent::Open(next);
+                    }
                     self.local.scroll_to = Some(next);
                 }
             }
@@ -249,9 +338,14 @@ impl DualUi {
                 plan: self.plan,
                 options: self.options,
             };
-            view.shell(ui, r)
+            let surface = view.shell(ui, r);
+            if active {
+                view.drop_overlay(ui, surface);
+            }
+            surface
         };
         self.overlays(ui, surface, &mut intent);
+        interaction::end_hints(ui.ctx(), self.palette, self.local.drag.object().is_some());
         self.apply(intent)
     }
 
@@ -266,6 +360,7 @@ impl DualUi {
         }
         if matches!(intent, Intent::Edit(_) | Intent::Undo) {
             self.local.sheet.totals = None;
+            self.local.sheet.selection = None;
         }
         if matches!(
             intent,
@@ -282,6 +377,39 @@ impl DualUi {
             self.local.sheet.undo.clear();
         }
         match intent {
+            Intent::Reorder(item, target, after) => {
+                self.local.sheet.clear_selection();
+                return self.session.reorder(&item, &target, after);
+            }
+            Intent::Refresh => {
+                self.local.reset_scroll = true;
+                return Some(Event::Refresh {
+                    view: self.session.view().id.clone(),
+                });
+            }
+            Intent::ResetColumns => {
+                self.session.reset_columns();
+                self.local.sheet.clear_selection();
+                self.local.reset_scroll = true;
+            }
+            Intent::ClearSort => {
+                self.session.clear_sort();
+                self.local.sheet.clear_selection();
+            }
+            Intent::Then(k) => {
+                let _ = self.session.then_by(&k);
+                self.local.sheet.clear_selection();
+            }
+            Intent::ColumnFilter(k, v) => {
+                let _ = self.session.filter_column(&k, &v);
+                self.local.sheet.clear_selection();
+                self.local.reset_scroll = true;
+            }
+            Intent::Group(k) => {
+                let _ = self.session.group_by(k.as_deref());
+                self.local.sheet.clear_selection();
+                self.local.reset_scroll = true;
+            }
             Intent::Edit(edits) => match self.session.edit_cells(&edits) {
                 Ok((event, undo)) => {
                     self.local.sheet.undo = undo;
@@ -305,6 +433,7 @@ impl DualUi {
                 }
             }
             Intent::ActOn(i, id) => {
+                self.local.overlay = Overlay::None;
                 return self.session.invoke_on(&i, &id);
             }
             Intent::None => {}
@@ -324,12 +453,38 @@ impl DualUi {
                 self.session.filter(scope);
                 self.local.reset_scroll = true;
             }
-            Intent::Open(i) => return self.session.open(i),
+            Intent::OpenTab(id) => {
+                if !(0..self.session.len())
+                    .any(|row| self.session.row(row).is_some_and(|it| it.id == id))
+                {
+                    let view = self
+                        .session
+                        .spec()
+                        .views
+                        .iter()
+                        .find(|v| self.session.item(&id).is_some_and(|it| v.matches(it)))
+                        .map(|v| v.id.clone())?;
+                    self.local.search.clear();
+                    self.session.navigate(&view);
+                    self.session.search(String::new());
+                    self.session.filter(Scope::All);
+                }
+                let row = (0..self.session.len())
+                    .find(|row| self.session.row(*row).is_some_and(|it| it.id == id))?;
+                self.local.scroll_to = Some(row);
+                return self.session.open(row);
+            }
+            Intent::Open(i) => {
+                self.local.overlay = Overlay::None;
+                return self.session.open(i);
+            }
             Intent::Reverse => {
+                self.local.sheet.selection = None;
                 self.session.reverse();
                 self.local.reset_scroll = true;
             }
             Intent::Sort(key) => {
+                self.local.sheet.selection = None;
                 let _ = self.session.sort_by(&key);
                 self.local.reset_scroll = true;
             }

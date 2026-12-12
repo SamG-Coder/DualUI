@@ -501,5 +501,6 @@
   "chart": {
     "metric": "projection",
     "kind": "bar"
-  }
+  },
+  "reorderable": true
 }

@@ -1,0 +1,439 @@
+{
+  "account": "Alex Morgan",
+  "search_hint": "Search pricing workbook",
+  "theme": "forest",
+  "name": "Pricing",
+  "views": [
+    {
+      "id": "all",
+      "label": "All items",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "g0",
+      "label": "Retail",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "g1",
+      "label": "Trade",
+      "icon": "circle-dot",
+      "tone": "teal",
+      "count": "total",
+      "group": "Groups"
+    }
+  ],
+  "properties": [
+    {
+      "id": "qty",
+      "label": "Quantity"
+    },
+    {
+      "id": "rate",
+      "label": "Unit price"
+    },
+    {
+      "id": "gross",
+      "label": "Subtotal"
+    },
+    {
+      "id": "cost",
+      "label": "Costs"
+    },
+    {
+      "id": "margin",
+      "label": "Margin"
+    },
+    {
+      "id": "owner",
+      "label": "Buyer"
+    }
+  ],
+  "reorderable": true,
+  "grid": {
+    "editable": [
+      "qty",
+      "rate",
+      "cost",
+      "owner"
+    ],
+    "formulas": [
+      {
+        "column": "gross",
+        "op": "multiply",
+        "left": "qty",
+        "right": "rate",
+        "prefix": "$"
+      },
+      {
+        "column": "margin",
+        "op": "subtract",
+        "left": "gross",
+        "right": "cost",
+        "prefix": "$"
+      }
+    ],
+    "rules": [
+      {
+        "column": "margin",
+        "below": 0,
+        "tone": "rose"
+      },
+      {
+        "column": "margin",
+        "above": 500,
+        "tone": "teal"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "id": "xlsx",
+      "placement": "create",
+      "icon": "download",
+      "label": "Export XLSX"
+    }
+  ],
+  "tooltips": {
+    "qty": "Drag the fill handle down to repeat a quantity",
+    "margin": "Subtotal less costs",
+    "gross": "Quantity multiplied by unit price"
+  },
+  "items": [
+    {
+      "id": "part-0",
+      "title": "Display stand",
+      "byline": "Retail",
+      "tone": "blue",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 6,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 38,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 280,
+          "prefix": "$"
+        },
+        "owner": "Jordan Lee"
+      }
+    },
+    {
+      "id": "part-1",
+      "title": "Counter sign",
+      "byline": "Trade",
+      "tone": "teal",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 23,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 61,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 499,
+          "prefix": "$"
+        },
+        "owner": "Sam Patel"
+      }
+    },
+    {
+      "id": "part-2",
+      "title": "Sample box",
+      "byline": "Retail",
+      "tone": "violet",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 40,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 84,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 718,
+          "prefix": "$"
+        },
+        "owner": "Maya Davis"
+      }
+    },
+    {
+      "id": "part-3",
+      "title": "Desk mat",
+      "byline": "Trade",
+      "tone": "rose",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 17,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 107,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 937,
+          "prefix": "$"
+        },
+        "owner": "Alex Morgan"
+      }
+    },
+    {
+      "id": "part-4",
+      "title": "Media kit",
+      "byline": "Retail",
+      "tone": "indigo",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 34,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 130,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 1156,
+          "prefix": "$"
+        },
+        "owner": "Jamie Chen"
+      }
+    },
+    {
+      "id": "part-5",
+      "title": "Travel case",
+      "byline": "Trade",
+      "tone": "amber",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 11,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 38,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 385,
+          "prefix": "$"
+        },
+        "owner": "Drew Park"
+      }
+    },
+    {
+      "id": "part-6",
+      "title": "Lighting rail",
+      "byline": "Retail",
+      "tone": "green",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 28,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 61,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 604,
+          "prefix": "$"
+        },
+        "owner": "Taylor Bell"
+      }
+    },
+    {
+      "id": "part-7",
+      "title": "Storage tray",
+      "byline": "Trade",
+      "tone": "blue",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 45,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 84,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 823,
+          "prefix": "$"
+        },
+        "owner": "Jordan Lee"
+      }
+    },
+    {
+      "id": "part-8",
+      "title": "Demo tablet",
+      "byline": "Retail",
+      "tone": "teal",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 22,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 107,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 1042,
+          "prefix": "$"
+        },
+        "owner": "Sam Patel"
+      }
+    },
+    {
+      "id": "part-9",
+      "title": "Speaker set",
+      "byline": "Trade",
+      "tone": "violet",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 39,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 130,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 1261,
+          "prefix": "$"
+        },
+        "owner": "Maya Davis"
+      }
+    },
+    {
+      "id": "part-10",
+      "title": "Printed guide",
+      "byline": "Retail",
+      "tone": "rose",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 16,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 38,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 490,
+          "prefix": "$"
+        },
+        "owner": "Alex Morgan"
+      }
+    },
+    {
+      "id": "part-11",
+      "title": "USB hub",
+      "byline": "Trade",
+      "tone": "indigo",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 33,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 61,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 709,
+          "prefix": "$"
+        },
+        "owner": "Jamie Chen"
+      }
+    },
+    {
+      "id": "part-12",
+      "title": "Wall mount",
+      "byline": "Retail",
+      "tone": "amber",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 10,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 84,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 928,
+          "prefix": "$"
+        },
+        "owner": "Drew Park"
+      }
+    },
+    {
+      "id": "part-13",
+      "title": "Safety case",
+      "byline": "Trade",
+      "tone": "green",
+      "bucket": "g1",
+      "values": {
+        "qty": {
+          "number": 27,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 107,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 1147,
+          "prefix": "$"
+        },
+        "owner": "Taylor Bell"
+      }
+    },
+    {
+      "id": "part-14",
+      "title": "Display cable",
+      "byline": "Retail",
+      "tone": "blue",
+      "bucket": "g0",
+      "values": {
+        "qty": {
+          "number": 44,
+          "prefix": ""
+        },
+        "rate": {
+          "number": 130,
+          "prefix": "$"
+        },
+        "cost": {
+          "number": 376,
+          "prefix": "$"
+        },
+        "owner": "Jordan Lee"
+      }
+    }
+  ]
+}

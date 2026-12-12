@@ -8,9 +8,9 @@
 
 [![CI](https://github.com/SamG-Coder/DualUI/actions/workflows/ci.yml/badge.svg)](https://github.com/SamG-Coder/DualUI/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-1d63ce)](LICENSE)
-[![Examples](https://img.shields.io/badge/live_examples-34-04775c)](https://samg-coder.github.io/DualUI/)
+[![Examples](https://img.shields.io/badge/live_examples-40-04775c)](https://samg-coder.github.io/DualUI/)
 
-[**Explore the portfolio**](https://samg-coder.github.io/DualUI/) · [Example guide](docs/examples.md) · [Integration](docs/integration.md) · [Controls](docs/controls.md) · [Themes](docs/themes.md) · [Performance](PERFORMANCE.md)
+[**Explore the portfolio**](https://samg-coder.github.io/DualUI/) · [**Open Studio**](https://samg-coder.github.io/DualUI/studio.html) · [Example guide](docs/examples.md) · [Integration](docs/integration.md) · [Controls](docs/controls.md) · [Themes](docs/themes.md) · [Performance](PERFORMANCE.md)
 
 [![Projects on desktop and iOS](previews/portfolio.png)](https://samg-coder.github.io/DualUI/app.html?example=projects)
 
@@ -19,6 +19,11 @@
 Define a collection, its properties, the commands people can use and the transitions between states. Dual UI chooses the presentation for the available space. Select a record in the [project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects), sort by progress and switch to iOS or Android. The open task follows you into a touch-sized detail view.
 
 ## Try the shared controls
+
+- [Inspect a donut chart](https://samg-coder.github.io/DualUI/app.html?example=mix) with a mouse or finger. Drag outside the ring to move the underlying record. On a phone, drag a row by its grip or swipe left for actions.
+- [Plan a release](https://samg-coder.github.io/DualUI/app.html?example=planner) across Gantt, day, week, month and table views. Drop a bar on a new date or resize its end.
+- [Try the pricing workbook](https://samg-coder.github.io/DualUI/app.html?example=workbook) for chained formulas, conditional formatting, range selection, fill handles and XLSX export.
+- [Open Studio](https://samg-coder.github.io/DualUI/studio.html) to customise an example, rearrange navigation or columns, preview a phone layout, and save your model. The JSON pane uses the same Rust validator as the library.
 
 - [Edit a forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) and watch the chart update. Switch between line, bar and donut charts, or pick a point to inspect its record.
 - [Open a worksheet](https://samg-coder.github.io/DualUI/app.html?example=production), resize and reorder columns, select rows with Shift, or paste a range and undo it. The desktop grid shares data with the phone list.
@@ -29,7 +34,7 @@ The [control reference](docs/controls.md) includes a complete JSON example, even
 
 ## Example portfolio
 
-The [34 live examples](docs/examples.md) use fictional data and run in memory. Each includes a short exercise, the JSON specification and controls for changing the theme. A WebGPU browser is required for interactive examples. The gallery and source files work without it.
+The [40 live examples](docs/examples.md) use fictional data and run in memory. Each includes a short exercise, the JSON specification and controls for changing the theme. A WebGPU browser is required for interactive examples. The gallery and source files work without it.
 
 | [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) | [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) |
 | --- | --- |
@@ -45,14 +50,14 @@ The [34 live examples](docs/examples.md) use fictional data and run in memory. E
 
 | Area | Examples |
 | --- | --- |
-| Controls & analytics | [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) · [Production worksheet](https://samg-coder.github.io/DualUI/app.html?example=production) · [Demand trends](https://samg-coder.github.io/DualUI/app.html?example=traffic) · [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) · [Password field](https://samg-coder.github.io/DualUI/app.html?example=credential) · [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) |
-| Workplace | [Mail](https://samg-coder.github.io/DualUI/app.html?example=mail&theme=light) · [Project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects&theme=light) · [Team calendar](https://samg-coder.github.io/DualUI/app.html?example=calendar&theme=forest) · [Document library](https://samg-coder.github.io/DualUI/app.html?example=documents&theme=plum) |
+| Controls & analytics | [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) · [Production worksheet](https://samg-coder.github.io/DualUI/app.html?example=production) · [Demand trends](https://samg-coder.github.io/DualUI/app.html?example=traffic) · [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) · [Password field](https://samg-coder.github.io/DualUI/app.html?example=credential) · [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) · [Event editor](https://samg-coder.github.io/DualUI/app.html?example=editors) · [Live throughput](https://samg-coder.github.io/DualUI/app.html?example=comparison) |
+| Workplace | [Mail](https://samg-coder.github.io/DualUI/app.html?example=mail&theme=light) · [Project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects&theme=light) · [Team calendar](https://samg-coder.github.io/DualUI/app.html?example=calendar&theme=forest) · [Document library](https://samg-coder.github.io/DualUI/app.html?example=documents&theme=plum) · [Document workspace](https://samg-coder.github.io/DualUI/app.html?example=workspace) |
 | Sales & service | [Sales pipeline](https://samg-coder.github.io/DualUI/app.html?example=pipeline&theme=dark) · [Support desk](https://samg-coder.github.io/DualUI/app.html?example=support&theme=light) · [Subscriptions](https://samg-coder.github.io/DualUI/app.html?example=renewals&theme=plum) · [Customer directory](https://samg-coder.github.io/DualUI/app.html?example=contacts&theme=forest) |
-| Finance | [Expense approvals](https://samg-coder.github.io/DualUI/app.html?example=expenses&theme=forest) · [Invoice matching](https://samg-coder.github.io/DualUI/app.html?example=invoices&theme=forest) · [Budget monitor](https://samg-coder.github.io/DualUI/app.html?example=budgets&theme=plum) · [Purchase orders](https://samg-coder.github.io/DualUI/app.html?example=purchase&theme=light) |
-| Operations | [Inventory control](https://samg-coder.github.io/DualUI/app.html?example=stock&theme=dark) · [Order fulfilment](https://samg-coder.github.io/DualUI/app.html?example=orders&theme=forest) · [Field dispatch](https://samg-coder.github.io/DualUI/app.html?example=dispatch&theme=plum) · [Quality inspections](https://samg-coder.github.io/DualUI/app.html?example=quality&theme=light) |
+| Finance | [Expense approvals](https://samg-coder.github.io/DualUI/app.html?example=expenses&theme=forest) · [Invoice matching](https://samg-coder.github.io/DualUI/app.html?example=invoices&theme=forest) · [Budget monitor](https://samg-coder.github.io/DualUI/app.html?example=budgets&theme=plum) · [Purchase orders](https://samg-coder.github.io/DualUI/app.html?example=purchase&theme=light) · [Pricing workbook](https://samg-coder.github.io/DualUI/app.html?example=workbook) |
+| Operations | [Inventory control](https://samg-coder.github.io/DualUI/app.html?example=stock&theme=dark) · [Order fulfilment](https://samg-coder.github.io/DualUI/app.html?example=orders&theme=forest) · [Field dispatch](https://samg-coder.github.io/DualUI/app.html?example=dispatch&theme=plum) · [Quality inspections](https://samg-coder.github.io/DualUI/app.html?example=quality&theme=light) · [Resource planner](https://samg-coder.github.io/DualUI/app.html?example=planner) |
 | People | [Recruitment](https://samg-coder.github.io/DualUI/app.html?example=hiring&theme=plum) · [Leave requests](https://samg-coder.github.io/DualUI/app.html?example=leave&theme=forest) · [Onboarding](https://samg-coder.github.io/DualUI/app.html?example=onboarding&theme=dark) · [Timesheets](https://samg-coder.github.io/DualUI/app.html?example=time&theme=light) |
 | IT & governance | [Incident response](https://samg-coder.github.io/DualUI/app.html?example=incidents&theme=dark) · [Asset register](https://samg-coder.github.io/DualUI/app.html?example=assets&theme=plum) · [Access reviews](https://samg-coder.github.io/DualUI/app.html?example=access&theme=contrast) · [Audit review](https://samg-coder.github.io/DualUI/app.html?example=audit&theme=light) |
-| Data management | [100,000 records](https://samg-coder.github.io/DualUI/app.html?example=scale&theme=dark) · [Import review](https://samg-coder.github.io/DualUI/app.html?example=import&theme=forest) · [Report export](https://samg-coder.github.io/DualUI/app.html?example=report&theme=light) · [Sync conflicts](https://samg-coder.github.io/DualUI/app.html?example=conflicts&theme=plum) |
+| Data management | [100,000 records](https://samg-coder.github.io/DualUI/app.html?example=scale&theme=dark) · [Import review](https://samg-coder.github.io/DualUI/app.html?example=import&theme=forest) · [Report export](https://samg-coder.github.io/DualUI/app.html?example=report&theme=light) · [Sync conflicts](https://samg-coder.github.io/DualUI/app.html?example=conflicts&theme=plum) · [Account explorer](https://samg-coder.github.io/DualUI/app.html?example=worker) |
 
 ## Quick start
 

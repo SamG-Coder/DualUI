@@ -13,7 +13,8 @@ export interface View {
   tone?: Tone;
 }
 export interface Field {
-  input?: "text" | "positive" | "email" | "password" | "slider" | "stepper" | "switch" | "checkbox" | "radio" | "select" | "date" | "time";
+  input?: "text" | "positive" | "email" | "password" | "slider" | "stepper" | "switch" | "checkbox" | "radio" | "select" | "date" | "time" | "autocomplete" | "masked" | "color" | "richtext";
+  mask?: string;
   property?: string;
   options?: string[];
   min?: number;
@@ -28,6 +29,7 @@ export interface Field {
 export type Value = string | { label: string; tone: Tone } | { percent: number } | {number:number;prefix?:string;suffix?:string};
 export interface Command {
   from?: string[];
+  drop_target?: boolean;
   id: string;
   label: string;
   icon?: string;
@@ -52,10 +54,18 @@ export interface Item {
   values?: Record<string, Value>;
   deck?: {name:string; brand:string; slides: {title:string; subtitle:string}[]};
 }
-export type ChartKind = "line" | "bar" | "donut";
+export type ChartKind = "line" | "bar" | "donut" | "multi" | "stacked" | "scatter";
 export interface AppSpec {
   chart?: {metric:string; kind?: ChartKind};
-  grid?: {editable?: string[]};
+  grid?: {
+    editable?: string[];
+    formulas?: {column:string; left:string; right:string; op:"add"|"subtract"|"multiply"|"divide"; prefix?:string}[];
+    rules?: {column:string; above?:number; below?:number; tone:Tone}[];
+  };
+  schedule?: {date:string; time:string; duration:string; resource:string};
+  workspace?: boolean;
+  reorderable?: boolean;
+  tooltips?: Record<string,string>;
   theme?: Theme;
   density?: Density;
   presentation?: Presentation;
@@ -68,10 +78,27 @@ export interface AppSpec {
   items?: Item[];
 }
 export type DualEvent = {kind:"edit"; items:string[]}
+  | {kind:"reorder"; item:string; target:string; after:boolean}
+  | {kind:"refresh"; view:string}
   | {kind:"navigate"; view:string}
   | {kind:"open"; item:string}
   | {kind:"command"; action:string; item:string|null; values:Record<string,string>};
 export interface Snapshot {
+  drag:{kind:string; id:string; target:string|null; allowed:boolean}|null;
+  tooltip:string|null;
+  inspecting:string|null;
+  actions:boolean;
+  table:boolean;
+  schedule:number;
+  dock:number;
+  tabs:string[];
+  chartZoom:number;
+  chartStart:number;
+  paneWidth:number|null;
+  filters:Record<string,string>;
+  secondary:[string,boolean][];
+  group:string|null;
+  cellRange:[number,number,number,number]|null;
   reducedMotion:boolean;
   checked:number;
   columns:string[];
@@ -103,12 +130,15 @@ export interface Host {
   item(id:string): Item|null;
   rows(): Item[];
   setPlatform(platform:Platform):void;
+  load(spec:AppSpec):void;
+  upsertMany(items:Item[]):void;
   upsert(item:Item):void;
   notify(message:string):void;
   snapshot():Snapshot;
   destroy():void;
 }
 export interface Options {
+  haptics?:boolean;
   reducedMotion?:boolean;
   theme?: Theme;
   density?: Density;

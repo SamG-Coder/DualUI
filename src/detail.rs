@@ -125,9 +125,11 @@ impl Render<'_> {
                 }
                 y = self.facts(ui, rect(left, y, width, 0.), item);
                 let fs = if mobile { 16. } else { 15. };
+                let rich=self.s.spec().commands.iter().any(|c|matches!(&c.effect,Effect::Form{fields,..} if fields.iter().any(|f|f.input==Input::Richtext && matches!(f.source,Source::Body))));
                 for p in item.body.split("\n\n") {
-                    let mut job = LayoutJob::simple(p.into(), font(fs, false), pal.body, width);
-                    job.sections[0].format.line_height = Some(fs * 1.53);
+                    let mut job = if rich{editors::rich_job(p,pal,fs)}else{LayoutJob::simple(p.into(), font(fs, false), pal.body, width)};
+                    job.wrap.max_width=width;
+                    for section in &mut job.sections{section.format.line_height=Some(fs*1.53)}
                     let text = ui.painter().layout_job(job);
                     let h = text.size().y;
                     ui.painter().galley(pos2(left, y), text, pal.body);

@@ -51,6 +51,32 @@ impl Render<'_> {
             vline(&main, list.left() - 1., list.top(), list.height());
         }
         if !self.stacked() {
+            let workspace = self.s.spec().workspace;
+            if workspace {
+                self.workspace_bar(&main, rect(list.left(), list.top(), list.width(), 46.));
+                list.min.y += 46.;
+            }
+            let left = workspace && self.state.dock == 1;
+            if workspace && self.state.dock == 2 {
+                self.list(&mut main, list);
+                let mut open = true;
+                egui::Window::new("Inspector")
+                    .id(egui::Id::unique("inspector"))
+                    .open(&mut open)
+                    .default_pos(list.left_top() + vec2(list.width() * 0.48, 18.))
+                    .default_size(vec2(435., 490.))
+                    .min_size(vec2(300., 240.))
+                    .resizable(true)
+                    .show(ui.ctx(), |ui| {
+                        let r = ui.available_rect_before_wrap();
+                        ui.allocate_space(r.size());
+                        self.detail(ui, r);
+                    });
+                if !open {
+                    self.state.dock = 0
+                }
+                return surface;
+            }
             let w = if self.worksheet_enabled() {
                 if self.state.sheet.details && list.width() > 800. {
                     list.width() - 350.
@@ -68,17 +94,64 @@ impl Render<'_> {
             } else {
                 (r.width() * 0.39).clamp(308., 364.)
             };
-            list.max.x = list.min.x + w.round();
+            let w = if w < list.width() {
+                self.state
+                    .splitter
+                    .unwrap_or(w)
+                    .clamp(270., (list.width() - 285.).max(270.))
+            } else {
+                w
+            };
+            let full = list;
+            if left {
+                list.min.x = list.max.x - w.round()
+            } else {
+                list.max.x = list.min.x + w.round()
+            }
+            let split_x = if left { list.left() - 1. } else { list.right() };
             let detail = rect(
-                list.right() + 1.,
-                surface.top(),
-                surface.right() - list.right() - 1.,
-                surface.height(),
+                if left { full.left() } else { split_x + 1. },
+                list.top(),
+                full.width() - w.round() - 1.,
+                list.height(),
             );
             self.list(&mut main, list);
             if detail.width() > 1. {
                 self.detail(&mut main, detail);
-                vline(&main, list.right(), list.top(), list.height());
+                vline(&main, split_x, list.top(), list.height());
+                let divider = rect(split_x - 4., list.top(), 9., list.height());
+                let split = main
+                    .interact(
+                        divider,
+                        main.make_persistent_id("splitter"),
+                        egui::Sense::click_and_drag(),
+                    )
+                    .on_hover_cursor(egui::CursorIcon::ResizeHorizontal);
+                interaction::hint(
+                    &split,
+                    "splitter",
+                    "Resize panes",
+                    "Drag the divider or double-click to reset",
+                );
+                if split.dragged() {
+                    self.state.splitter = Some(
+                        (w + split.drag_delta().x * if left { -1. } else { 1. })
+                            .clamp(270., (full.width() - 285.).max(270.)),
+                    );
+                }
+                if split.double_clicked() {
+                    self.state.splitter = None;
+                }
+                fill(
+                    &main,
+                    rect(split_x - 1., list.center().y - 20., 3., 40.),
+                    2,
+                    if split.dragged() || split.hovered() {
+                        pal.accent
+                    } else {
+                        pal.muted
+                    },
+                );
             }
         } else if self.s.is_open() {
             self.detail(&mut main, surface);
@@ -86,6 +159,110 @@ impl Render<'_> {
             self.list(&mut main, list);
         }
         surface
+    }
+
+    fn workspace_bar(&mut self, ui: &Ui, r: Rect) {
+        let p = self.palette;
+        fill(ui, r, 0, p.soft);
+        let selected = self
+            .s
+            .selected()
+            .map(|it| it.id.as_str())
+            .unwrap_or_default();
+        let tabs = &mut self.state.tabs;
+        if self.state.last_tab != selected {
+            self.state.last_tab = selected.into();
+            if !selected.is_empty() && !tabs.iter().any(|id| id == selected) {
+                tabs.push(selected.into())
+            }
+        }
+        let limit = ((r.width() - 155.) / 124.).floor().clamp(1., 7.) as usize;
+        if tabs.len() > limit {
+            let keep = selected.to_owned();
+            tabs.retain(|x| x != selected);
+            if !keep.is_empty() {
+                tabs.push(keep)
+            }
+            tabs.drain(..tabs.len().saturating_sub(limit));
+        }
+        let w = ((r.width() - 155.) / (tabs.len().max(1) as f32)).min(216.);
+        let mut close = None;
+        for (i, id) in tabs.iter().enumerate() {
+            if let Some(it) = self.s.item(id) {
+                let b = rect(r.left() + 7. + w * i as f32, r.top() + 4., w - 3., 42.);
+                let title = rect(b.left() + 9., b.top(), b.width() - 42., b.height());
+                let resp = hit(ui, title, &format!("tab-{id}"), &it.title);
+                if selected == id || resp.hovered() {
+                    fill(ui, b, 5, p.surface)
+                }
+                if selected == id {
+                    fill(
+                        ui,
+                        rect(b.left(), b.bottom() - 3., b.width(), 3.),
+                        1,
+                        p.accent,
+                    )
+                }
+                line(ui, title, &it.title, 13., selected == id, p.ink);
+                if resp.clicked() {
+                    if let Some(row) = (0..self.s.len())
+                        .find(|row| self.s.row(*row).is_some_and(|it| it.id == *id))
+                    {
+                        *self.intent = Intent::Open(row);
+                        self.state.scroll_to = Some(row);
+                    } else {
+                        *self.intent = Intent::OpenTab(id.clone())
+                    }
+                }
+                if tabs.len() > 1
+                    && tool(
+                        ui,
+                        rect(b.right() - 32., b.top() + 5., 32., 32.),
+                        &format!("close-{id}"),
+                        "Close tab",
+                        Icon::X,
+                        p.sub,
+                    )
+                {
+                    close = Some(i)
+                }
+            }
+        }
+        if let Some(i) = close {
+            let gone = tabs.remove(i);
+            if gone == selected {
+                *self.intent = Intent::OpenTab(tabs[i.min(tabs.len() - 1)].clone())
+            }
+        }
+        for (i, (name, g)) in [
+            ("Dock right", Icon::PanelRight),
+            ("Dock left", Icon::PanelLeft),
+            ("Float inspector", Icon::PanelsTopLeft),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let b = rect(r.right() - 137. + i as f32 * 43., r.top() + 3., 41., 40.);
+            if self.state.dock == i {
+                fill(ui, b, 6, p.tint)
+            }
+            if tool(
+                ui,
+                b,
+                name,
+                name,
+                g,
+                if self.state.dock == i {
+                    p.accent
+                } else {
+                    p.sub
+                },
+            ) {
+                self.state.dock = i;
+                ui.ctx().request_repaint()
+            }
+        }
+        hline(ui, r.left(), r.bottom(), r.width());
     }
 
     fn topbar(&mut self, ui: &mut Ui, r: Rect, preview: bool) {
@@ -141,7 +318,7 @@ impl Render<'_> {
             .enumerate()
             {
                 let b = rect(end + i as f32 * w, y - 18., w, 36.);
-                let h = hit(ui, b, title, title).on_hover_text(title);
+                let h = hit(ui, b, title, title);
                 let on = self.plan.platform == p;
                 if on || h.hovered() {
                     fill(
@@ -238,6 +415,7 @@ impl Render<'_> {
                         .color(pal.sub),
                 ),
         );
+        interaction::hint(&response, "search", hint, "Press / to focus search");
         if self.state.focus_search {
             response.request_focus();
             self.state.focus_search = false;
@@ -336,6 +514,7 @@ impl Render<'_> {
                             if active { pal.tint } else { pal.hover },
                         );
                     }
+                    self.drop_bucket(ui, b, v);
                     let fg = if active { pal.accent } else { pal.body };
                     let cy = b.center().y;
                     let tone = v.tone.map(|t| colors(ui, t).1).unwrap_or(fg);
@@ -553,17 +732,79 @@ impl Render<'_> {
             }
             y += height + if ios { 9. } else { 0. };
         }
+        if self
+            .s
+            .spec()
+            .grid
+            .as_ref()
+            .is_some_and(|g| !g.formulas.is_empty())
+        {
+            let views = &self.s.spec().views;
+            let tab_width = ((w - 16.) / (views.len().max(1) as f32)).min(150.);
+            for (i, v) in views.iter().enumerate() {
+                let b = rect(x + 8. + i as f32 * tab_width, y, tab_width, 42.);
+                let resp = hit(ui, b, &format!("sheet-{}", v.id), &v.label);
+                let on = self.s.view().id == v.id;
+                if on || resp.hovered() {
+                    fill(ui, b.shrink(2.), 6, pal.tint)
+                }
+                line(
+                    ui,
+                    b.shrink2(vec2(10., 0.)),
+                    &v.label,
+                    13.,
+                    on,
+                    if on { pal.accent } else { pal.sub },
+                );
+                if resp.clicked() {
+                    *self.intent = Intent::Navigate(v.id.clone())
+                }
+            }
+            y += 46.;
+        }
         if self.presentation() == Presentation::Dashboard && r.height() > 360. {
             self.summary(ui, rect(x, y, w, 100.));
             y += 100.;
         }
-        if self.s.spec().chart.is_some() && r.height() > 340. && !self.s.is_empty() {
+        if mobile && self.s.spec().grid.is_some() && self.s.spec().schedule.is_none() {
+            let b = rect(r.right() - 99., cy - 22., 44., 44.);
+            if tool(
+                ui,
+                b,
+                "phone-table",
+                "Switch between records and worksheet",
+                if self.state.sheet.phone {
+                    Icon::List
+                } else {
+                    Icon::Table2
+                },
+                pal.accent,
+            ) {
+                self.state.sheet.phone = !self.state.sheet.phone;
+                self.state.sheet.clear_selection();
+                ui.ctx().request_repaint();
+            }
+        }
+        if self.s.spec().chart.is_some()
+            && !(mobile && self.state.sheet.phone)
+            && r.height() > 340.
+            && !self.s.is_empty()
+        {
             let height = (r.height() * 0.36).clamp(174., 310.);
             self.chart(ui, rect(x, y, w, height));
             y += height;
         }
-        if self.worksheet_enabled() {
-            self.worksheet(ui, rect(x, y, w, r.bottom() - y));
+        if self.worksheet_enabled() || self.s.spec().schedule.is_some() {
+            let mut bottom = r.bottom();
+            if ios {
+                bottom -= 64.;
+                self.bottom_nav(ui, rect(x, bottom, w, 64.));
+            }
+            if self.s.spec().schedule.is_some() {
+                self.planner(ui, rect(x, y, w, bottom - y));
+            } else {
+                self.worksheet(ui, rect(x, y, w, bottom - y));
+            }
             return;
         }
         if self.grid(r) {
@@ -637,6 +878,7 @@ impl Render<'_> {
             }
             let extra = usize::from(android && self.create().is_some());
             scroll.show_rows(&mut viewport, height, self.s.len() + extra, |ui, rows| {
+                self.state.drag.scroll_edges(ui, body);
                 for i in rows {
                     let (_, row) = ui.allocate_space(vec2(w, height));
                     if let Some(item) = self.s.row(i) {
@@ -711,13 +953,20 @@ impl Render<'_> {
     fn row(&mut self, ui: &Ui, r: Rect, item: &Item, i: usize) {
         let pal = self.palette;
         let selected = !self.stacked() && self.s.selected().is_some_and(|a| a.id == item.id);
-        let response = hit(ui, r, &item.id, &item.title);
+        let response =
+            interaction::record_response(ui, r, item, self.stacked(), &mut self.state.drag);
         self.item_menu(&response, i, item);
         if selected {
             fill(ui, r, 0, pal.tint);
             fill(ui, rect(r.left(), r.top(), 3., r.height()), 0, pal.accent);
         } else if !self.stacked() && response.hovered() {
             fill(ui, r, 0, pal.soft);
+        }
+        interaction::reorder_target(&mut self.state.drag, self.s, ui, r, item, self.intent, pal);
+        interaction::grip(ui, r, self.stacked(), pal);
+        let mut r = r;
+        if self.stacked() || ui.input(|i| i.has_touch_screen()) {
+            r.max.x -= 34.;
         }
         if response.clicked() {
             *self.intent = Intent::Open(i);

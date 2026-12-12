@@ -112,6 +112,23 @@ impl WebHost {
             .upsert(item)
             .map_err(|e| JsValue::from_str(&e))
     }
+    pub fn upsert_many(&self, json: &str) -> Result<(), JsValue> {
+        let items = serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.app()?
+            .app
+            .upsert_many(items)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+    pub fn load(&self, json: &str) -> Result<(), JsValue> {
+        let spec = serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let mut web = self.app()?;
+        let mut next =
+            DualUi::new(&web.app.ctx, spec, web.app.options).map_err(|e| JsValue::from_str(&e))?;
+        next.set_reduced_motion(web.app.local.reduced_motion);
+        web.app = next;
+        web.app.ctx.request_repaint();
+        Ok(())
+    }
     pub fn notify(&self, text: &str) -> Result<(), JsValue> {
         self.app()?.app.notify(text);
         Ok(())
@@ -124,6 +141,10 @@ impl WebHost {
         let session = &app.app.session;
         let rows: Vec<_> = (0..session.len()).filter_map(|i| session.row(i)).collect();
         serde_json::to_string(&rows).map_err(|e| JsValue::from_str(&e.to_string()))
+    }
+    pub fn cancel_interaction(&self) -> Result<(), JsValue> {
+        self.app()?.app.cancel_interaction();
+        Ok(())
     }
     pub fn repaint(&self) -> Result<(), JsValue> {
         self.app()?.app.ctx.request_repaint();

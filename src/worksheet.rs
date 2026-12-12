@@ -15,17 +15,46 @@ pub(crate) struct Sheet {
     pub editor: Option<CellEdit>,
     pub undo: Vec<CellEdit>,
     pub details: bool,
+    pub phone: bool,
+    filters: HashMap<String, String>,
+    pub selection: Option<[usize; 4]>,
+    fill: Option<(usize, usize)>,
 }
 
 impl Sheet {
     pub fn clear_selection(&mut self) {
         self.checked.clear();
+        self.selection = None;
+        self.fill = None;
         self.totals = None;
         self.active = None;
         self.anchor = None;
         self.editor = None;
     }
 
+    fn copy_range(&self, s: &Session, ctx: &Context) -> bool {
+        let Some([a, b, c, d]) = self.selection else {
+            return false;
+        };
+        if a == c && b == d {
+            return false;
+        }
+        let lines = (a.min(c)..=a.max(c))
+            .filter_map(|i| s.row(i))
+            .map(|it| {
+                self.order[b.min(d)..=b.max(d)]
+                    .iter()
+                    .map(|k| it.values.get(k).map(Value::clipboard).unwrap_or_default())
+                    .collect::<Vec<_>>()
+                    .join("\t")
+            })
+            .collect::<Vec<_>>();
+        if lines.is_empty() {
+            return false;
+        }
+        ctx.copy_text(lines.join("\n"));
+        true
+    }
     fn copy_rows(&self, s: &Session, ctx: &Context) {
         let mut lines = Vec::new();
         let mut push = |row: &Item| {
@@ -54,7 +83,6 @@ impl Sheet {
         ctx.copy_text(lines.join("\n"));
     }
 }
-struct Column(usize);
 
 fn check(ui: &Ui, r: Rect, key: &str, selected: bool, pal: Palette) -> bool {
     let resp = hit(ui, r, key, "Toggle selection");
@@ -79,7 +107,7 @@ fn check(ui: &Ui, r: Rect, key: &str, selected: bool, pal: Palette) -> bool {
 
 impl Render<'_> {
     pub(crate) fn worksheet_enabled(&self) -> bool {
-        self.s.spec().grid.is_some() && !self.stacked()
+        self.s.spec().grid.is_some() && (!self.stacked() || self.state.sheet.phone)
     }
     pub(crate) fn worksheet(&mut self, ui: &mut Ui, r: Rect) {
         if r.height() < 120. {
@@ -88,16 +116,23 @@ impl Render<'_> {
         let pal = self.palette;
         let s = self.s;
         let grid = s.spec().grid.as_ref().unwrap();
+        let mobile = self.stacked();
         let sheet = &mut self.state.sheet;
         if sheet.order.is_empty() {
             sheet.order = s.spec().properties.iter().map(|p| p.id.clone()).collect();
             for key in &sheet.order {
-                sheet.widths.insert(key.clone(), 136.);
+                sheet
+                    .widths
+                    .insert(key.clone(), if mobile { 108. } else { 136. });
             }
         }
         let x = r.left();
         let y = r.top();
-        let pinned = (r.width() * 0.26).clamp(169., 252.);
+        let pinned = if mobile {
+            (r.width() * 0.38).clamp(116., 180.)
+        } else {
+            (r.width() * 0.26).clamp(169., 252.)
+        };
         let left = x + pinned;
         let right = r.right() - 10.;
         let compact = self.density == Density::Compact;
@@ -115,6 +150,7 @@ impl Render<'_> {
         let max = (width - columns.width()).max(0.);
         let mut swaps = None;
         let mut copy = false;
+        let mut copy_cells = false;
         let mut paste = false;
 
         if button(
@@ -122,10 +158,15 @@ impl Render<'_> {
             ui,
             rect(x + 14., y + 1., 129., 34.),
             "copy-rows",
-            "Copy rows",
+            if sheet.selection.is_some_and(|[a, b, c, d]| a != c || b != d) {
+                "Copy cells"
+            } else {
+                "Copy rows"
+            },
             Icon::Copy,
             false,
-        ) {
+        ) && !sheet.copy_range(s, ui.ctx())
+        {
             copy = true;
         }
         if !sheet.undo.is_empty()
@@ -141,7 +182,7 @@ impl Render<'_> {
             *self.intent = Intent::Undo;
         }
         let mut end = r.right() - 12.;
-        if r.width() > 800. || sheet.details {
+        if !mobile && (r.width() > 800. || sheet.details) {
             end -= 106.;
             if button(
                 pal,
@@ -156,7 +197,39 @@ impl Render<'_> {
                 ui.ctx().request_repaint();
             }
         }
-        if r.width() > 570. {
+        if !s.column_filters().is_empty() || s.grouping().is_some() || s.sort_key().is_some() {
+            if tool(
+                ui,
+                rect(end - 40., y, 38., 36.),
+                "reset-grid",
+                "Clear column filters, groups and sorts",
+                Icon::ListRestart,
+                pal.accent,
+            ) {
+                sheet.filters.clear();
+                *self.intent = Intent::ResetColumns;
+            }
+            let message = if let Some(k) = s.grouping() {
+                format!(
+                    "Grouped by {k}    ·    {} filters",
+                    s.column_filters().len()
+                )
+            } else {
+                format!(
+                    "{} filters    ·    {} sort keys",
+                    s.column_filters().len(),
+                    s.secondary().len() + usize::from(s.sort_key().is_some())
+                )
+            };
+            line(
+                ui,
+                rect(x + 187., y, end - x - 233., 36.),
+                &message,
+                13.,
+                true,
+                pal.accent,
+            );
+        } else if r.width() > 570. {
             line(
                 ui,
                 rect(x + 187., y, end - x - 199., 36.),
@@ -263,15 +336,89 @@ impl Render<'_> {
                     Sense::click_and_drag(),
                 )
                 .on_hover_cursor(CursorIcon::Grab);
-            resp.dnd_set_drag_payload(Column(j));
-            let sorted = s.sort_key() == Some(key);
+            interaction::hint(
+                &resp,
+                key,
+                &p.label,
+                "Sort · drag to reorder · right-click for options",
+            );
+            egui::Popup::context_menu(&resp)
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                .show(|ui| {
+                    controls::menu_style(ui);
+                    if ui.button("Sort column").clicked() {
+                        *self.intent = Intent::Sort(key.clone());
+                        ui.close();
+                    }
+                    if ui.button("Clear sort").clicked() {
+                        *self.intent = Intent::ClearSort;
+                        ui.close();
+                    }
+                    if ui.button("Add to sort").clicked() {
+                        *self.intent = Intent::Then(key.clone());
+                        ui.close();
+                    }
+                    let grouped = s.grouping() == Some(key);
+                    if ui
+                        .button(if grouped {
+                            "Ungroup"
+                        } else {
+                            "Group by column"
+                        })
+                        .clicked()
+                    {
+                        *self.intent = Intent::Group((!grouped).then(|| key.clone()));
+                        ui.close();
+                    }
+                    ui.separator();
+                    ui.label("Contains, =, >, <, >= or <=");
+                    let q = sheet.filters.entry(key.clone()).or_default();
+                    let filter = ui.add(
+                        TextEdit::singleline(q)
+                            .desired_width(175.)
+                            .hint_text("Filter this column"),
+                    );
+                    if ui.button("Apply filter").clicked()
+                        || (filter.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))
+                    {
+                        *self.intent = Intent::ColumnFilter(key.clone(), q.clone());
+                        ui.close();
+                    }
+                    if ui.button("Clear filter").clicked() {
+                        q.clear();
+                        *self.intent = Intent::ColumnFilter(key.clone(), String::new());
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui.button("Reset width").clicked() {
+                        sheet.widths.insert(key.clone(), 136.);
+                        ui.close();
+                    }
+                });
+            self.state.drag.source(&resp, || interaction::DragObject {
+                kind: "column".into(),
+                id: key.clone(),
+                title: p.label.clone(),
+                detail: "Move column".into(),
+                tone: Tone::Blue,
+            });
+            let secondary = s.secondary().iter().position(|(k, _)| k == key);
+            let sorted = s.sort_key() == Some(key) || secondary.is_some();
+            if s.column_filters().contains_key(key) || s.grouping() == Some(key) {
+                fill(
+                    h,
+                    rect(cell.left() + 2., cell.bottom() - 3., w - 4., 3.),
+                    1,
+                    pal.accent,
+                );
+            }
             if resp.hovered() || sorted {
                 fill(h, cell, 0, pal.tint);
             }
             line(
                 h,
                 rect(cell.left() + 10., cell.top(), w - 38., 38.),
-                &p.label,
+                &secondary.map_or_else(|| p.label.clone(), |j| format!("{} · {}", p.label, j + 2)),
                 13.,
                 true,
                 if sorted { pal.accent } else { pal.sub },
@@ -280,7 +427,7 @@ impl Render<'_> {
                 icon(
                     h,
                     cell.right_center() - vec2(18., 0.),
-                    if s.reversed() {
+                    if s.reversed() ^ secondary.is_some_and(|i| s.secondary()[i].1) {
                         Icon::ArrowDown
                     } else {
                         Icon::ArrowUp
@@ -298,18 +445,31 @@ impl Render<'_> {
                 );
             }
             if resp.clicked() {
-                *self.intent = Intent::Sort(key.clone());
+                *self.intent = if ui.input(|i| i.modifiers.shift) {
+                    Intent::Then(key.clone())
+                } else {
+                    Intent::Sort(key.clone())
+                };
             }
-            if resp.dnd_hover_payload::<Column>().is_some() {
-                outline(h, cell, 3, pal.accent);
-            }
-            if let Some(from) = resp.dnd_release_payload::<Column>() {
-                swaps = Some((from.0, j));
+            if let Some(obj) = self.state.drag.object().filter(|d| d.kind == "column")
+                && let Some(from) = sheet.order.iter().position(|k| *k == obj.id)
+            {
+                if self.state.drag.pointer().is_some_and(|p| cell.contains(p)) {
+                    outline(h, cell, 3, pal.accent);
+                }
+                if self
+                    .state
+                    .drag
+                    .target(h, cell, true, &format!("Move to column {}", j + 1))
+                {
+                    swaps = Some((from, j));
+                }
             }
             let b = rect(cell.right() - 5., cell.top(), 10., 38.);
             let grip = h
                 .interact(b, h.scope_id().with(("resize", key)), Sense::drag())
                 .on_hover_cursor(CursorIcon::ResizeHorizontal);
+            interaction::hint(&grip, key, &p.label, "Drag to resize");
             if grip.dragged() {
                 sheet
                     .widths
@@ -327,6 +487,7 @@ impl Render<'_> {
             );
         }
         if let Some((from, to)) = swaps {
+            sheet.selection = None;
             let key = sheet.order.remove(from);
             sheet.order.insert(to, key);
             ui.ctx().request_repaint();
@@ -344,6 +505,7 @@ impl Render<'_> {
         }
         let mut editing = false;
         scroll.show_rows(&mut viewport, height, s.len(), |ui, range| {
+            self.state.drag.scroll_edges(ui, body);
             for i in range {
                 let (_, row) = ui.allocate_space(vec2(r.width(), height));
                 let item = s.row(i).unwrap();
@@ -391,8 +553,54 @@ impl Render<'_> {
                     sheet.anchor = Some(item.id.clone());
                 }
                 let b = rect(x + 48., row.top(), pinned - 58., height);
-                line(ui, b, &item.title, 13.5, true, pal.ink);
-                let resp = hit(ui, b, &item.id, &item.title);
+                let title_area = if mobile || ui.input(|i| i.has_touch_screen()) {
+                    rect(b.left(), b.top(), b.width() - 34., height)
+                } else {
+                    b
+                };
+                if let Some(k) = s.grouping()
+                    && let Some(v) = item.values.get(k)
+                {
+                    let group = v.clipboard();
+                    let first = i == 0 || s.row(i - 1).and_then(|x| x.values.get(k)) != Some(v);
+                    if first {
+                        fill(ui, rect(x, row.top(), r.width(), 2.), 1, pal.accent);
+                    }
+                    line(
+                        ui,
+                        rect(b.left(), b.top(), title_area.width(), height * 0.45),
+                        &group,
+                        11.,
+                        first,
+                        pal.accent,
+                    );
+                    line(
+                        ui,
+                        rect(
+                            b.left(),
+                            b.top() + height * 0.43,
+                            title_area.width(),
+                            height * 0.56,
+                        ),
+                        &item.title,
+                        12.,
+                        true,
+                        pal.ink,
+                    );
+                } else {
+                    line(ui, title_area, &item.title, 13.5, true, pal.ink);
+                }
+                let resp = interaction::record_response(ui, b, item, mobile, &mut self.state.drag);
+                interaction::grip(ui, b, mobile, pal);
+                interaction::reorder_target(
+                    &mut self.state.drag,
+                    s,
+                    ui,
+                    row,
+                    item,
+                    self.intent,
+                    pal,
+                );
                 if resp.clicked() {
                     *self.intent = Intent::Open(i);
                     sheet.active = None;
@@ -415,6 +623,7 @@ impl Render<'_> {
                 let mut cells = child(ui, columns.intersect(row), &format!("cells-{i}"));
                 let ui = &mut cells;
                 for (key, header) in &visible {
+                    let j = sheet.order.iter().position(|k| k == key).unwrap();
                     let b = rect(header.left(), row.top(), header.width(), height);
                     let value = item.values.get(key);
                     let editable = grid.editable.contains(key)
@@ -444,17 +653,156 @@ impl Render<'_> {
                         }
                         continue;
                     }
+                    if let Some(v) = value
+                        && let Some(rule) = grid.rules.iter().find(|rule| rule.matches(key, v))
+                    {
+                        let (bg, fg) = colors(ui, rule.tone);
+                        fill(ui, b.shrink(2.), 4, bg);
+                        fill(
+                            ui,
+                            rect(b.left() + 2., b.top() + 5., 3., height - 10.),
+                            2,
+                            fg,
+                        );
+                    }
+                    if let Some([a, b0, c, d]) = sheet.selection
+                        && (a.min(c)..=a.max(c)).contains(&i)
+                        && (b0.min(d)..=b0.max(d)).contains(&j)
+                    {
+                        fill(ui, b, 0, pal.accent.gamma_multiply(0.13));
+                        outline(ui, b, 1, pal.accent);
+                    }
                     properties::value(pal, ui, b.shrink2(vec2(10., 0.)), value, 13.);
                     vline(ui, b.right() - 1., b.top(), height);
                     if active {
                         outline(ui, b, 2, pal.accent);
                     }
-                    let resp = hit(ui, b, key, key);
-                    if resp.clicked() || resp.secondary_clicked() {
+                    let resp = ui
+                        .interact(
+                            b,
+                            ui.make_persistent_id(key),
+                            if mobile && !active {
+                                Sense::click()
+                            } else {
+                                Sense::click_and_drag()
+                            },
+                        )
+                        .on_hover_cursor(CursorIcon::Cell);
+                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, key));
+                    if resp.drag_started() {
+                        sheet.selection = Some([i, j, i, j]);
                         sheet.active = Some((item.id.clone(), key.clone()));
-                        *self.intent = Intent::Open(i);
+                    }
+                    self.state.drag.source(&resp, || interaction::DragObject {
+                        kind: "range".into(),
+                        id: item.id.clone(),
+                        title: "Select cells".into(),
+                        detail: key.clone(),
+                        tone: Tone::Teal,
+                    });
+                    if active && editable {
+                        let size = if mobile { 14. } else { 9. };
+                        let handle = Rect::from_min_size(
+                            b.right_bottom() - vec2(size + 1., size + 1.),
+                            vec2(size, size),
+                        );
+                        fill(ui, handle, 2, pal.accent);
+                        let grip = ui
+                            .interact(handle.expand(2.), resp.id.with("fill"), Sense::drag())
+                            .on_hover_cursor(CursorIcon::Crosshair);
+                        interaction::hint(
+                            &grip,
+                            "fill",
+                            "Fill column",
+                            "Drag vertically to repeat this value",
+                        );
+                        if grip.drag_started() {
+                            sheet.fill = Some((i, j));
+                        }
+                        self.state.drag.source(&grip, || interaction::DragObject {
+                            kind: "fill".into(),
+                            id: item.id.clone(),
+                            title: "Fill cells".into(),
+                            detail: key.clone(),
+                            tone: Tone::Teal,
+                        });
+                    }
+                    if let Some(obj) = self.state.drag.object()
+                        && self
+                            .state
+                            .drag
+                            .pointer()
+                            .is_some_and(|p| ui.clip_rect().intersect(b).contains(p))
+                    {
+                        if obj.kind == "range"
+                            && let Some([a, k, _, _]) = sheet.selection
+                        {
+                            sheet.selection = Some([a, k, i, j]);
+                            let text = format!(
+                                "{} rows × {} columns",
+                                a.abs_diff(i) + 1,
+                                k.abs_diff(j) + 1
+                            );
+                            self.state.drag.target(ui, b, true, &text);
+                        } else if obj.kind == "fill"
+                            && let Some((a, k)) = sheet.fill
+                            && k == j
+                            && let Some(v) = s.row(a).and_then(|x| x.values.get(key))
+                        {
+                            let n = i.abs_diff(a);
+                            sheet.selection = Some([a, k, i, k]);
+                            if self.state.drag.target(
+                                ui,
+                                b,
+                                n > 0 && n < 10000,
+                                &format!("Fill {n} cells"),
+                            ) {
+                                let edits = (a.min(i)..=a.max(i))
+                                    .filter(|idx| *idx != a)
+                                    .map(|idx| CellEdit {
+                                        item: s.row(idx).unwrap().id.clone(),
+                                        key: key.clone(),
+                                        text: v.clipboard(),
+                                    })
+                                    .collect();
+                                *self.intent = Intent::Edit(edits);
+                            }
+                        }
+                    }
+                    if resp.hovered() || resp.is_pointer_button_down_on() || resp.has_focus() {
+                        let label = s.spec().properties.iter().find(|p| p.id == *key).unwrap();
+                        let exact = value.map(Value::clipboard).unwrap_or_default();
+                        interaction::hint(
+                            &resp,
+                            key,
+                            &format!("{} · {}", label.label, exact),
+                            if editable {
+                                if mobile {
+                                    "Tap again to edit or drag to select cells"
+                                } else {
+                                    "Double-click or F2 to edit"
+                                }
+                            } else {
+                                "Read-only"
+                            },
+                        );
+                    }
+                    if resp.clicked() || resp.secondary_clicked() {
+                        if resp.clicked()
+                            && ui.input(|i| i.modifiers.shift)
+                            && let Some([a, k, _, _]) = sheet.selection
+                        {
+                            sheet.selection = Some([a, k, i, j]);
+                        } else if resp.clicked() || sheet.selection.is_none() {
+                            sheet.selection = Some([i, j, i, j]);
+                        }
+                        sheet.active = Some((item.id.clone(), key.clone()));
+                        if !mobile {
+                            *self.intent = Intent::Open(i);
+                        }
                     }
                     let mut begin = resp.double_clicked()
+                        || (mobile && resp.clicked() && active)
                         || (active
                             && !editing
                             && sheet.editor.is_none()
@@ -466,6 +814,12 @@ impl Render<'_> {
                             if let Some(v) = value {
                                 ui.ctx().copy_text(v.clipboard());
                             }
+                            ui.close();
+                        }
+                        if sheet.selection.is_some_and(|[a, b, c, d]| a != c || b != d)
+                            && ui.button("Copy range").clicked()
+                        {
+                            copy_cells = true;
                             ui.close();
                         }
                         if ui.button("Copy rows").clicked() {
@@ -511,7 +865,8 @@ impl Render<'_> {
         }
         if !editing && !ui.ctx().egui_wants_keyboard_input() && !ui.ctx().any_popup_open() {
             if ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Copy))) {
-                if sheet.checked.is_empty()
+                if sheet.copy_range(s, ui.ctx()) {
+                } else if sheet.checked.is_empty()
                     && let Some((id, key)) = &sheet.active
                     && let Some(v) = s.item(id).and_then(|row| row.values.get(key))
                 {
@@ -542,6 +897,9 @@ impl Render<'_> {
                     Err(err) => self.state.notice = Some((err, ui.input(|i| i.time) + 2.6)),
                 }
             }
+        }
+        if copy_cells {
+            sheet.copy_range(s, ui.ctx());
         }
         if copy {
             sheet.copy_rows(s, ui.ctx());

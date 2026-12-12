@@ -8,7 +8,7 @@ fn portfolio() -> Vec<(String, AppSpec)> {
         serde_json::from_str(include_str!("../web/catalog.json")).unwrap();
     let mut ids = HashSet::new();
     let mut categories = HashSet::new();
-    assert!(entries.len() >= 34);
+    assert!(entries.len() >= 40);
     let mut result = Vec::new();
     for e in entries {
         let id = e["id"].as_str().unwrap().to_string();
@@ -54,7 +54,11 @@ fn every_action_is_reachable_and_transitions_preserve_identity() {
                         Input::Slider | Input::Stepper => &f.range().start().to_string(),
                         Input::Date => "2026-12-04",
                         Input::Time => "14:00",
-                        Input::Text | Input::Password => "Test",
+                        Input::Masked => &f.mask.replace('#', "1"),
+                        Input::Color => "#1a42c5",
+                        Input::Richtext | Input::Autocomplete | Input::Text | Input::Password => {
+                            "Test"
+                        }
                     };
                     s.form
                         .as_mut()

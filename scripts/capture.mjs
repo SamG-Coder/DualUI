@@ -17,7 +17,7 @@ try {
     await page.goto(base+"example="+id+"&theme="+theme+extra);
     await page.waitForFunction(()=>window.demo?.snapshot().frames>=2,null,{timeout:8000});
     await page.waitForTimeout(350);
-    if (id==="automation"||id==="credential") {
+    if (id==="editors"||id==="automation"||id==="credential") {
       await page.mouse.click(862,88);
       await page.waitForFunction(()=>window.demo.snapshot().form!==null);
       await page.waitForTimeout(280);

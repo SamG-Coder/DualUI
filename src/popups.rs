@@ -52,7 +52,13 @@ impl DualUi {
             } else {
                 height
             });
-        let response = Modal::new(egui::Id::unique(("dualui-overlay", name)))
+        let id = egui::Id::unique(("dualui-overlay", name));
+        let mut area = Modal::default_area(id);
+        if self.plan.layout == Layout::Stack && name == "commands" {
+            area = area.anchor(Align2::CENTER_BOTTOM, vec2(0., -10.));
+        }
+        let response = Modal::new(id)
+            .area(area)
             .frame(Frame::NONE.fill(pal.surface).corner_radius(14))
             .backdrop_color(Color::from_rgba_unmultiplied(11, 23, 50, 105))
             .show(ui.ctx(), |ui| {
@@ -64,7 +70,11 @@ impl DualUi {
                 } else if name == "nav" {
                     &self.session.spec().name
                 } else if name == "commands" {
-                    "Actions"
+                    self.local
+                        .quick_item
+                        .as_deref()
+                        .and_then(|id| self.session.item(id))
+                        .map_or("Actions", |it| it.title.as_str())
                 } else {
                     "Presentation"
                 };
@@ -107,9 +117,31 @@ impl DualUi {
                         Overlay::Commands => {
                             let mut sub = child(ui, body, "actions");
                             ScrollArea::vertical().show(&mut sub, |ui| {
-                                if let Some(item) = self.session.selected() {
+                                let quick = self.local.quick_item.as_deref();
+                                if let Some(item) = quick
+                                    .and_then(|id| self.session.item(id))
+                                    .or_else(|| self.session.selected())
+                                {
+                                    ui.spacing_mut().interact_size.y = 46.;
+                                    if let Some(id) = quick
+                                        && ui
+                                            .add_sized([w, 46.], egui::Button::new("Open record"))
+                                            .clicked()
+                                        && let Some(row) = (0..self.session.len()).find(|&i| {
+                                            self.session.row(i).is_some_and(|x| x.id == id)
+                                        })
+                                    {
+                                        *intent = Intent::Open(row);
+                                    }
+                                    if ui
+                                        .add_sized([w, 46.], egui::Button::new("Copy title"))
+                                        .clicked()
+                                    {
+                                        ui.ctx().copy_text(item.title.clone());
+                                        *intent = Intent::Cancel;
+                                    }
                                     for c in &self.session.spec().commands {
-                                        if c.placement == Placement::Toolbar && c.available(item) {
+                                        if c.placement != Placement::Create && c.available(item) {
                                             let (_, b) = ui.allocate_space(vec2(w, 48.));
                                             let (g, label, color) = detail::action(pal, c, item);
                                             let resp = hit(ui, b, &c.id, &label);
@@ -132,7 +164,8 @@ impl DualUi {
                                                 pal.body,
                                             );
                                             if resp.clicked() {
-                                                *intent = Intent::Command(c.id.clone());
+                                                *intent =
+                                                    Intent::ActOn(item.id.clone(), c.id.clone());
                                             }
                                         }
                                     }
@@ -236,6 +269,8 @@ impl DualUi {
                             Input::Email => "Enter an email address",
                             Input::Date => "Enter a valid date (YYYY-MM-DD)",
                             Input::Time => "Enter a valid time (HH:MM)",
+                            Input::Color => "Use a hex colour (#RRGGBB)",
+                            Input::Masked => &f.mask,
                             _ => &f.label,
                         }
                     } else {

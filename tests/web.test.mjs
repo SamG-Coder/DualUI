@@ -9,7 +9,7 @@ let server, browser, url;
 before(async () => {
   server = serve(0);
   await once(server, "listening");
-  url = "http://127.0.0.1:" + server.address().port;
+  url = process.env.DUALUI_TEST_URL?.replace(/\/$/,"") ?? "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL ?? "msedge"});
   await mkdir("test-results", {recursive:true});
 });
@@ -30,7 +30,7 @@ async function start(t, query="", touch=false, userAgent) {
     await page.close();
     assert.deepEqual(errors,[]);
   });
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(process.env.DUALUI_TEST_URL?15000:4500);
   await page.goto(url+"/app.html?embed=1&"+query.slice(1));
   await page.waitForFunction(()=>window.demo?.snapshot().frames>=2);
   const snapshot=()=>page.evaluate(()=>demo.snapshot());
@@ -181,7 +181,7 @@ test("dragging a card respects allowed transitions",async t=>{
 
 test("worksheet paste, undo, edit, context menu, resize, reorder and range selection",async t=>{
   const {page,click,expect,snapshot}=await start(t,"?example=production&preview=off");
-  await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:url});
+  await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:new URL(url).origin});
   const write=text=>page.evaluate(s=>navigator.clipboard.writeText(s),text);
   const units=()=>page.evaluate(()=>demo.item("production-1").values.units.number);
   await click(545,216);
@@ -265,3 +265,224 @@ test("password input requires acknowledgement and never enters the record or sna
   assert.equal(await exposed(),false);
 });
 
+
+async function fingers(page) {
+  const device=await page.context().newCDPSession(page);
+  const touch=async(type,x=0,y=0)=>device.send("Input.dispatchTouchEvent",{
+    type:"touch"+type, touchPoints:["End","Cancel"].includes(type)?[]:[{x,y,id:1}]
+  });
+  const move=async(x,y,a,b)=>{
+    await touch("Start",x,y);
+    await page.waitForTimeout(60);
+    for(let n=1;n<=14;n++){
+      await touch("Move",x+(a-x)*n/14,y+(b-y)*n/14);
+      await page.waitForTimeout(12);
+    }
+    await page.waitForTimeout(120);
+  };
+  return {touch,move};
+}
+
+test("touch drag carries a stable card and cancels without committing",async t=>{
+  const {page,expect,snapshot}=await start(t,"?example=pipeline&preview=off&platform=android",true);
+  const {touch,move}=await fingers(page);
+  await move(370,207,170,420);
+  const {drag}=await snapshot();
+  assert.equal(drag.id,"pipeline-1");
+  assert.ok(drag.allowed);
+  await touch("Cancel");
+  await expect({drag:null});
+  const stage=()=>page.evaluate(()=>demo.item("pipeline-1").bucket);
+  assert.equal(await stage(),"a");
+  await move(370,207,170,420);
+  await touch("End");
+  await page.waitForFunction(()=>demo.item("pipeline-1").bucket==="b");
+  assert.equal(await stage(),"b");
+});
+
+test("scrub the donut on touch, then lift a segment as a record",async t=>{
+  const {page,expect,snapshot}=await start(t,"?example=mix&platform=android&preview=off",true);
+  await page.waitForTimeout(400);
+  const {touch}=await fingers(page);
+  await touch("Start",151,260);
+  await expect({inspecting:"mix-1"});
+  assert.match((await snapshot()).tooltip,/Cloud.+68,000.+32\.8%/);
+  await touch("Move",51,276);
+  await page.waitForFunction(()=>demo.snapshot().inspecting && demo.snapshot().inspecting!=="mix-1");
+  await touch("Move",90,520);
+  await page.waitForFunction(()=>demo.snapshot().drag?.id==="mix-1");
+  await touch("Cancel");
+  await expect({drag:null});
+});
+
+test("iOS chart touch, grip tools and the phone worksheet",async t=>{
+  const {page,snapshot,expect,click}=await start(t,"?example=traffic&platform=ios&preview=off",true);
+  const {touch,move}=await fingers(page);
+  await page.waitForTimeout(380);
+  await move(82,266,240,266);
+  assert.equal((await snapshot()).inspecting,"traffic-8");
+  assert.ok((await snapshot()).tooltip);
+  await touch("End");
+  await page.goto(url+"/app.html?embed=1&example=production&platform=android&preview=off");
+  await page.waitForFunction(()=>window.demo?.snapshot().frames>=2);
+  await click(313,96);
+  await expect({table:true});
+  await click(181,221);
+  await move(185,220,308,310);
+  await touch("End");
+  await page.waitForTimeout(160);
+  assert.deepEqual((await snapshot()).cellRange,[0,0,2,1]);
+  await click(116,225);
+  await expect({actions:true});
+});
+
+test("desktop tooltip, moving the plotted record and keyboard reorder",async t=>{
+  const {page,expect,snapshot}=await start(t,"?example=mix&preview=off");
+  await page.waitForTimeout(350);
+  await page.mouse.move(456,235);
+  await expect({inspecting:"mix-1"});
+  assert.match((await snapshot()).tooltip,/Cloud.+68,000.+32\.8%/);
+  await drag(page,456,235,408,549);
+  await expect({first:"mix-2"});
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect({first:"mix-1"});
+  await page.keyboard.press("Shift+F10");
+  await expect({actions:true});
+});
+
+test("rectangular copy, fill down, and column filters",async t=>{
+  const {page,click,snapshot}=await start(t,"?example=production&preview=off");
+  await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:new URL(url).origin});
+  await drag(page,546,216,696,301);
+  assert.deepEqual((await snapshot()).cellRange,[0,0,2,1]);
+  await page.keyboard.press("Control+c");
+  await page.waitForTimeout(150);
+  const text=await page.evaluate(()=>navigator.clipboard.readText());
+  assert.equal(text.replaceAll("\r",""),"12\t2\n25\t3\n38\t4");
+  await click(548,216);
+  await page.waitForTimeout(330);
+  await drag(page,609,236,606,388);
+  assert.deepEqual(await page.evaluate(()=>demo.rows().slice(0,5).map(x=>x.values.units.number)),[12,12,12,12,12]);
+  await page.mouse.click(546,179,{button:"right"});
+  await page.waitForTimeout(220);
+  await click(607,351);
+  await page.keyboard.type(">=70");
+  await click(602,382);
+  await page.waitForFunction(()=>demo.snapshot().filters.units===">=70");
+  assert.ok(await page.evaluate(()=>demo.rows().length>0 && demo.rows().every(x=>x.values.units.number>=70)));
+});
+
+test("schedule bars move and resize, undo restores, week moves the same item",async t=>{
+  const {page,click,expect}=await start(t,"?example=planner&preview=off");
+  const task=()=>page.evaluate(()=>demo.item("task-0").values);
+  await drag(page,529,232,808,232);
+  assert.equal((await task()).date,"2026-07-08");
+  await page.keyboard.press("Control+z");
+  await page.waitForFunction(()=>demo.item("task-0").values.date==="2026-07-06");
+  await drag(page,726,232,1021,232);
+  assert.equal((await task()).duration.number,5);
+  await click(441,139);
+  await expect({schedule:2});
+  await drag(page,291,223,620,225);
+  assert.equal((await task()).date,"2026-07-08");
+  await click(521,139);
+  await expect({schedule:3});
+  await click(607,139);
+  await expect({schedule:4});
+});
+
+test("document tabs and dock positions preserve the active record",async t=>{
+  const {click,snapshot,expect}=await start(t,"?example=workspace&preview=off");
+  await click(352,315);
+  await expect({selected:"doc-1"});
+  assert.deepEqual((await snapshot()).tabs,["doc-0","doc-1"]);
+  await click(1292,82);await expect({dock:1});
+  await click(1336,82);await expect({dock:2,selected:"doc-1"});
+  await click(273,82);await expect({selected:"doc-0"});
+  await click(1249,82);await expect({dock:0});
+});
+
+test("calendar, time, suggestions, formatted fields and masked input",async t=>{
+  const {page,click,expect}=await start(t,"?example=editors&preview=off");
+  await click(923,88);await expect({form:"event"});
+  await click(917,235);await click(985,407);
+  await click(917,307);await click(1007,438);await click(921,560);
+  await click(519,383);await page.keyboard.press("Control+a");await page.keyboard.type("Studio");
+  await page.waitForTimeout(230);
+  await click(531,455);
+  await click(512,525);await page.keyboard.press("Control+a");await page.keyboard.type("324765",{delay:20});
+  await click(880,687);await expect({form:null});
+  const row=await page.evaluate(()=>demo.item("brief-0"));
+  assert.deepEqual([row.values.date,row.values.time,row.values.venue,row.values.code],["2026-07-15","14:30","Studio West","324-765"]);
+});
+
+test("live updates, extra plot types and zoom",async t=>{
+  const {page,click,expect,snapshot}=await start(t,"?example=comparison&preview=off");
+  await click(935,85);
+  await page.waitForFunction(()=>demo.item("sample-0").values.north.number!==190);
+  await click(935,85);
+  await click(726,144);await click(788,217);await expect({chart:"stacked"});
+  await click(726,144);await click(787,249);await expect({chart:"scatter"});
+  await click(726,144);await click(760,290);
+  assert.ok((await snapshot()).chartZoom>0);
+});
+
+test("worker paging and workbook export",async t=>{
+  const {page,click,expect}=await start(t,"?example=worker&preview=off");
+  await expect({count:100,first:"account-0"});
+  assert.equal(await page.evaluate(()=>demo.rows().at(-1).id),"account-99");
+  await click(1035,86);await expect({count:100,first:"account-100"});
+  await page.goto(url+"/app.html?embed=1&example=workbook&preview=off");
+  await page.waitForFunction(()=>window.demo?.snapshot().frames>=2);
+  const download=page.waitForEvent("download");
+  await click(110,113);
+  assert.equal((await download).suggestedFilename(),"pricing.xlsx");
+});
+
+test("studio applies drag edits, supports undo and keeps invalid JSON out of the preview",async t=>{
+  const p=await browser.newPage({viewport:{width:1366,height:850},hasTouch:true});
+  t.after(()=>p.close());
+  await p.goto(url+"/studio.html");
+  await p.waitForSelector("#template:enabled",{timeout:14000});
+  await p.selectOption("#arrange","items");
+  const first=async()=>JSON.parse(await p.locator("textarea").inputValue()).items[0].title;
+  assert.equal(await first(),"Cloud");
+  const r=await p.locator(".grip").first().boundingBox();
+  const {touch,move}=await fingers(p);
+  await move(r.x+13,r.y+15,r.x+13,r.y+100);
+  await touch("End");
+  await p.waitForTimeout(180);
+  assert.equal(await first(),"Design");
+  await p.click("#undo");
+  assert.equal(await first(),"Cloud");
+  await p.click("#source");
+  await p.fill("textarea",'{"name":"Invalid","views":[]}');
+  await p.click("#apply");
+  assert.match(await p.locator("output").textContent(),/view/);
+  await p.click("#reset");assert.equal(await first(),"Cloud");
+});
+
+test("application-defined drop targets open a form for the dragged record",async t=>{
+  const {page,expect}=await start(t,"?example=editors&preview=off");
+  await drag(page,336,264,480,804);
+  await expect({form:"event",selected:"brief-1"});
+});
+
+test("phone long-press help, moving an assignment and swipe actions",async t=>{
+  const {page,expect,snapshot}=await start(t,"?example=planner&platform=android&preview=off",true);
+  const {touch,move}=await fingers(page);
+  await touch("Start",132,284);
+  await page.waitForFunction(()=>demo.snapshot().tooltip?.includes("Design review"));
+  assert.match((await snapshot()).tooltip,/Jordan Lee/);
+  await touch("Cancel");
+  await page.waitForTimeout(180);
+  await move(130,284,218,285);
+  assert.equal((await snapshot()).drag?.kind,"appointment");
+  await touch("End");
+  await page.waitForFunction(()=>demo.item("task-0").values.date==="2026-07-08");
+  await page.goto(url+"/app.html?embed=1&example=mail&platform=android&preview=off");
+  await page.waitForFunction(()=>window.demo?.snapshot().frames>=2);
+  await move(218,226,80,224);
+  await touch("End");
+  await expect({actions:true});
+});

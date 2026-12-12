@@ -47,6 +47,9 @@ pub enum ChartKind {
     Line,
     Bar,
     Donut,
+    Multi,
+    Stacked,
+    Scatter,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -62,6 +65,83 @@ pub struct Chart {
 pub struct Grid {
     /// Explicit allow list. Values outside this list are read-only.
     pub editable: Vec<String>,
+    pub formulas: Vec<Formula>,
+    pub rules: Vec<FormatRule>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Formula {
+    pub column: String,
+    pub left: String,
+    pub op: Arithmetic,
+    pub right: String,
+    #[serde(default)]
+    pub prefix: String,
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Arithmetic {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FormatRule {
+    pub column: String,
+    pub below: Option<i64>,
+    pub above: Option<i64>,
+    pub tone: Tone,
+}
+impl FormatRule {
+    pub fn matches(&self, key: &str, value: &Value) -> bool {
+        let n = match value {
+            Value::Number { number, .. } => *number,
+            Value::Progress { percent } => i64::from(*percent),
+            _ => return false,
+        };
+        self.column == key && self.below.is_none_or(|x| n < x) && self.above.is_none_or(|x| n > x)
+    }
+}
+impl Grid {
+    pub(crate) fn calculate(&self, item: &mut Item) -> Result<(), String> {
+        for f in &self.formulas {
+            let input = |k: &str| match item.values.get(k) {
+                Some(Value::Number { number, .. }) => Ok(*number),
+                _ => Err(format!("{} requires integer values for {k}", f.column)),
+            };
+            let a = input(&f.left)?;
+            let b = input(&f.right)?;
+            let number = match f.op {
+                Arithmetic::Add => a.checked_add(b),
+                Arithmetic::Subtract => a.checked_sub(b),
+                Arithmetic::Multiply => a.checked_mul(b),
+                Arithmetic::Divide => a.checked_div(b),
+            }
+            .ok_or_else(|| format!("Invalid arithmetic in {}", f.column))?;
+            item.values.insert(
+                f.column.clone(),
+                Value::Number {
+                    number,
+                    prefix: f.prefix.clone(),
+                    suffix: String::new(),
+                },
+            );
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Schedule {
+    pub date: String,
+    pub time: String,
+    pub duration: String,
+    pub resource: String,
 }
 
 /// One specification is shared by all hosts. The first view is the initial destination.
@@ -73,6 +153,12 @@ pub struct AppSpec {
     pub presentation: Presentation,
     pub chart: Option<Chart>,
     pub grid: Option<Grid>,
+    pub schedule: Option<Schedule>,
+    pub workspace: bool,
+    /// Allow manual reordering of records when there is no column sort.
+    pub reorderable: bool,
+    /// Additional hover, focus or touch-hold help, keyed by control id.
+    pub tooltips: BTreeMap<String, String>,
     pub name: String,
     pub account: String,
     pub search_hint: String,
@@ -255,6 +341,8 @@ pub struct Command {
     pub icon: String,
     pub placement: Placement,
     pub effect: Effect,
+    /// Also present this item command in the drag action tray.
+    pub drop_target: bool,
 }
 impl Command {
     pub fn available(&self, item: &Item) -> bool {
@@ -297,6 +385,7 @@ pub struct Field {
     /// Read the initial value from a property on the selected record.
     pub property: Option<String>,
     pub options: Vec<String>,
+    pub mask: String,
     pub min: Option<i32>,
     pub max: Option<i32>,
     pub id: String,
@@ -323,6 +412,10 @@ pub enum Input {
     Stepper,
     Date,
     Time,
+    Color,
+    Autocomplete,
+    Masked,
+    Richtext,
 }
 impl Field {
     pub fn range(&self) -> std::ops::RangeInclusive<i32> {
@@ -338,7 +431,20 @@ impl Field {
             return !self.required;
         }
         match self.input {
-            Input::Text | Input::Password => true,
+            Input::Text | Input::Password | Input::Richtext | Input::Autocomplete => true,
+            Input::Color => {
+                value.len() == 7
+                    && value.starts_with('#')
+                    && value[1..].bytes().all(|b| b.is_ascii_hexdigit())
+            }
+            Input::Masked => {
+                value.chars().count() == self.mask.chars().count()
+                    && self.mask.chars().zip(value.chars()).all(|(k, c)| match k {
+                        '#' => c.is_ascii_digit(),
+                        'A' => c.is_ascii_alphabetic(),
+                        _ => k == c,
+                    })
+            }
             Input::Switch | Input::Checkbox => {
                 value == "true" || (!self.required && value == "false")
             }
@@ -418,6 +524,14 @@ pub type Values = BTreeMap<String, String>;
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Event {
+    Refresh {
+        view: String,
+    },
+    Reorder {
+        item: String,
+        target: String,
+        after: bool,
+    },
     Edit {
         items: Vec<String>,
     },
@@ -454,7 +568,39 @@ impl AppSpec {
         if self.chart.as_ref().is_some_and(|c| !has_key(&c.metric)) {
             return Err("unknown chart metric".into());
         }
+        if let Some(s) = &self.schedule {
+            let grid = self
+                .grid
+                .as_ref()
+                .ok_or("A schedule needs an editable grid")?;
+            if !has_key(&s.resource)
+                || [&s.date, &s.time, &s.duration]
+                    .iter()
+                    .any(|k| !grid.editable.contains(k))
+            {
+                return Err("Invalid schedule columns".into());
+            }
+        }
         if let Some(grid) = &self.grid {
+            unique(
+                "formula column",
+                grid.formulas.iter().map(|f| f.column.as_str()),
+            )?;
+            for (i, f) in grid.formulas.iter().enumerate() {
+                if !has_key(&f.column)
+                    || !has_key(&f.left)
+                    || !has_key(&f.right)
+                    || grid.editable.contains(&f.column)
+                    || grid.formulas[i..]
+                        .iter()
+                        .any(|g| g.column == f.left || g.column == f.right)
+                {
+                    return Err(format!("invalid formula or dependency for {}", f.column));
+                }
+            }
+            if grid.rules.iter().any(|r| !has_key(&r.column)) {
+                return Err("unknown format column".into());
+            }
             unique("editable column", grid.editable.iter().map(String::as_str))?;
             if self.properties.is_empty() || grid.editable.iter().any(|p| !has_key(p)) {
                 return Err("invalid worksheet columns".into());
@@ -513,6 +659,26 @@ impl AppSpec {
                     {
                         return Err("a transition must preserve the chart metric".into());
                     }
+                    if self.grid.as_ref().is_some_and(|grid| {
+                        grid.formulas.iter().any(|f| {
+                            [&f.column, &f.left, &f.right]
+                                .iter()
+                                .any(|k| set.contains_key(*k))
+                        })
+                    }) {
+                        return Err(
+                            "change formula inputs through worksheet edits or upsert".into()
+                        );
+                    }
+                    if self.schedule.as_ref().is_some_and(|s| {
+                        [&s.date, &s.time, &s.duration, &s.resource]
+                            .iter()
+                            .any(|k| set.contains_key(*k))
+                    }) {
+                        return Err(
+                            "Change scheduled values through worksheet edits or upsert".into()
+                        );
+                    }
                     self.validate_values(set)?;
                 }
                 Effect::Form { fields, submit } => {
@@ -540,7 +706,10 @@ impl AppSpec {
                                     "passwords must start empty and use a single line".into()
                                 );
                             }
-                            Input::Select | Input::Radio => {
+                            Input::Masked if f.mask.is_empty() => {
+                                return Err("provide a field mask".into());
+                            }
+                            Input::Select | Input::Radio | Input::Autocomplete => {
                                 if f.options.is_empty() {
                                     return Err("provide choices".into());
                                 }
@@ -586,6 +755,24 @@ impl AppSpec {
             )
         {
             return Err(format!("{} needs a numeric chart metric", item.id));
+        }
+        if let Some(s) = &self.schedule {
+            let text = |k: &str| item.values.get(k).map(Value::text).unwrap_or_default();
+            if !valid_date(text(&s.date))
+                || text(&s.time).len() != 5
+                || !(Field {
+                    input: Input::Time,
+                    required: true,
+                    ..Default::default()
+                })
+                .valid(text(&s.time))
+                || !matches!(item.values.get(&s.duration),Some(Value::Number{number,..}) if (1..=366).contains(number))
+                || text(&s.resource).trim().is_empty()
+            {
+                return Err(
+                    "Expected a date, time, resource and duration of 1–366 whole days".into(),
+                );
+            }
         }
         self.validate_values(&item.values)
     }

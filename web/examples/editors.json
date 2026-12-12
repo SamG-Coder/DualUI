@@ -1,0 +1,220 @@
+{
+  "account": "Alex Morgan",
+  "search_hint": "Search event editor",
+  "theme": "plum",
+  "name": "Events",
+  "views": [
+    {
+      "id": "all",
+      "label": "Event briefs",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    }
+  ],
+  "properties": [
+    {
+      "id": "date",
+      "label": "Date"
+    },
+    {
+      "id": "time",
+      "label": "Time"
+    },
+    {
+      "id": "venue",
+      "label": "Venue"
+    },
+    {
+      "id": "color",
+      "label": "Colour"
+    },
+    {
+      "id": "code",
+      "label": "Code"
+    }
+  ],
+  "commands": [
+    {
+      "id": "event",
+      "drop_target": true,
+      "label": "Edit event",
+      "icon": "pencil",
+      "effect": {
+        "kind": "form",
+        "submit": "Save event",
+        "fields": [
+          {
+            "id": "date",
+            "label": "Date",
+            "property": "date",
+            "input": "date",
+            "required": true
+          },
+          {
+            "id": "time",
+            "label": "Time",
+            "property": "time",
+            "input": "time",
+            "required": true
+          },
+          {
+            "id": "venue",
+            "label": "Venue",
+            "property": "venue",
+            "input": "autocomplete",
+            "required": true,
+            "options": [
+              "Studio North",
+              "Studio West",
+              "Harbour Hall",
+              "The Workshop",
+              "Assembly Room",
+              "Garden Room"
+            ]
+          },
+          {
+            "id": "color",
+            "label": "Colour",
+            "property": "color",
+            "input": "color",
+            "required": true
+          },
+          {
+            "id": "code",
+            "label": "Reference",
+            "property": "code",
+            "input": "masked",
+            "required": true,
+            "mask": "###-###"
+          },
+          {
+            "id": "brief",
+            "label": "Brief",
+            "input": "richtext",
+            "source": "body"
+          }
+        ]
+      }
+    }
+  ],
+  "tooltips": {
+    "code": "Six digits, formatted as 123-456",
+    "color": "Choose a colour or enter a hexadecimal value",
+    "brief": "Select text and apply bold, italic or code formatting"
+  },
+  "items": [
+    {
+      "id": "brief-0",
+      "title": "Design review",
+      "byline": "Jordan Lee",
+      "tone": "blue",
+      "values": {
+        "date": "2026-07-06",
+        "time": "09:00",
+        "venue": "Studio North",
+        "color": "#7440BE",
+        "code": "140-100"
+      },
+      "body": "**Design review** with the _Product_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-1",
+      "title": "Service rollout",
+      "byline": "Sam Patel",
+      "tone": "teal",
+      "values": {
+        "date": "2026-07-06",
+        "time": "10:00",
+        "venue": "Studio West",
+        "color": "#018470",
+        "code": "140-101"
+      },
+      "body": "**Service rollout** with the _Engineering_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-2",
+      "title": "Store training",
+      "byline": "Maya Davis",
+      "tone": "violet",
+      "values": {
+        "date": "2026-07-07",
+        "time": "11:00",
+        "venue": "Harbour Hall",
+        "color": "#D75A64",
+        "code": "140-102"
+      },
+      "body": "**Store training** with the _Operations_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-3",
+      "title": "Build pipeline",
+      "byline": "Alex Morgan",
+      "tone": "rose",
+      "values": {
+        "date": "2026-07-07",
+        "time": "12:00",
+        "venue": "The Workshop",
+        "color": "#7440BE",
+        "code": "140-103"
+      },
+      "body": "**Build pipeline** with the _Product_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-4",
+      "title": "Quality checks",
+      "byline": "Jamie Chen",
+      "tone": "indigo",
+      "values": {
+        "date": "2026-07-08",
+        "time": "13:00",
+        "venue": "Assembly Room",
+        "color": "#018470",
+        "code": "140-104"
+      },
+      "body": "**Quality checks** with the _Engineering_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-5",
+      "title": "Partner briefing",
+      "byline": "Drew Park",
+      "tone": "amber",
+      "values": {
+        "date": "2026-07-09",
+        "time": "14:00",
+        "venue": "Garden Room",
+        "color": "#D75A64",
+        "code": "140-105"
+      },
+      "body": "**Partner briefing** with the _Operations_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-6",
+      "title": "Test coverage",
+      "byline": "Taylor Bell",
+      "tone": "green",
+      "values": {
+        "date": "2026-07-09",
+        "time": "15:00",
+        "venue": "Studio North",
+        "color": "#7440BE",
+        "code": "140-106"
+      },
+      "body": "**Test coverage** with the _Product_ team. Please bring the latest project notes."
+    },
+    {
+      "id": "brief-7",
+      "title": "Team handover",
+      "byline": "Jordan Lee",
+      "tone": "blue",
+      "values": {
+        "date": "2026-07-10",
+        "time": "09:00",
+        "venue": "Studio West",
+        "color": "#018470",
+        "code": "140-107"
+      },
+      "body": "**Team handover** with the _Engineering_ team. Please bring the latest project notes."
+    }
+  ]
+}

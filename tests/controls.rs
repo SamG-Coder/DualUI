@@ -216,3 +216,114 @@ fn completing_a_field_and_clicking_apply_in_the_same_pass_submits_once() {
     assert_eq!(render(events), 1);
     assert_eq!(render(vec![]), 0);
 }
+
+#[test]
+fn stable_reorders_respect_scope_sort_and_group() {
+    let mut s = model(include_str!("../web/examples/production.json"));
+    assert!(matches!(
+        s.reorder("production-1", "production-3", true),
+        Some(Event::Reorder { after: true, .. })
+    ));
+    assert_eq!(s.row(2).unwrap().id, "production-1");
+    s.reverse();
+    s.reorder("production-1", "production-3", true).unwrap();
+    assert_eq!(s.row(s.len() - 2).unwrap().id, "production-1");
+    s.sort_by("station").unwrap();
+    s.then_by("units").unwrap();
+    s.filter_column("units", ">=50").unwrap();
+    s.group_by(Some("owner")).unwrap();
+    assert!(s.reorder("production-1", "production-3", false).is_none());
+    let filtered = s.len();
+    assert!(filtered > 2 && filtered < 36);
+    for i in 0..filtered {
+        assert!(matches!(s.row(i).unwrap().values["units"],Value::Number{number,..} if number>=50));
+    }
+    assert_eq!(s.secondary()[0].0, "units");
+    s.clear_sort();
+    assert_eq!(s.grouping(), Some("owner"));
+    assert_eq!(s.len(), filtered);
+    s.reset_columns();
+    assert_eq!(s.len(), 36);
+    let mut board = model(include_str!("../web/examples/pipeline.json"));
+    assert!(board.reorder("pipeline-1", "pipeline-7", true).is_none());
+}
+#[test]
+fn formulas_recalculate_and_rollback_as_a_batch() {
+    let mut s = model(include_str!("../web/examples/workbook.json"));
+    let value = |s: &Session, key: &str| s.item("part-0").unwrap().values[key].clipboard();
+    assert_eq!(value(&s, "margin"), "-52");
+    let edit = |item: &str, key: &str, text: &str| CellEdit {
+        item: item.into(),
+        key: key.into(),
+        text: text.into(),
+    };
+    let (_, undo) = s
+        .edit_cells(&[edit("part-0", "qty", "11"), edit("part-0", "rate", "50")])
+        .unwrap();
+    assert_eq!(value(&s, "gross"), "550");
+    assert_eq!(value(&s, "margin"), "270");
+    assert!(s.edit_cells(&[edit("part-0", "margin", "100")]).is_err());
+    assert!(
+        s.edit_cells(&[
+            edit("part-0", "qty", "1"),
+            edit("part-1", "qty", "9223372036854775807")
+        ])
+        .is_err()
+    );
+    assert_eq!(value(&s, "margin"), "270");
+    s.edit_cells(&undo).unwrap();
+    assert_eq!(value(&s, "margin"), "-52");
+    let mut spec = s.spec().clone();
+    spec.grid.as_mut().unwrap().formulas[0].left = "margin".into();
+    assert!(spec.validate().is_err());
+}
+#[test]
+fn scheduled_changes_preserve_every_row_on_failure() {
+    let mut s = model(include_str!("../web/examples/planner.json"));
+    for (key, text) in [
+        ("time", "25:00"),
+        ("date", "2026-02-29"),
+        ("resource", " "),
+        ("duration", "0"),
+    ] {
+        let invalid = CellEdit {
+            item: "task-0".into(),
+            key: key.into(),
+            text: text.into(),
+        };
+        let valid = CellEdit {
+            item: "task-1".into(),
+            key: "duration".into(),
+            text: "7".into(),
+        };
+        assert!(s.edit_cells(&[valid, invalid]).is_err());
+        assert_eq!(
+            s.item("task-1").unwrap().values["duration"].clipboard(),
+            "4"
+        );
+    }
+    let mut a = s.row(0).unwrap().clone();
+    a.title = "New assignment".into();
+    let mut b = s.row(1).unwrap().clone();
+    b.values.insert("time".into(), Value::Text("24:01".into()));
+    assert!(s.upsert_many(vec![a.clone(), b]).is_err());
+    assert!(s.upsert_many(vec![a.clone(), a.clone()]).is_err());
+    assert_eq!(s.row(0).unwrap().title, "Design review");
+    s.upsert_many(vec![a]).unwrap();
+    s.search("New assignment".into());
+    assert_eq!(s.len(), 1);
+}
+#[test]
+fn editor_validation_is_shared_by_native_and_web() {
+    let mut f = Field {
+        input: Input::Masked,
+        mask: "AA-###".into(),
+        required: true,
+        ..Default::default()
+    };
+    assert!(f.valid("AA-123"));
+    assert!(!f.valid("AA_123"));
+    f.input = Input::Color;
+    assert!(f.valid("#11AaBB"));
+    assert!(!f.valid("#11AAZZ"));
+}

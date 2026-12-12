@@ -1,6 +1,6 @@
 # Enterprise example guide
 
-[Browse the interactive gallery](https://samg-coder.github.io/DualUI/) · [Integration guide](integration.md) · [Theme guide](themes.md)
+[Browse the interactive gallery](https://samg-coder.github.io/DualUI/) · [Edit a template in Studio](https://samg-coder.github.io/DualUI/studio.html) · [Integration guide](integration.md) · [Theme guide](themes.md)
 
 The examples exercise application design with fictional in-memory data. Each row links to a working WebGPU example and its complete JSON specification. Use **Try it** for the exercise, **Reset** to restore the starting data and the platform picker to compare presentations. On phones, open the first record to see its actions.
 
@@ -10,10 +10,12 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
+| [Live throughput](https://samg-coder.github.io/DualUI/app.html?example=comparison) | Follow two changing series, inspect points and compare stacked bars or a scatter plot. | Choose Live / pause to update both series once per second. Use the chart menu to switch plots, zoom and page. Scrub the plot with a finger or mouse. | [Multi-series chart](../web/examples/comparison.json) |
+| [Event editor](https://samg-coder.github.io/DualUI/app.html?example=editors) | Pick a date, time and colour, search suggestions and format a brief. | Choose Edit event. Open the calendar and time controls, type Studio in Venue and choose a suggestion. Select text in the brief to apply formatting, then save and reopen. | [Form controls](../web/examples/editors.json) |
 | [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) | Model monthly revenue with live chart updates and undo across a pasted range. | Select the first Forecast cell and paste two columns of whole numbers from a spreadsheet. Try Undo, switch metrics and open Details. On a phone tap a bar to inspect the month. | [Editable chart](../web/examples/forecast.json) |
 | [Production worksheet](https://samg-coder.github.io/DualUI/app.html?example=production) | Reorder columns, resize a work queue and paste batches into typed cells. | Drag a header or its divider. Shift-click checkboxes for a range. Copy rows as TSV, or double-click Units. Right-click a cell to paste and use Ctrl+Z to undo. | [Worksheet](../web/examples/production.json) |
 | [Demand trends](https://samg-coder.github.io/DualUI/app.html?example=traffic) | Compare volume and returns by month and drill into the records behind a spike. | Select a point to inspect the month. Click Orders to cycle to Returns or Delivery, then try bar and donut views. Choose a channel to filter the series. | [Line chart](../web/examples/traffic.json) |
-| [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) | Inspect the share of spending assigned to each service and compare usage. | Select a slice or legend entry to inspect ownership. Cycle from Spend to Seats and switch to bars to compare values. The centre total covers the displayed slices. | [Donut chart](../web/examples/mix.json) |
+| [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) | Inspect the share of spending assigned to each service and compare usage. | Point at a segment or slide a finger around the ring for exact spend and share. Drag the legend or a record to reorder. Change metrics in the chart toolbar. | [Donut chart](../web/examples/mix.json) |
 | [Password field](https://samg-coder.github.io/DualUI/app.html?example=credential) | Try masking, press-to-reveal and required acknowledgement with fictional input. | Choose Test field. Enter a made-up password only. Hold the eye to reveal it, tick the acknowledgement and apply. This sample does not sign in, save or send the text. | [Password](../web/examples/credential.json) |
 | [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) | Set a threshold, delivery route, frequency and quiet hours in one validated form. | Open Configure. Drag the threshold, choose a delivery route and scroll the form to change frequency, start date and time. Apply to update this rule locally. | [Form controls](../web/examples/automation.json) |
 
@@ -21,6 +23,7 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
+| [Document workspace](https://samg-coder.github.io/DualUI/app.html?example=workspace) | Review multiple documents, switch tabs and move the inspector between panes. | Open several rows to build a tab strip. Use the upper-right tools to dock left, dock right or float. Resize the inspector, star a document, or drag records to change the order. | [Docking](../web/examples/workspace.json) |
 | [Mail](https://samg-coder.github.io/DualUI/app.html?example=mail&theme=light) | Triage unread conversations, open a presentation and send a local reply. | Open the roadmap, browse its slides, then reply and check Sent. | [Inbox](../web/mail.json) |
 | [Project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects&theme=light) | Sort work by progress and keep the selected task visible during updates. | Sort by Progress. Complete a task, then reopen it from Completed. | [Data grid](../web/projects.json) |
 | [Team calendar](https://samg-coder.github.io/DualUI/app.html?example=calendar&theme=forest) | Reschedule appointments between days without losing context. | Collapse a day, pick a meeting, then move it to another day. | [Agenda](../web/examples/calendar.json) |
@@ -39,6 +42,7 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
+| [Pricing workbook](https://samg-coder.github.io/DualUI/app.html?example=workbook) | Edit units and rates, fill a range, and export two sheets with calculated totals. | Double-click a quantity to edit. Drag a range and copy it. Pull the lower-right handle of a single cell down to repeat it. Right-click a heading to filter or group. Export both sheets from the sidebar. | [Workbook](../web/examples/workbook.json) |
 | [Expense approvals](https://samg-coder.github.io/DualUI/app.html?example=expenses&theme=forest) | Approve claims or return them for clarification. | Return the travel claim, then resubmit it. Compare the totals across queues. | [Dashboard](../web/examples/expenses.json) |
 | [Invoice matching](https://samg-coder.github.io/DualUI/app.html?example=invoices&theme=forest) | Compare billed and expected amounts before posting. | Flag a mismatch, open the Disputed queue and match the corrected invoice. | [Data grid](../web/examples/invoices.json) |
 | [Budget monitor](https://samg-coder.github.io/DualUI/app.html?example=budgets&theme=plum) | Compare utilisation and investigate cost centres near their limit. | Sort by Used, select a cost centre and record another expense. | [Dashboard](../web/examples/budgets.json) |
@@ -48,6 +52,7 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
+| [Resource planner](https://samg-coder.github.io/DualUI/app.html?example=planner) | Move assignments between dates and stretch a Gantt bar to change its duration. | Drag a bar, then switch to Week or Month and move the same assignment. Day changes the hour. Table lets you edit exact values. Use Ctrl+Z to undo. | [Schedule](../web/examples/planner.json) |
 | [Inventory control](https://samg-coder.github.io/DualUI/app.html?example=stock&theme=dark) | Receive stock and recalculate reorder alerts. | Receive 20 units of packing tape and check that it moves out of Low. | [Dashboard](../web/examples/stock.json) |
 | [Order fulfilment](https://samg-coder.github.io/DualUI/app.html?example=orders&theme=forest) | Track each order from picking to delivery. | Pack an order, then dispatch it and check Shipped. | [Board](../web/examples/orders.json) |
 | [Field dispatch](https://samg-coder.github.io/DualUI/app.html?example=dispatch&theme=plum) | Reassign service appointments between crews. | Move a morning call to Crew B, then inspect the new schedule. | [Agenda](../web/examples/dispatch.json) |
@@ -75,6 +80,7 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
+| [Account explorer](https://samg-coder.github.io/DualUI/app.html?example=worker) | Search 100,000 synthetic accounts in a worker and load matching pages on demand. | Choose Find accounts to search the full index by number, name or region. Page through results with Next and Previous. The top search box filters the current page. | [Worker search](../web/examples/worker.json) |
 | [100,000 records](https://samg-coder.github.io/DualUI/app.html?example=scale&theme=dark) | Explore a virtualised directory with six figures of searchable records. | Search for #99999, clear the query and sort by Score. | [Data grid](../web/examples/scale.json) |
 | [Import review](https://samg-coder.github.io/DualUI/app.html?example=import&theme=forest) | Stage pasted rows and quarantine duplicate codes or missing values. | Choose Import rows. Paste one code,name pair per line, then review duplicate and incomplete rows. | [Dashboard](../web/examples/import.json) |
 | [Report export](https://samg-coder.github.io/DualUI/app.html?example=report&theme=light) | Export the visible result set in the current filter and sort order. | Search for East, sort by Revenue and download the matching rows as CSV. | [Data grid](../web/examples/report.json) |
@@ -92,4 +98,4 @@ The renderer provides selection, stage transitions, sorting, lane grouping, form
 
 ## Remaining engineering work
 
-Server authentication and authorisation, transactional persistence, collaboration, offline transport, internationalisation and right-to-left layouts, screen-reader support, keyboard-only audits, printing, native mobile packaging and physical-device validation remain open. The current catalogue groups files one level deep. Large nested trees, dockable workspaces, spreadsheet formulas, cross-sheet references and server-backed batch operations need additional patterns. The editable grid supports local selection, summaries, rectangular paste and single-step undo.
+Server authentication and authorisation, transactional persistence, collaboration, offline transport, internationalisation and right-to-left layouts, screen-reader support, keyboard-only audits, printing, native mobile packaging and physical-device validation remain open. The current catalogue groups files one level deep. Large nested trees, arbitrary spreadsheet expressions, cross-sheet references and server-backed batch operations need additional patterns. The workspace currently docks one inspector. The workbook uses view tabs and integer formulas. The editable grid supports local selection, summaries, rectangular paste and single-step undo.

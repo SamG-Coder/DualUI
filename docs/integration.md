@@ -78,6 +78,16 @@ Use [the native example](../examples/mail.rs) for form submission. Existing egui
 
 Build the library with `cargo build --release --lib`. On Windows, link `target/release/dualui.dll.lib`, include [dualui.h](../include/dualui.h) and place `dualui.dll` beside your executable. See [host.c](../examples/host.c). Call `dualui_run` on the main thread with UTF-8 JSON and a callback. The call blocks until window close. Copy any callback bytes you need to retain. The C entry point supports event delivery. Runtime item updates are currently available in Rust and JavaScript.
 
+## Live changes and inspection
+
+Use `app.upsertMany(items)` or Rust `DualUi::upsert_many` for a batch. All items must have distinct IDs. The library validates and recalculates the batch before mutating rows and rebuilds the current sort and filter projection once. The [throughput example](../web/workflows.js) simulates a feed on demand.
+
+Use `app.load(spec)` to replace a whole model in the existing browser host. This resets selection and local UI state. Rejected models leave the previous one mounted. [Account explorer](../web/accounts-worker.js) searches a synthetic directory in a worker and passes pages of at most 100 matches to the renderer. The initial page expands 12 templates into the first 100 accounts. The search bar filters loaded records.
+
+[Studio](https://samg-coder.github.io/DualUI/studio.html) uses the same mount and load paths. Start with a template, edit the controls and drag labels to change their order. Arrow buttons provide a keyboard alternative. The JSON pane validates with Rust when you apply it. Save JSON writes the design. Actions in the preview are local and the preview omits the sample-specific JavaScript handlers.
+
+The browser adapter exposes drag state, tooltip text, inspection, column ordering, filters and selection in `snapshot()`. Enable optional vibration for committed commands, edits and reorders with `haptics: true`. Support depends on device and browser. The adapter adds a polite status region for event announcements. It does not supply a complete accessible DOM representation of the canvas.
+
 ## Build and verify
 
 The checkout uses Rust 1.95, the wasm32-unknown-unknown target, wasm-bindgen CLI 0.2.130 and Node.js. The test runner uses installed Microsoft Edge by default. Set `BROWSER_CHANNEL` to another installed Playwright Chromium channel if needed.

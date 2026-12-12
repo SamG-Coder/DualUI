@@ -200,5 +200,6 @@
         "extra": "Boardroom"
       }
     }
-  ]
+  ],
+  "reorderable": true
 }

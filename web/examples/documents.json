@@ -210,5 +210,6 @@
         "extra": "PDF"
       }
     }
-  ]
+  ],
+  "reorderable": true
 }

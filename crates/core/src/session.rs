@@ -27,6 +27,9 @@ pub struct Session {
     needle: String,
     reversed: bool,
     sort: Option<String>,
+    secondary: Vec<(String, bool)>,
+    column_filters: std::collections::BTreeMap<String, String>,
+    grouping: Option<String>,
     pub form: Option<Form>,
 }
 
@@ -55,7 +58,14 @@ fn index(item: &Item) -> String {
 }
 
 impl Session {
-    pub fn new(spec: AppSpec) -> Result<Self, String> {
+    pub fn new(mut spec: AppSpec) -> Result<Self, String> {
+        if let Some(grid) = &spec.grid
+            && !grid.formulas.is_empty()
+        {
+            for item in &mut spec.items {
+                grid.calculate(item)?;
+            }
+        }
         spec.validate()?;
         let mut session = Self {
             ids: spec
@@ -82,6 +92,9 @@ impl Session {
             needle: String::new(),
             reversed: false,
             sort: None,
+            secondary: Vec::new(),
+            column_filters: Default::default(),
+            grouping: None,
             form: None,
         };
         session.rebuild();
@@ -160,6 +173,10 @@ impl Session {
                 Scope::Unread => x.unread,
                 Scope::Starred => x.starred,
             }
+            && self
+                .column_filters
+                .iter()
+                .all(|(k, q)| x.values.get(k).is_some_and(|v| matches_filter(v, q)))
             && (self.needle.is_empty() || self.search_index[i].contains(&self.needle))
     }
 
@@ -170,19 +187,37 @@ impl Session {
                 self.rows.push(i);
             }
         }
-        if let Some(key) = &self.sort {
+        if self.sort.is_some() || self.grouping.is_some() {
             self.rows.sort_by(|&a, &b| {
-                let a = &self.spec.items[a];
-                let b = &self.spec.items[b];
-                if key.is_empty() {
-                    return a.title.cmp(&b.title);
+                let (a, b) = (&self.spec.items[a], &self.spec.items[b]);
+                let compare = |key: &str| {
+                    if key.is_empty() {
+                        return a.title.cmp(&b.title);
+                    }
+                    match (a.values.get(key), b.values.get(key)) {
+                        (Some(a), Some(b)) => a.compare(b),
+                        (None, Some(_)) => std::cmp::Ordering::Greater,
+                        (Some(_), None) => std::cmp::Ordering::Less,
+                        _ => std::cmp::Ordering::Equal,
+                    }
+                };
+                let mut order = self
+                    .grouping
+                    .as_ref()
+                    .map_or(std::cmp::Ordering::Equal, |k| compare(k));
+                if let Some(k) = &self.sort {
+                    order = order.then_with(|| compare(k));
                 }
-                match (a.values.get(key), b.values.get(key)) {
-                    (Some(a), Some(b)) => a.compare(b),
-                    (None, Some(_)) => std::cmp::Ordering::Greater,
-                    (Some(_), None) => std::cmp::Ordering::Less,
-                    _ => std::cmp::Ordering::Equal,
+                for (key, reverse) in &self.secondary {
+                    order = order.then_with(|| {
+                        if *reverse {
+                            compare(key).reverse()
+                        } else {
+                            compare(key)
+                        }
+                    });
                 }
+                order
             });
         }
         if self.reversed {
@@ -199,6 +234,7 @@ impl Session {
         self.view = self.spec.views.iter().position(|v| v.id == id)?;
         self.selected = None;
         self.scope = Scope::All;
+        self.column_filters.clear();
         self.query.clear();
         self.needle.clear();
         self.rebuild();
@@ -220,6 +256,103 @@ impl Session {
         self.rebuild();
     }
 
+    /// Reorder visible peers by stable ID, leaving the workflow stage untouched.
+    pub fn reorder(&mut self, item: &str, target: &str, after: bool) -> Option<Event> {
+        if self.grouping.is_some()
+            || !self.spec.reorderable
+            || self.sort.is_some()
+            || item == target
+        {
+            return None;
+        }
+        let a = *self.ids.get(item)?;
+        let b = *self.ids.get(target)?;
+        if !self.rows.contains(&a)
+            || !self.rows.contains(&b)
+            || self.spec.items[a].bucket != self.spec.items[b].bucket
+                && matches!(
+                    self.spec.presentation,
+                    Presentation::Board | Presentation::Tree | Presentation::Agenda
+                )
+        {
+            return None;
+        }
+        let old = self.order.iter().position(|&i| i == a)?;
+        self.order.remove(old);
+        let at = self
+            .order
+            .iter()
+            .position(|&i| i == b)
+            .expect("validated peer");
+        self.order
+            .insert(at + usize::from(after != self.reversed), a);
+        self.rebuild();
+        Some(Event::Reorder {
+            item: item.into(),
+            target: target.into(),
+            after,
+        })
+    }
+    pub fn secondary(&self) -> &[(String, bool)] {
+        &self.secondary
+    }
+    pub fn then_by(&mut self, key: &str) -> Result<(), String> {
+        if self.sort.is_none() || self.sort_key() == Some(key) {
+            return self.sort_by(key);
+        }
+        self.check_column(key)?;
+        if let Some((_, desc)) = self.secondary.iter_mut().find(|(k, _)| k == key) {
+            *desc = !*desc;
+        } else {
+            self.secondary.push((key.into(), self.reversed));
+        }
+        self.rebuild();
+        Ok(())
+    }
+    fn check_column(&self, k: &str) -> Result<(), String> {
+        self.spec
+            .properties
+            .iter()
+            .any(|p| p.id == k)
+            .then_some(())
+            .ok_or_else(|| format!("Unknown column {k}"))
+    }
+    pub fn filter_column(&mut self, key: &str, value: &str) -> Result<(), String> {
+        self.check_column(key)?;
+        if value.trim().is_empty() {
+            self.column_filters.remove(key);
+        } else {
+            self.column_filters
+                .insert(key.into(), value.trim().to_lowercase());
+        }
+        self.rebuild();
+        Ok(())
+    }
+    pub fn column_filters(&self) -> &std::collections::BTreeMap<String, String> {
+        &self.column_filters
+    }
+    pub fn group_by(&mut self, key: Option<&str>) -> Result<(), String> {
+        if let Some(k) = key {
+            self.check_column(k)?;
+        }
+        self.grouping = key.map(String::from);
+        self.rebuild();
+        Ok(())
+    }
+    pub fn grouping(&self) -> Option<&str> {
+        self.grouping.as_deref()
+    }
+    pub fn reset_columns(&mut self) {
+        self.column_filters.clear();
+        self.grouping = None;
+        self.clear_sort();
+    }
+    pub fn clear_sort(&mut self) {
+        self.secondary.clear();
+        self.sort = None;
+        self.reversed = false;
+        self.rebuild();
+    }
     pub fn reverse(&mut self) {
         self.reversed = !self.reversed;
         self.rows.reverse();
@@ -235,6 +368,7 @@ impl Session {
         if !key.is_empty() && !self.spec.properties.iter().any(|p| p.id == key) {
             return Err(format!("unknown sort key {key}"));
         }
+        self.secondary.clear();
         self.sort = Some(key.to_owned());
         self.reversed = false;
         self.rebuild();
@@ -271,21 +405,39 @@ impl Session {
 
     /// New items appear first. Replacements preserve identity and pane selection.
     pub fn upsert(&mut self, item: Item) -> Result<(), String> {
-        self.spec.validate_item(&item)?;
-        let text = index(&item);
-        if let Some(&i) = self.ids.get(&item.id) {
-            self.search_index[i] = text;
-            self.edit(i, |x| *x = item);
-        } else {
-            let i = self.spec.items.len();
-            for (v, n) in self.spec.views.iter().zip(&mut self.counts) {
-                *n += usize::from(v.counted(&item));
+        self.upsert_many(vec![item])
+    }
+
+    /// Apply a validated batch and rebuild filters and sort order once.
+    pub fn upsert_many(&mut self, mut batch: Vec<Item>) -> Result<(), String> {
+        let mut ids = std::collections::HashSet::new();
+        for item in &mut batch {
+            if let Some(grid) = &self.spec.grid {
+                grid.calculate(item)?;
             }
-            self.search_index.push(text);
-            self.ids.insert(item.id.clone(), i);
-            self.spec.items.push(item);
-            self.order.insert(0, i);
+            self.spec.validate_item(item)?;
+            if !ids.insert(&item.id) {
+                return Err("duplicate batch id".into());
+            }
         }
+        let mut added = Vec::new();
+        for item in batch {
+            let text = index(&item);
+            if let Some(&i) = self.ids.get(&item.id) {
+                self.search_index[i] = text;
+                self.edit(i, |x| *x = item);
+            } else {
+                let i = self.spec.items.len();
+                for (v, n) in self.spec.views.iter().zip(&mut self.counts) {
+                    *n += usize::from(v.counted(&item));
+                }
+                self.search_index.push(text);
+                self.ids.insert(item.id.clone(), i);
+                self.spec.items.push(item);
+                added.push(i);
+            }
+        }
+        self.order.splice(0..0, added);
         self.rebuild();
         Ok(())
     }
@@ -375,7 +527,7 @@ impl Session {
                     self.rows.remove(old);
                     self.selected = self.rows.get(old).or_else(|| self.rows.last()).copied();
                     self.opened = false;
-                } else if changed && self.sort.is_some() {
+                } else if changed && (self.sort.is_some() || self.grouping.is_some()) {
                     self.rebuild();
                 }
                 self.group_rows();
@@ -536,8 +688,26 @@ impl Session {
                 items.push(edit.item.clone());
             }
         }
-        for (i, key, value) in changes {
-            self.spec.items[i].values.insert(key, value);
+        if grid.formulas.is_empty() && self.spec.schedule.is_none() {
+            for (i, key, value) in changes {
+                self.spec.items[i].values.insert(key, value);
+            }
+        } else {
+            let mut staged = HashMap::new();
+            for (i, key, value) in changes {
+                staged
+                    .entry(i)
+                    .or_insert_with(|| self.spec.items[i].clone())
+                    .values
+                    .insert(key, value);
+            }
+            for row in staged.values_mut() {
+                grid.calculate(row)?;
+                self.spec.validate_item(row)?;
+            }
+            for (i, row) in staged {
+                self.spec.items[i] = row;
+            }
         }
         for i in touched {
             self.search_index[i] = index(&self.spec.items[i]);
@@ -545,4 +715,25 @@ impl Session {
         self.rebuild();
         Ok((Event::Edit { items }, inverse))
     }
+}
+
+fn matches_filter(v: &Value, q: &str) -> bool {
+    let value = v.clipboard();
+    for op in [">=", "<=", ">", "<"] {
+        if let Some(b) = q.strip_prefix(op) {
+            let (Ok(a), Ok(b)) = (value.parse::<i64>(), b.trim().parse::<i64>()) else {
+                return false;
+            };
+            return match op {
+                ">=" => a >= b,
+                "<=" => a <= b,
+                ">" => a > b,
+                _ => a < b,
+            };
+        }
+    }
+    if let Some(exact) = q.strip_prefix('=') {
+        return value.to_lowercase() == exact.trim();
+    }
+    value.to_lowercase().contains(q)
 }
