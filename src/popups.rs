@@ -1,0 +1,170 @@
+use super::*;
+use egui::{Align2, Frame, Modal, Rect, ScrollArea, TextEdit, pos2, vec2};
+
+impl DualUi {
+    pub(crate) fn overlays(&mut self, ui: &mut Ui, r: Rect, intent: &mut Intent) {
+        if let Some((text, deadline)) = &self.local.notice {
+            let remaining = deadline - ui.input(|i| i.time);
+            if remaining > 0. {
+                let w = (text.chars().count() as f32 * 7.5 + 48.).min(r.width() - 28.);
+                let b = rect(r.center().x - w / 2., r.bottom() - 81., w, 44.);
+                fill(ui, b, 9, INK);
+                line(ui, b.shrink2(vec2(15., 0.)), text, 14., false, WHITE);
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_secs_f64(remaining));
+            } else {
+                self.local.notice = None;
+            }
+        }
+        let overlay = self.local.overlay;
+        let form = self.session.form.is_some();
+        if !form && matches!(overlay, Overlay::None) {
+            return;
+        }
+        let (name, width, height) = if form {
+            ("form", 570., 485.)
+        } else {
+            match overlay {
+                Overlay::Navigation => ("nav", 320., 592.),
+                Overlay::Deck(_) => ("deck", 810., 420.),
+                Overlay::Commands => ("commands", 320., 360.),
+                Overlay::None => return,
+            }
+        };
+        let w = (r.width() - 20.).clamp(110., width);
+        let h = (r.height() - 24.)
+            .clamp(150., height)
+            .min(if name == "deck" {
+                w * 0.44 + 139.
+            } else {
+                height
+            });
+        let response=Modal::new(egui::Id::unique(("dualui-overlay",name))).frame(Frame::NONE.fill(WHITE).corner_radius(14))
+            .backdrop_color(Color::from_rgba_unmultiplied(11,23,50,105))
+            .show(ui.ctx(), |ui| {
+                let (_,bounds)=ui.allocate_space(vec2(w,h));
+                let x=bounds.left();
+                let y=bounds.top();
+                let title=if let Some(f)=&self.session.form {self.session.spec().commands[f.command].label.as_str()}
+                    else if name=="nav" {&self.session.spec().name} else if name=="commands" {"Actions"} else {"Presentation"};
+                line(ui,rect(x+20.,y,w-74.,58.),title,18.,true,INK);
+                if tool(ui,rect(x+w-52.,y+6.,44.,44.),"close","Close",Icon::X,BODY) { *intent=Intent::Cancel; }
+                hline(ui,x,y+57.,w);
+                let body=rect(x,y+58.,w,h-68.);
+                if form { self.form_ui(ui,body,intent); }
+                else {
+                    match overlay {
+                        Overlay::Navigation => {
+                            let mut render=Render{s:&self.session,state:&mut self.local,intent,plan:self.plan,options:self.options};
+                            render.navigation(ui,body);
+                        }
+                        Overlay::Commands=>{
+                            let mut sub=child(ui,body,"actions");
+                            ScrollArea::vertical().show(&mut sub,|ui|{
+                                if let Some(item)=self.session.selected() {
+                                    for c in &self.session.spec().commands {
+                                        if c.placement==Placement::Toolbar && !matches!(&c.effect,Effect::Move{to,..} if *to==item.bucket) {
+                                            let (_,b)=ui.allocate_space(vec2(w,48.));
+                                            let (g,label,color)=detail::action(c,item);
+                                            let resp=hit(ui,b,&c.id,&label);
+                                            if resp.hovered() {fill(ui,b,6,SOFT);}
+                                            icon(ui,b.left_center()+vec2(28.,0.),g,18.,color);
+                                            line(ui,b.shrink2(vec2(54.,0.)),&label,15.,false,BODY);
+                                            if resp.clicked() { *intent=Intent::Command(c.id.clone()); }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                        Overlay::Deck(n)=>{
+                            if let Some(d)=self.session.selected().and_then(|x|x.deck.as_ref()).filter(|d|n<d.slides.len()) {
+                                let slide=rect(x+12.,body.top()+10.,w-24.,body.height()-66.);
+                                detail::slide(ui,slide,d,n);
+                                let cy=body.bottom()-22.;
+                                let count=d.slides.len();
+                                label(ui,pos2(body.center().x,cy),Align2::CENTER_CENTER,&format!("{} / {count}",n+1),14.,true,BODY);
+                                let prev=tool(ui,rect(x+10.,cy-22.,44.,44.),"prev","Previous slide",Icon::ChevronLeft,BLUE);
+                                let next=tool(ui,rect(x+w-54.,cy-22.,44.,44.),"next","Next slide",Icon::ChevronRight,BLUE);
+                                if prev || ui.input(|i|i.key_pressed(Key::ArrowLeft)) { self.local.overlay=Overlay::Deck((n+count-1)%count); ui.ctx().request_repaint(); }
+                                if next || ui.input(|i|i.key_pressed(Key::ArrowRight)) { self.local.overlay=Overlay::Deck((n+1)%count); ui.ctx().request_repaint(); }
+                            } else { *intent=Intent::Cancel; }
+                        }
+                        Overlay::None=>{}
+                    }
+                }
+            });
+        if response.should_close() {
+            *intent = Intent::Cancel;
+        }
+    }
+
+    fn form_ui(&mut self, ui: &mut Ui, r: Rect, intent: &mut Intent) {
+        let command = self.session.form.as_ref().unwrap().command;
+        let Effect::Form { fields, submit } = self.session.spec().commands[command].effect.clone()
+        else {
+            return;
+        };
+        let form = self.session.form.as_mut().unwrap();
+        let w = r.width() - 40.;
+        let area = rect(r.left() + 20., r.top() + 8., w, r.height() - 76.);
+        let mut pane = child(ui, area, "inputs");
+        ScrollArea::vertical()
+            .id_salt(command)
+            .show(&mut pane, |ui| {
+                for f in &fields {
+                    let (_, t) = ui.allocate_space(vec2(w, 29.));
+                    line(ui, t, &f.label, 13., true, BODY);
+                    let value = form.values.get_mut(&f.id).unwrap();
+                    let edit = if f.multiline {
+                        TextEdit::multiline(value).desired_rows(5)
+                    } else {
+                        TextEdit::singleline(value)
+                    };
+                    let frame = Frame::NONE
+                        .inner_margin(9)
+                        .corner_radius(6)
+                        .fill(WHITE)
+                        .stroke((1., RULE));
+                    ui.add(
+                        edit.id_salt((command, &f.id))
+                            .font(font(15., false))
+                            .text_color(INK)
+                            .frame(frame)
+                            .desired_width(w - 22.),
+                    );
+                    ui.add_space(6.);
+                }
+            });
+        let send = rect(r.right() - 148., r.bottom() - 52., 128., 42.);
+        if self.session.can_submit() {
+            if button(ui, send, "submit", &submit, Icon::Check, true) {
+                *intent = Intent::Submit;
+            }
+        } else {
+            fill(ui, send, 7, rgb(0xe6ebf3));
+            label(
+                ui,
+                send.center(),
+                Align2::CENTER_CENTER,
+                &submit,
+                14.,
+                true,
+                SUB,
+            );
+        }
+        let discard = rect(r.left() + 12., send.top(), 85., 42.);
+        let response = hit(ui, discard, "cancel", "Cancel");
+        label(
+            ui,
+            discard.center(),
+            Align2::CENTER_CENTER,
+            "Cancel",
+            14.,
+            true,
+            if response.hovered() { BLUE } else { BODY },
+        );
+        if response.clicked() {
+            *intent = Intent::Cancel;
+        }
+    }
+}

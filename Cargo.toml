@@ -1,0 +1,40 @@
+[workspace]
+members = ["crates/core"]
+resolver = "3"
+
+[package]
+name = "dualui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/SamG-Coder/DualUI"
+rust-version = "1.95"
+description = "Platform-adaptive concept UI for native and browser WebGPU"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+dualui-core = { path = "crates/core" }
+eframe = { version = "0.38.0", default-features = false, features = ["wgpu", "clipboard", "x11", "wayland"] }
+egui = "0.38.0"
+lucide-icons = { version = "1.90.0", features = ["serde"] }
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "Window", "Navigator"] }
+js-sys = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "debuginfo"
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+
+[dev-dependencies]
+png = "0.18"

@@ -1,0 +1,448 @@
+{
+  "name": "Dual UI",
+  "account": "Alex Morgan",
+  "search_hint": "Search mail",
+  "views": [
+    {
+      "id": "inbox",
+      "label": "Inbox",
+      "icon": "inbox",
+      "filter": "bucket",
+      "count": "unread",
+      "group": "Folders"
+    },
+    {
+      "id": "starred",
+      "label": "Starred",
+      "icon": "star",
+      "filter": "starred",
+      "count": "none",
+      "group": "Folders"
+    },
+    {
+      "id": "sent",
+      "label": "Sent",
+      "icon": "send",
+      "filter": "bucket",
+      "count": "none",
+      "group": "Folders"
+    },
+    {
+      "id": "drafts",
+      "label": "Drafts",
+      "icon": "file-pen-line",
+      "filter": "bucket",
+      "count": "total",
+      "group": "Folders"
+    },
+    {
+      "id": "archive",
+      "label": "Archive",
+      "icon": "archive",
+      "filter": "bucket",
+      "count": "none",
+      "group": "Folders"
+    },
+    {
+      "id": "trash",
+      "label": "Trash",
+      "icon": "trash-2",
+      "filter": "bucket",
+      "count": "none",
+      "group": "Folders"
+    },
+    {
+      "id": "product",
+      "label": "Product",
+      "tone": "violet",
+      "filter": "tag",
+      "icon": "tag",
+      "group": "Labels"
+    },
+    {
+      "id": "clients",
+      "label": "Clients",
+      "tone": "teal",
+      "filter": "tag",
+      "icon": "tag",
+      "group": "Labels"
+    },
+    {
+      "id": "finance",
+      "label": "Finance",
+      "tone": "amber",
+      "filter": "tag",
+      "icon": "tag",
+      "group": "Labels"
+    },
+    {
+      "id": "team",
+      "label": "Team",
+      "tone": "rose",
+      "filter": "tag",
+      "icon": "tag",
+      "group": "Labels"
+    }
+  ],
+  "commands": [
+    {
+      "id": "compose",
+      "label": "New message",
+      "icon": "square-pen",
+      "placement": "create",
+      "effect": {
+        "kind": "form",
+        "submit": "Send",
+        "fields": [
+          {
+            "id": "to",
+            "label": "To",
+            "required": true
+          },
+          {
+            "id": "subject",
+            "label": "Subject",
+            "required": true
+          },
+          {
+            "id": "body",
+            "label": "Message",
+            "multiline": true,
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "archive",
+      "label": "Archive",
+      "icon": "archive",
+      "effect": {
+        "kind": "move",
+        "to": "archive"
+      }
+    },
+    {
+      "id": "delete",
+      "label": "Delete",
+      "icon": "trash-2",
+      "effect": {
+        "kind": "move",
+        "to": "trash"
+      }
+    },
+    {
+      "id": "read",
+      "label": "Mark unread",
+      "icon": "mail",
+      "effect": {
+        "kind": "toggle_read"
+      }
+    },
+    {
+      "id": "star",
+      "label": "Star",
+      "icon": "star",
+      "effect": {
+        "kind": "toggle_star"
+      }
+    },
+    {
+      "id": "reply",
+      "label": "Reply",
+      "icon": "reply",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Send",
+        "fields": [
+          {
+            "id": "to",
+            "label": "To",
+            "required": true,
+            "source": "lead"
+          },
+          {
+            "id": "subject",
+            "label": "Subject",
+            "required": true,
+            "source": "title",
+            "prefix": "Re: "
+          },
+          {
+            "id": "body",
+            "label": "Message",
+            "multiline": true,
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward",
+      "label": "Forward",
+      "icon": "forward",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Send",
+        "fields": [
+          {
+            "id": "to",
+            "label": "To",
+            "required": true
+          },
+          {
+            "id": "subject",
+            "label": "Subject",
+            "required": true,
+            "source": "title",
+            "prefix": "Fwd: "
+          },
+          {
+            "id": "body",
+            "label": "Message",
+            "multiline": true,
+            "required": true,
+            "source": "body",
+            "prefix": "\n\n---------- Forwarded message ----------\n"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "m1",
+      "lead": "Sofia Chen",
+      "tone": "violet",
+      "meta": "10:42 AM",
+      "title": "Q3 product roadmap",
+      "tag": "product",
+      "preview": "I've attached the updated roadmap for our review.",
+      "body": "Hi Alex,\n\nI've attached the updated roadmap for Q3. We've moved the analytics launch forward by two weeks and added a milestone for the mobile release.\n\nCould you take a look before our planning session on Thursday?\n\nThanks,\nSofia",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": false,
+      "deck": {
+        "name": "Q3 product roadmap",
+        "brand": "Forma",
+        "slides": [
+          {
+            "title": "Product roadmap",
+            "subtitle": "Q3 2026"
+          },
+          {
+            "title": "Analytics",
+            "subtitle": "July   /   Dashboard launch"
+          },
+          {
+            "title": "Mobile release",
+            "subtitle": "August   /   Public beta"
+          },
+          {
+            "title": "Rollout",
+            "subtitle": "September   /   All teams"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m2",
+      "lead": "Daniel Brooks",
+      "tone": "teal",
+      "meta": "10:16 AM",
+      "title": "Re: Northwind proposal",
+      "tag": "clients",
+      "preview": "The revised scope looks great. I have one note…",
+      "body": "Hi Alex,\n\nThe revised scope looks great. I have one note on the implementation timeline. Can we allow two weeks for the pilot with Northwind?\n\nDaniel",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "id": "m3",
+      "lead": "Maya Patel",
+      "tone": "rose",
+      "meta": "9:48 AM",
+      "title": "Design review moved to Friday",
+      "tag": "team",
+      "preview": "A quick update on this week's design review.",
+      "body": "Hi team,\n\nA quick update on this week's design review. We'll meet at 11 on Friday in Studio 2. Please bring your latest prototypes and any open questions.\n\nMaya",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": true
+    },
+    {
+      "id": "m4",
+      "lead": "James Wilson",
+      "tone": "amber",
+      "meta": "9:05 AM",
+      "title": "June expense report",
+      "tag": "finance",
+      "preview": "All receipts are in and ready for approval.",
+      "body": "Alex,\n\nAll receipts are in and ready for approval. Travel was lower than projected this month, so we have some room for the team workshop.\n\nJames",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": false
+    },
+    {
+      "id": "m5",
+      "lead": "Lin Park",
+      "tone": "blue",
+      "meta": "8:32 AM",
+      "title": "Mobile beta feedback",
+      "tag": "product",
+      "preview": "We've wrapped up our first round of testing.",
+      "body": "We've wrapped up our first round of testing. The new search flow was a hit with our first ten customers.\n\nI'd like to run a short follow-up session on Friday to look at how people switch accounts.\n\nLin",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "id": "m6",
+      "lead": "Olivia Reed",
+      "tone": "indigo",
+      "meta": "Yesterday",
+      "title": "Welcome to the team, Nora!",
+      "tag": "team",
+      "preview": "Please join me in welcoming Nora to the team.",
+      "body": "Nora is joining our research group this week. Please say hello when you see her in the office.\n\nOlivia",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": true
+    },
+    {
+      "id": "m7",
+      "lead": "Ethan Lewis",
+      "tone": "green",
+      "meta": "Yesterday",
+      "title": "Implementation next steps",
+      "tag": "clients",
+      "preview": "Can we confirm the workshop dates?",
+      "body": "Hi Alex,\n\nCan we confirm the workshop dates? Tuesday afternoon is still open on our side.\n\nEthan",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "id": "m8",
+      "lead": "Amelia Ross",
+      "tone": "rose",
+      "meta": "Yesterday",
+      "title": "Updated launch copy",
+      "tag": "product",
+      "preview": "I've put the new opening paragraph in the brief.",
+      "body": "I've put the new opening paragraph in the brief. Let me know if you'd like a shorter version.\n\nAmelia",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": false
+    },
+    {
+      "id": "m9",
+      "lead": "Noah Clark",
+      "tone": "amber",
+      "meta": "Mon",
+      "title": "Forecast for next quarter",
+      "tag": "finance",
+      "preview": "The latest numbers are ready for review.",
+      "body": "I updated the forecast with yesterday's figures. Please review before our call.\n\nNoah",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "id": "m10",
+      "lead": "Theo Wang",
+      "tone": "indigo",
+      "meta": "Mon",
+      "title": "Research recruiting",
+      "tag": "product",
+      "preview": "Three more interviews confirmed for Monday.",
+      "body": "We have three more interviews confirmed. You're welcome to sit in as an observer.\n\nTheo",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": false
+    },
+    {
+      "id": "m11",
+      "lead": "Hannah Bell",
+      "tone": "teal",
+      "meta": "Fri",
+      "title": "Workshop notes",
+      "tag": "clients",
+      "preview": "Thanks for a productive afternoon.",
+      "body": "Thanks for a productive afternoon. I'll send a summary to everyone on Monday.\n\nHannah",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": false,
+      "starred": true
+    },
+    {
+      "id": "m12",
+      "lead": "Ava Nguyen",
+      "tone": "blue",
+      "meta": "Fri",
+      "title": "Team lunch next week",
+      "tag": "team",
+      "preview": "The table is booked for twelve.",
+      "body": "We're meeting at the café at noon on Thursday. See you there!\n\nAva",
+      "bucket": "inbox",
+      "byline": "To me",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "id": "m13",
+      "lead": "Alex Morgan",
+      "tone": "blue",
+      "meta": "Mon",
+      "title": "Pilot schedule",
+      "tag": "clients",
+      "preview": "Can we confirm next Tuesday?",
+      "body": "Can we confirm next Tuesday? I'm available all afternoon.\n\nAlex",
+      "bucket": "sent",
+      "byline": "To Daniel Brooks",
+      "unread": false,
+      "starred": false
+    },
+    {
+      "id": "m14",
+      "lead": "Alex Morgan",
+      "tone": "blue",
+      "meta": "Sun",
+      "title": "Research questions",
+      "tag": "team",
+      "preview": "For the next round of interviews…",
+      "body": "For the next round of interviews, I'd like to focus on our mobile experience.",
+      "bucket": "drafts",
+      "byline": "To Daniel Brooks",
+      "unread": false,
+      "starred": false
+    },
+    {
+      "id": "m15",
+      "lead": "Ethan Lewis",
+      "tone": "green",
+      "meta": "Tue",
+      "title": "April summary",
+      "tag": "clients",
+      "preview": "Thanks for your help last month.",
+      "body": "Thanks again for your help last month.\n\nEthan",
+      "bucket": "archive",
+      "byline": "To me",
+      "unread": false,
+      "starred": false
+    }
+  ]
+}

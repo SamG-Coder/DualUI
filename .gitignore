@@ -1,0 +1,6 @@
+/target
+/node_modules
+/web/pkg
+/test-results
+*.log
+/dist

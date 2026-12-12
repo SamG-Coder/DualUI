@@ -1,0 +1,355 @@
+use crate::*;
+use std::collections::HashMap;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Scope {
+    #[default]
+    All,
+    Unread,
+    Starred,
+}
+
+/// Owns data, navigation and cached projections. The renderer only asks for visible rows.
+pub struct Session {
+    spec: AppSpec,
+    ids: HashMap<String, usize>,
+    search_index: Vec<String>,
+    counts: Vec<usize>,
+    order: Vec<usize>,
+    rows: Vec<usize>,
+    view: usize,
+    selected: Option<usize>,
+    opened: bool,
+    scope: Scope,
+    query: String,
+    needle: String,
+    reversed: bool,
+    sort: Option<String>,
+    pub form: Option<Form>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Form {
+    pub command: usize,
+    item: Option<String>,
+    pub values: Values,
+}
+
+fn index(item: &Item) -> String {
+    let mut text = [
+        &item.title,
+        &item.lead,
+        &item.preview,
+        &item.body,
+        &item.byline,
+    ]
+    .map(String::as_str)
+    .join("\n");
+    for v in item.values.values() {
+        text.push('\n');
+        text.push_str(v.text());
+    }
+    text.to_lowercase()
+}
+
+impl Session {
+    pub fn new(spec: AppSpec) -> Result<Self, String> {
+        spec.validate()?;
+        let mut session = Self {
+            ids: spec
+                .items
+                .iter()
+                .enumerate()
+                .map(|(i, x)| (x.id.clone(), i))
+                .collect(),
+            counts: spec
+                .views
+                .iter()
+                .map(|v| spec.items.iter().filter(|x| v.counted(x)).count())
+                .collect(),
+            search_index: spec.items.iter().map(index).collect(),
+            order: (0..spec.items.len()).collect(),
+            rows: Vec::new(),
+            spec,
+            view: 0,
+            selected: None,
+            opened: false,
+            scope: Scope::All,
+            query: String::new(),
+            needle: String::new(),
+            reversed: false,
+            sort: None,
+            form: None,
+        };
+        session.rebuild();
+        Ok(session)
+    }
+
+    pub fn spec(&self) -> &AppSpec {
+        &self.spec
+    }
+    pub fn view(&self) -> &View {
+        &self.spec.views[self.view]
+    }
+    pub fn count(&self, view: usize) -> usize {
+        self.counts[view]
+    }
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+    pub fn scope(&self) -> Scope {
+        self.scope
+    }
+    pub fn is_open(&self) -> bool {
+        self.opened
+    }
+    pub fn reversed(&self) -> bool {
+        self.reversed
+    }
+    pub fn sort_key(&self) -> Option<&str> {
+        self.sort.as_deref()
+    }
+    pub fn len(&self) -> usize {
+        self.rows.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.rows.is_empty()
+    }
+    pub fn row(&self, row: usize) -> Option<&Item> {
+        self.rows.get(row).map(|&i| &self.spec.items[i])
+    }
+    pub fn selected(&self) -> Option<&Item> {
+        self.selected.map(|i| &self.spec.items[i])
+    }
+    pub fn selected_row(&self) -> Option<usize> {
+        let i = self.selected?;
+        self.rows.iter().position(|&j| j == i)
+    }
+
+    fn matches(&self, i: usize) -> bool {
+        let x = &self.spec.items[i];
+        self.view().matches(x)
+            && match self.scope {
+                Scope::All => true,
+                Scope::Unread => x.unread,
+                Scope::Starred => x.starred,
+            }
+            && (self.needle.is_empty() || self.search_index[i].contains(&self.needle))
+    }
+
+    fn rebuild(&mut self) {
+        self.rows.clear();
+        for &i in &self.order {
+            if self.matches(i) {
+                self.rows.push(i);
+            }
+        }
+        if let Some(key) = &self.sort {
+            self.rows.sort_by(|&a, &b| {
+                let a = &self.spec.items[a];
+                let b = &self.spec.items[b];
+                if key.is_empty() {
+                    return a.title.cmp(&b.title);
+                }
+                match (a.values.get(key), b.values.get(key)) {
+                    (Some(a), Some(b)) => a.compare(b),
+                    (None, Some(_)) => std::cmp::Ordering::Greater,
+                    (Some(_), None) => std::cmp::Ordering::Less,
+                    _ => std::cmp::Ordering::Equal,
+                }
+            });
+        }
+        if self.reversed {
+            self.rows.reverse();
+        }
+        if !self.selected.is_some_and(|i| self.matches(i)) {
+            self.selected = self.rows.first().copied();
+            self.opened = false;
+        }
+    }
+
+    pub fn navigate(&mut self, id: &str) -> Option<Event> {
+        self.view = self.spec.views.iter().position(|v| v.id == id)?;
+        self.selected = None;
+        self.scope = Scope::All;
+        self.query.clear();
+        self.needle.clear();
+        self.rebuild();
+        Some(Event::Navigate {
+            view: id.to_owned(),
+        })
+    }
+
+    pub fn search(&mut self, query: String) {
+        if self.query != query {
+            self.needle = query.trim().to_lowercase();
+            self.query = query;
+            self.rebuild();
+        }
+    }
+
+    pub fn filter(&mut self, scope: Scope) {
+        self.scope = scope;
+        self.rebuild();
+    }
+
+    pub fn reverse(&mut self) {
+        self.reversed = !self.reversed;
+        self.rows.reverse();
+    }
+
+    /// The empty key sorts by title. A second selection reverses the same ordering.
+    pub fn sort_by(&mut self, key: &str) -> Result<(), String> {
+        if self.sort_key() == Some(key) {
+            self.reverse();
+            return Ok(());
+        }
+        if !key.is_empty() && !self.spec.properties.iter().any(|p| p.id == key) {
+            return Err(format!("unknown sort key {key}"));
+        }
+        self.sort = Some(key.to_owned());
+        self.reversed = false;
+        self.rebuild();
+        Ok(())
+    }
+
+    pub fn back(&mut self) {
+        self.opened = false;
+    }
+
+    pub fn open(&mut self, row: usize) -> Option<Event> {
+        let i = *self.rows.get(row)?;
+        self.selected = Some(i);
+        self.opened = true;
+        // A snapshot of an unread list stays navigable until the next filter change.
+        if self.spec.items[i].unread {
+            self.edit(i, |x| x.unread = false);
+        }
+        Some(Event::Open {
+            item: self.spec.items[i].id.clone(),
+        })
+    }
+
+    fn edit(&mut self, i: usize, f: impl FnOnce(&mut Item)) {
+        let x = &mut self.spec.items[i];
+        for (v, n) in self.spec.views.iter().zip(&mut self.counts) {
+            *n -= usize::from(v.counted(x));
+        }
+        f(x);
+        for (v, n) in self.spec.views.iter().zip(&mut self.counts) {
+            *n += usize::from(v.counted(x));
+        }
+    }
+
+    /// New items appear first. Replacements preserve identity and pane selection.
+    pub fn upsert(&mut self, item: Item) -> Result<(), String> {
+        self.spec.validate_item(&item)?;
+        let text = index(&item);
+        if let Some(&i) = self.ids.get(&item.id) {
+            self.search_index[i] = text;
+            self.edit(i, |x| *x = item);
+        } else {
+            let i = self.spec.items.len();
+            for (v, n) in self.spec.views.iter().zip(&mut self.counts) {
+                *n += usize::from(v.counted(&item));
+            }
+            self.search_index.push(text);
+            self.ids.insert(item.id.clone(), i);
+            self.spec.items.push(item);
+            self.order.insert(0, i);
+        }
+        self.rebuild();
+        Ok(())
+    }
+
+    /// Execute a named command. A form emits its event only after a valid submit.
+    pub fn invoke(&mut self, id: &str) -> Option<Event> {
+        let command = self.spec.commands.iter().position(|c| c.id == id)?;
+        let c = &self.spec.commands[command];
+        let item = if c.placement == Placement::Create {
+            None
+        } else {
+            Some(self.selected()?.id.clone())
+        };
+        match &c.effect {
+            Effect::Form { fields, .. } => {
+                let source = item.as_ref().and_then(|_| self.selected());
+                let mut values = Values::new();
+                for f in fields {
+                    let s = source.map_or("", |x| match f.source {
+                        Source::Title => &x.title,
+                        Source::Lead => &x.lead,
+                        Source::Body => &x.body,
+                        Source::Byline => &x.byline,
+                        Source::Empty => "",
+                    });
+                    values.insert(f.id.clone(), format!("{}{s}", f.prefix));
+                }
+                self.form = Some(Form {
+                    command,
+                    item,
+                    values,
+                });
+                return None;
+            }
+            Effect::ToggleRead => self.edit(self.selected?, |x| x.unread = !x.unread),
+            Effect::ToggleStar => {
+                self.edit(self.selected?, |x| x.starred = !x.starred);
+                if self.view().filter == Filter::Starred || self.scope == Scope::Starred {
+                    self.rebuild();
+                }
+            }
+            Effect::Move { to, set } => {
+                let target = to.clone();
+                let changes = set.clone();
+                let changed = !changes.is_empty();
+                let i = self.selected?;
+                let old = self.selected_row().unwrap_or_default();
+                self.edit(i, |x| {
+                    x.bucket = target;
+                    x.values.extend(changes);
+                });
+                if changed {
+                    self.search_index[i] = index(&self.spec.items[i]);
+                }
+                if !self.matches(i) {
+                    self.rows.remove(old);
+                    self.selected = self.rows.get(old).or_else(|| self.rows.last()).copied();
+                    self.opened = false;
+                } else if changed && self.sort.is_some() {
+                    self.rebuild();
+                }
+            }
+            Effect::Emit => {}
+        }
+        Some(Event::Command {
+            action: id.to_owned(),
+            item,
+            values: Values::new(),
+        })
+    }
+
+    pub fn can_submit(&self) -> bool {
+        let Some(f) = &self.form else {
+            return false;
+        };
+        let Effect::Form { fields, .. } = &self.spec.commands[f.command].effect else {
+            return false;
+        };
+        fields
+            .iter()
+            .all(|x| !x.required || f.values.get(&x.id).is_some_and(|s| !s.trim().is_empty()))
+    }
+
+    pub fn submit(&mut self) -> Option<Event> {
+        if !self.can_submit() {
+            return None;
+        }
+        let f = self.form.take()?;
+        Some(Event::Command {
+            action: self.spec.commands[f.command].id.clone(),
+            item: f.item,
+            values: f.values,
+        })
+    }
+}

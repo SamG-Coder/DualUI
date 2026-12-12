@@ -1,0 +1,14 @@
+{
+  "name": "dualui-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/web.test.mjs"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "playwright": "^1.66.0"
+  }
+}

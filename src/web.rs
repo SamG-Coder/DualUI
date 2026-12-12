@@ -1,0 +1,107 @@
+use super::*;
+use wasm_bindgen::prelude::*;
+
+struct Web {
+    app: DualUi,
+    dispatch: js_sys::Function,
+}
+impl eframe::App for Web {
+    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
+        if let Some(event) = self.app.show(ui)
+            && let Ok(json) = serde_json::to_string(&event)
+        {
+            let _ = self
+                .dispatch
+                .call1(&JsValue::NULL, &JsValue::from_str(&json));
+        }
+    }
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+}
+
+fn platform(value: &str) -> Result<Platform, JsValue> {
+    match value {
+        "auto" => Ok(Platform::Auto),
+        "desktop" => Ok(Platform::Desktop),
+        "ios" => Ok(Platform::Ios),
+        "android" => Ok(Platform::Android),
+        _ => Err(JsValue::from_str("Expected auto, desktop, ios or android")),
+    }
+}
+
+/// Low-level WASM adapter. The JS wrapper dispatches events outside the frame borrow.
+#[wasm_bindgen]
+pub struct WebHost(eframe::WebRunner);
+
+impl WebHost {
+    fn app(&self) -> Result<std::cell::RefMut<'_, Web>, JsValue> {
+        self.0
+            .app_mut::<Web>()
+            .ok_or_else(|| JsValue::from_str("Dual UI is busy or unmounted"))
+    }
+}
+
+#[wasm_bindgen]
+impl WebHost {
+    #[wasm_bindgen(js_name = mount)]
+    pub async fn mount(
+        canvas: web_sys::HtmlCanvasElement,
+        json: &str,
+        mode: &str,
+        preview: bool,
+        dispatch: js_sys::Function,
+    ) -> Result<WebHost, JsValue> {
+        let spec = AppSpec::from_json(json).map_err(|e| JsValue::from_str(&e))?;
+        let ua = web_sys::window()
+            .and_then(|w| w.navigator().user_agent().ok())
+            .unwrap_or_default();
+        let apple = ["iPhone", "iPad", "iPod"].iter().any(|s| ua.contains(s));
+        let options = Options {
+            platform: platform(mode)?,
+            phone: if apple {
+                Platform::Ios
+            } else {
+                Platform::Android
+            },
+            preview,
+        };
+        let runner = eframe::WebRunner::new();
+        runner
+            .start(
+                canvas,
+                eframe::WebOptions::default(),
+                Box::new(move |cc| {
+                    let app = DualUi::new(&cc.egui_ctx, spec, options)?;
+                    Ok(Box::new(Web { app, dispatch }))
+                }),
+            )
+            .await?;
+        Ok(Self(runner))
+    }
+    pub fn platform(&self, mode: &str) -> Result<(), JsValue> {
+        self.app()?.app.set_platform(platform(mode)?);
+        Ok(())
+    }
+    pub fn upsert(&self, json: &str) -> Result<(), JsValue> {
+        let item = serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.app()?
+            .app
+            .upsert(item)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+    pub fn notify(&self, text: &str) -> Result<(), JsValue> {
+        self.app()?.app.notify(text);
+        Ok(())
+    }
+    pub fn snapshot(&self) -> Result<String, JsValue> {
+        Ok(self.app()?.app.snapshot().to_string())
+    }
+    pub fn repaint(&self) -> Result<(), JsValue> {
+        self.app()?.app.ctx.request_repaint();
+        Ok(())
+    }
+    pub fn destroy(&self) {
+        self.0.destroy();
+    }
+}
