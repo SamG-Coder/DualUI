@@ -1,0 +1,192 @@
+{
+  "name": "Allocation",
+  "account": "Alex Morgan",
+  "theme": "plum",
+  "search_hint": "Search cost allocation",
+  "views": [
+    {
+      "id": "all",
+      "label": "Cost allocation",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "group0",
+      "label": "Portfolio A",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "blue"
+    },
+    {
+      "id": "group1",
+      "label": "Portfolio B",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "teal"
+    },
+    {
+      "id": "group2",
+      "label": "Portfolio C",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "violet"
+    }
+  ],
+  "properties": [
+    {
+      "id": "spend",
+      "label": "Spend"
+    },
+    {
+      "id": "seats",
+      "label": "Seats"
+    },
+    {
+      "id": "renewal",
+      "label": "Renewal"
+    }
+  ],
+  "items": [
+    {
+      "id": "mix-1",
+      "title": "Cloud",
+      "tone": "blue",
+      "meta": "Clo",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "spend": {
+          "number": 68000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 168,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "March"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    },
+    {
+      "id": "mix-2",
+      "title": "Design",
+      "tone": "teal",
+      "meta": "Des",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "spend": {
+          "number": 43500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 127,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "April"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    },
+    {
+      "id": "mix-3",
+      "title": "Analytics",
+      "tone": "violet",
+      "meta": "Ana",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "spend": {
+          "number": 32500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 300,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "May"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    },
+    {
+      "id": "mix-4",
+      "title": "Support",
+      "tone": "amber",
+      "meta": "Sup",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "spend": {
+          "number": 27000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 71,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "June"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    },
+    {
+      "id": "mix-5",
+      "title": "Storage",
+      "tone": "rose",
+      "meta": "Sto",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "spend": {
+          "number": 21500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 290,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "July"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    },
+    {
+      "id": "mix-6",
+      "title": "Security",
+      "tone": "indigo",
+      "meta": "Sec",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "spend": {
+          "number": 14900,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "seats": {
+          "number": 181,
+          "prefix": "",
+          "suffix": ""
+        },
+        "renewal": "August"
+      },
+      "body": "Review the renewal date with the service owner. Compare allocated spending and seats before changing the plan."
+    }
+  ],
+  "commands": [],
+  "chart": {
+    "metric": "spend",
+    "kind": "donut"
+  }
+}

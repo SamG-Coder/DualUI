@@ -290,6 +290,20 @@ impl Session {
         Ok(())
     }
 
+    /// Target a context action without marking the record read as a side effect.
+    pub fn invoke_on(&mut self, item: &str, action: &str) -> Option<Event> {
+        let &i = self.ids.get(item)?;
+        let command = self.spec.commands.iter().find(|c| c.id == action)?;
+        if command.placement == Placement::Create
+            || !command.available(&self.spec.items[i])
+            || !self.rows.contains(&i)
+        {
+            return None;
+        }
+        self.selected = Some(i);
+        self.invoke(action)
+    }
+
     /// Execute a named command. A form emits its event only after a valid submit.
     pub fn invoke(&mut self, id: &str) -> Option<Event> {
         let command = self.spec.commands.iter().position(|c| c.id == id)?;
@@ -315,7 +329,20 @@ impl Session {
                         Source::Byline => &x.byline,
                         Source::Empty => "",
                     });
-                    values.insert(f.id.clone(), format!("{}{s}", f.prefix));
+                    let mut value = f
+                        .property
+                        .as_ref()
+                        .and_then(|key| source?.values.get(key))
+                        .map(Value::clipboard)
+                        .unwrap_or_else(|| format!("{}{s}", f.prefix));
+                    if value.is_empty() {
+                        match f.input {
+                            Input::Switch | Input::Checkbox => value = "false".into(),
+                            Input::Slider | Input::Stepper => value = f.range().start().to_string(),
+                            _ => {}
+                        }
+                    }
+                    values.insert(f.id.clone(), value);
                 }
                 self.form = Some(Form {
                     command,
@@ -384,5 +411,138 @@ impl Session {
             item: f.item,
             values: f.values,
         })
+    }
+}
+
+/// One cell of a validated worksheet edit. Row identity is independent of sort order.
+#[derive(Clone, Debug)]
+pub struct CellEdit {
+    pub item: String,
+    pub key: String,
+    pub text: String,
+}
+impl Value {
+    pub fn clipboard(&self) -> String {
+        match self {
+            Self::Number { number, .. } => number.to_string(),
+            Self::Progress { percent } => percent.to_string(),
+            _ => self.text().replace(['\r', '\n', '\t'], " "),
+        }
+    }
+    fn parse_cell(&self, text: &str) -> Result<Self, String> {
+        match self {
+            Self::Text(_) => Ok(Self::Text(text.to_owned())),
+            Self::Number { prefix, suffix, .. } => {
+                let s = text.trim();
+                let s = s.strip_prefix(prefix).unwrap_or(s);
+                let s = s.strip_suffix(suffix).unwrap_or(s);
+                let number = s
+                    .trim()
+                    .parse::<i64>()
+                    .map_err(|_| "Expected a whole number")?;
+                Ok(Self::Number {
+                    number,
+                    prefix: prefix.clone(),
+                    suffix: suffix.clone(),
+                })
+            }
+            Self::Progress { .. } => {
+                let percent = text
+                    .trim()
+                    .trim_end_matches('%')
+                    .parse::<u8>()
+                    .ok()
+                    .filter(|v| *v <= 100)
+                    .ok_or("Expected 0 to 100")?;
+                Ok(Self::Progress { percent })
+            }
+            Self::Badge { .. } => Err("Status badges are read-only".into()),
+        }
+    }
+}
+impl Session {
+    /// Prepare a rectangular tab-separated paste in the current visible row and column order.
+    pub fn paste_cells(
+        &self,
+        item: &str,
+        columns: &[String],
+        text: &str,
+    ) -> Result<Vec<CellEdit>, String> {
+        let start = self
+            .rows
+            .iter()
+            .position(|&i| self.spec.items[i].id == item)
+            .ok_or("Row is no longer visible")?;
+        let mut edits = Vec::new();
+        let mut width = None;
+        for (i, line) in text.lines().enumerate() {
+            let row = self.row(start + i).ok_or("Paste exceeds visible rows")?;
+            let mut cells = 0;
+            for (j, value) in line.split('\t').enumerate() {
+                if edits.len() >= 10000 {
+                    return Err("Paste up to 10,000 cells at once".into());
+                }
+                let key = columns.get(j).ok_or("Paste exceeds available columns")?;
+                edits.push(CellEdit {
+                    item: row.id.clone(),
+                    key: key.clone(),
+                    text: value.into(),
+                });
+                cells += 1;
+            }
+            if *width.get_or_insert(cells) != cells {
+                return Err("Paste a rectangular range".into());
+            }
+        }
+        if edits.is_empty() {
+            return Err("Clipboard is empty".into());
+        }
+        Ok(edits)
+    }
+
+    /// Validate the complete batch before writing. Returns the event and inverse edit for undo.
+    pub fn edit_cells(&mut self, edits: &[CellEdit]) -> Result<(Event, Vec<CellEdit>), String> {
+        let grid = self.spec.grid.as_ref().ok_or("No worksheet configured")?;
+        if edits.is_empty() {
+            return Err("No changes".into());
+        }
+        let mut changes = Vec::with_capacity(edits.len());
+        let mut inverse = Vec::with_capacity(edits.len());
+        let mut seen = std::collections::HashSet::new();
+        let mut touched = std::collections::HashSet::new();
+        let mut items = Vec::new();
+        for edit in edits {
+            if !grid.editable.contains(&edit.key) {
+                return Err(format!("{} is read-only", edit.key));
+            }
+            let &i = self.ids.get(&edit.item).ok_or("Unknown row")?;
+            if !seen.insert((i, &edit.key)) {
+                return Err("Repeated cell".into());
+            }
+            let old = self.spec.items[i]
+                .values
+                .get(&edit.key)
+                .ok_or("Missing cell")?;
+            changes.push((i, edit.key.clone(), old.parse_cell(&edit.text)?));
+            inverse.push(CellEdit {
+                item: edit.item.clone(),
+                key: edit.key.clone(),
+                text: match old {
+                    Value::Text(x) => x.clone(),
+                    _ => old.clipboard(),
+                },
+            });
+            if touched.insert(i) {
+                items.push(edit.item.clone());
+            }
+        }
+        for (i, key, value) in changes {
+            self.spec.items[i].values.insert(key, value);
+        }
+        for i in touched {
+            self.search_index[i] = index(&self.spec.items[i]);
+        }
+        self.rebuild();
+        Ok((Event::Edit { items }, inverse))
     }
 }

@@ -1,4 +1,4 @@
-import { mount } from "./dualui.js";
+import { mount, preload } from "./dualui.js";
 import { prepare, workflow } from "./workflows.js";
 
 const $ = selector => document.querySelector(selector);
@@ -8,6 +8,7 @@ $("header").hidden=raw;
 const status = $("output");
 let entry;
 try {
+  if(navigator.gpu) preload().catch(()=>{}); // mount reports startup errors to the page
   const catalog = await (await fetch("./catalog.json")).json();
   entry = catalog.find(x=>x.id===(params.get("example")??"mail"));
   if(!entry) throw Error("Unknown example");

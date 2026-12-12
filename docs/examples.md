@@ -4,6 +4,19 @@
 
 The examples exercise application design with fictional in-memory data. Each row links to a working WebGPU example and its complete JSON specification. Use **Try it** for the exercise, **Reset** to restore the starting data and the platform picker to compare presentations. On phones, open the first record to see its actions.
 
+## Controls & analytics
+
+[Control reference](controls.md)
+
+| Example | Challenge | Exercise | Model |
+| --- | --- | --- | --- |
+| [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) | Model monthly revenue with live chart updates and undo across a pasted range. | Select the first Forecast cell and paste two columns of whole numbers from a spreadsheet. Try Undo, switch metrics and open Details. On a phone tap a bar to inspect the month. | [Editable chart](../web/examples/forecast.json) |
+| [Production worksheet](https://samg-coder.github.io/DualUI/app.html?example=production) | Reorder columns, resize a work queue and paste batches into typed cells. | Drag a header or its divider. Shift-click checkboxes for a range. Copy rows as TSV, or double-click Units. Right-click a cell to paste and use Ctrl+Z to undo. | [Worksheet](../web/examples/production.json) |
+| [Demand trends](https://samg-coder.github.io/DualUI/app.html?example=traffic) | Compare volume and returns by month and drill into the records behind a spike. | Select a point to inspect the month. Click Orders to cycle to Returns or Delivery, then try bar and donut views. Choose a channel to filter the series. | [Line chart](../web/examples/traffic.json) |
+| [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) | Inspect the share of spending assigned to each service and compare usage. | Select a slice or legend entry to inspect ownership. Cycle from Spend to Seats and switch to bars to compare values. The centre total covers the displayed slices. | [Donut chart](../web/examples/mix.json) |
+| [Password field](https://samg-coder.github.io/DualUI/app.html?example=credential) | Try masking, press-to-reveal and required acknowledgement with fictional input. | Choose Test field. Enter a made-up password only. Hold the eye to reveal it, tick the acknowledgement and apply. This sample does not sign in, save or send the text. | [Password](../web/examples/credential.json) |
+| [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) | Set a threshold, delivery route, frequency and quiet hours in one validated form. | Open Configure. Drag the threshold, choose a delivery route and scroll the form to change frequency, start date and time. Apply to update this rule locally. | [Form controls](../web/examples/automation.json) |
+
 ## Workplace
 
 | Example | Challenge | Exercise | Model |
@@ -17,7 +30,7 @@ The examples exercise application design with fictional in-memory data. Each row
 
 | Example | Challenge | Exercise | Model |
 | --- | --- | --- | --- |
-| [Sales pipeline](https://samg-coder.github.io/DualUI/app.html?example=pipeline&theme=dark) | Qualify opportunities and move deals between stages. | Choose Northwind, send the proposal and mark it won. Watch the lane totals. | [Board](../web/examples/pipeline.json) |
+| [Sales pipeline](https://samg-coder.github.io/DualUI/app.html?example=pipeline) | Drag opportunities between permitted sales stages or use a contextual action. | Drag Northwind into Proposal and then Won. Try dropping another qualified deal straight into Won. On phones open a deal and use its stage action. | [Board](../web/examples/pipeline.json) |
 | [Support desk](https://samg-coder.github.io/DualUI/app.html?example=support&theme=light) | Spot overloaded queues and escalate high-priority tickets. | Select Open in the summary, escalate a ticket and resolve it in Escalated. | [Dashboard](../web/examples/support.json) |
 | [Subscriptions](https://samg-coder.github.io/DualUI/app.html?example=renewals&theme=plum) | Review expiring contracts and route exceptions to an account owner. | Sort by Seats and move a large renewal into negotiation. | [Data grid](../web/examples/renewals.json) |
 | [Customer directory](https://samg-coder.github.io/DualUI/app.html?example=contacts&theme=forest) | Validate contact changes and update a searchable account record. | Edit an email address. An invalid address blocks Save. Search for the new value. | [Data grid](../web/examples/contacts.json) |
@@ -79,4 +92,4 @@ The renderer provides selection, stage transitions, sorting, lane grouping, form
 
 ## Remaining engineering work
 
-Server authentication and authorisation, transactional persistence, collaboration, offline transport, internationalisation and right-to-left layouts, screen-reader support, keyboard-only audits, printing, native mobile packaging and physical-device validation remain open. The current catalogue groups files one level deep. Large nested trees, dockable workspaces, spreadsheet editing and multi-select batch operations need additional patterns.
+Server authentication and authorisation, transactional persistence, collaboration, offline transport, internationalisation and right-to-left layouts, screen-reader support, keyboard-only audits, printing, native mobile packaging and physical-device validation remain open. The current catalogue groups files one level deep. Large nested trees, dockable workspaces, spreadsheet formulas, cross-sheet references and server-backed batch operations need additional patterns. The editable grid supports local selection, summaries, rectangular paste and single-step undo.

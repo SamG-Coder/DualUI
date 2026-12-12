@@ -1,0 +1,1238 @@
+{
+  "name": "Production",
+  "account": "Alex Morgan",
+  "theme": "forest",
+  "search_hint": "Search production worksheet",
+  "views": [
+    {
+      "id": "all",
+      "label": "Production worksheet",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "group0",
+      "label": "Assembly",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "blue"
+    },
+    {
+      "id": "group1",
+      "label": "Packaging",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "teal"
+    },
+    {
+      "id": "group2",
+      "label": "Warehouse",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "violet"
+    }
+  ],
+  "properties": [
+    {
+      "id": "units",
+      "label": "Units"
+    },
+    {
+      "id": "hours",
+      "label": "Hours"
+    },
+    {
+      "id": "progress",
+      "label": "Complete"
+    },
+    {
+      "id": "station",
+      "label": "Station"
+    },
+    {
+      "id": "owner",
+      "label": "Supervisor"
+    },
+    {
+      "id": "site",
+      "label": "Site"
+    },
+    {
+      "id": "priority",
+      "label": "Priority"
+    },
+    {
+      "id": "reference",
+      "label": "Batch"
+    }
+  ],
+  "items": [
+    {
+      "id": "production-1",
+      "title": "Pump housing · 180",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 12,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 38
+        },
+        "station": "Line 1",
+        "owner": "Taylor",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1300"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-2",
+      "title": "Rotor set · 181",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 25,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 3,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 67
+        },
+        "station": "Line 2",
+        "owner": "Kai",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1301"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-3",
+      "title": "Intake cover · 182",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 38,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 4,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 96
+        },
+        "station": "Line 3",
+        "owner": "Elliot",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1302"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-4",
+      "title": "Drive collar · 183",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 51,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 5,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 24
+        },
+        "station": "Line 4",
+        "owner": "Jamie",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1303"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-5",
+      "title": "Bearing block · 184",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 64,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 6,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 53
+        },
+        "station": "Line 5",
+        "owner": "Taylor",
+        "site": "Sydney",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1304"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-6",
+      "title": "Panel trim · 185",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 77,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 7,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 82
+        },
+        "station": "Line 6",
+        "owner": "Kai",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1305"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-7",
+      "title": "Pump housing · 186",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 90,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 8,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 10
+        },
+        "station": "Line 7",
+        "owner": "Elliot",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1306"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-8",
+      "title": "Rotor set · 187",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 14,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 9,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 39
+        },
+        "station": "Line 8",
+        "owner": "Jamie",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1307"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-9",
+      "title": "Intake cover · 188",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 27,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 10,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 68
+        },
+        "station": "Line 1",
+        "owner": "Taylor",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1308"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-10",
+      "title": "Drive collar · 189",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 40,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 11,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 97
+        },
+        "station": "Line 2",
+        "owner": "Kai",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1309"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-11",
+      "title": "Bearing block · 190",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 53,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 12,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 25
+        },
+        "station": "Line 3",
+        "owner": "Elliot",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1310"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-12",
+      "title": "Panel trim · 191",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 66,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 13,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 54
+        },
+        "station": "Line 4",
+        "owner": "Jamie",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1311"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-13",
+      "title": "Pump housing · 192",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 79,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 14,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 83
+        },
+        "station": "Line 5",
+        "owner": "Taylor",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1312"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-14",
+      "title": "Rotor set · 193",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 92,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 15,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 11
+        },
+        "station": "Line 6",
+        "owner": "Kai",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1313"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-15",
+      "title": "Intake cover · 194",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 16,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 16,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 40
+        },
+        "station": "Line 7",
+        "owner": "Elliot",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1314"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-16",
+      "title": "Drive collar · 195",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 29,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 17,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 69
+        },
+        "station": "Line 8",
+        "owner": "Jamie",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1315"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-17",
+      "title": "Bearing block · 196",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 42,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 18,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 98
+        },
+        "station": "Line 1",
+        "owner": "Taylor",
+        "site": "Sydney",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1316"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-18",
+      "title": "Panel trim · 197",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 55,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 26
+        },
+        "station": "Line 2",
+        "owner": "Kai",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1317"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-19",
+      "title": "Pump housing · 198",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 68,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 3,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 55
+        },
+        "station": "Line 3",
+        "owner": "Elliot",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1318"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-20",
+      "title": "Rotor set · 199",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 81,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 4,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 84
+        },
+        "station": "Line 4",
+        "owner": "Jamie",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1319"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-21",
+      "title": "Intake cover · 200",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 94,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 5,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 12
+        },
+        "station": "Line 5",
+        "owner": "Taylor",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1320"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-22",
+      "title": "Drive collar · 201",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 18,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 6,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 41
+        },
+        "station": "Line 6",
+        "owner": "Kai",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1321"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-23",
+      "title": "Bearing block · 202",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 31,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 7,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 70
+        },
+        "station": "Line 7",
+        "owner": "Elliot",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1322"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-24",
+      "title": "Panel trim · 203",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 44,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 8,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 99
+        },
+        "station": "Line 8",
+        "owner": "Jamie",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1323"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-25",
+      "title": "Pump housing · 204",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 57,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 9,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 27
+        },
+        "station": "Line 1",
+        "owner": "Taylor",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1324"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-26",
+      "title": "Rotor set · 205",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 70,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 10,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 56
+        },
+        "station": "Line 2",
+        "owner": "Kai",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1325"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-27",
+      "title": "Intake cover · 206",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 83,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 11,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 85
+        },
+        "station": "Line 3",
+        "owner": "Elliot",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1326"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-28",
+      "title": "Drive collar · 207",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 96,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 12,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 13
+        },
+        "station": "Line 4",
+        "owner": "Jamie",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1327"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-29",
+      "title": "Bearing block · 208",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 20,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 13,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 42
+        },
+        "station": "Line 5",
+        "owner": "Taylor",
+        "site": "Sydney",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1328"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-30",
+      "title": "Panel trim · 209",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 33,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 14,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 71
+        },
+        "station": "Line 6",
+        "owner": "Kai",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1329"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-31",
+      "title": "Pump housing · 210",
+      "tone": "blue",
+      "meta": "Pum",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 46,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 15,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 100
+        },
+        "station": "Line 7",
+        "owner": "Elliot",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1330"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-32",
+      "title": "Rotor set · 211",
+      "tone": "teal",
+      "meta": "Rot",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 59,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 16,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 28
+        },
+        "station": "Line 8",
+        "owner": "Jamie",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1331"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-33",
+      "title": "Intake cover · 212",
+      "tone": "violet",
+      "meta": "Int",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 72,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 17,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 57
+        },
+        "station": "Line 1",
+        "owner": "Taylor",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Urgent",
+          "tone": "rose"
+        },
+        "reference": "PO-1332"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-34",
+      "title": "Drive collar · 213",
+      "tone": "amber",
+      "meta": "Dri",
+      "byline": "Assembly",
+      "bucket": "group0",
+      "values": {
+        "units": {
+          "number": 85,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 18,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 86
+        },
+        "station": "Line 2",
+        "owner": "Kai",
+        "site": "Melbourne",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1333"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-35",
+      "title": "Bearing block · 214",
+      "tone": "rose",
+      "meta": "Bea",
+      "byline": "Packaging",
+      "bucket": "group1",
+      "values": {
+        "units": {
+          "number": 98,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 14
+        },
+        "station": "Line 3",
+        "owner": "Elliot",
+        "site": "Sydney",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1334"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    },
+    {
+      "id": "production-36",
+      "title": "Panel trim · 215",
+      "tone": "indigo",
+      "meta": "Pan",
+      "byline": "Warehouse",
+      "bucket": "group2",
+      "values": {
+        "units": {
+          "number": 22,
+          "prefix": "",
+          "suffix": ""
+        },
+        "hours": {
+          "number": 3,
+          "prefix": "",
+          "suffix": " h"
+        },
+        "progress": {
+          "percent": 43
+        },
+        "station": "Line 4",
+        "owner": "Jamie",
+        "site": "Brisbane",
+        "priority": {
+          "label": "Standard",
+          "tone": "blue"
+        },
+        "reference": "PO-1335"
+      },
+      "body": "Check line capacity and assign the next production batch. Priority and batch reference are read-only."
+    }
+  ],
+  "commands": [],
+  "grid": {
+    "editable": [
+      "units",
+      "hours",
+      "progress",
+      "station",
+      "owner",
+      "site"
+    ]
+  }
+}

@@ -16,7 +16,12 @@ try {
     await page.setViewportSize({width,height});
     await page.goto(base+"example="+id+"&theme="+theme+extra);
     await page.waitForFunction(()=>window.demo?.snapshot().frames>=2,null,{timeout:8000});
-    await page.waitForTimeout(110);
+    await page.waitForTimeout(350);
+    if (id==="automation"||id==="credential") {
+      await page.mouse.click(862,88);
+      await page.waitForFunction(()=>window.demo.snapshot().form!==null);
+      await page.waitForTimeout(280);
+    }
     console.log(file,await page.evaluate(()=>demo.snapshot().rowsPainted));
     await page.screenshot({path:"web/shots/"+file+".jpg",quality:91});
   };

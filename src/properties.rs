@@ -2,7 +2,7 @@
 use super::*;
 use egui::{Align2, Rect, pos2, vec2};
 
-fn value(pal: Palette, ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
+pub(crate) fn value(pal: Palette, ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
     match v {
         Some(Value::Number {
             number,

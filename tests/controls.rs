@@ -1,0 +1,165 @@
+use dualui::*;
+
+fn model(data: &str) -> Session {
+    Session::new(AppSpec::from_json(data).unwrap()).unwrap()
+}
+
+#[test]
+fn paste_rejects_incomplete_invalid_or_read_only_ranges_before_writing() {
+    let mut s = model(include_str!("../web/examples/production.json"));
+    let keys = [
+        "units", "hours", "progress", "station", "owner", "site", "priority",
+    ]
+    .map(String::from);
+    let id = "production-1";
+    let original = serde_json::to_value(&s.spec().items).unwrap();
+    for input in [
+        "12\t2\t97\n13\t3\t101",
+        "4\t3\n2",
+        "3\t1\t64\tL\tS\tM\tUrgent",
+        "5\t3\n6\tx",
+        "",
+        "4\t3\t10\tX\tT\tM\tS\tQ",
+    ] {
+        assert!(
+            s.paste_cells(id, &keys, input)
+                .and_then(|c| s.edit_cells(&c))
+                .is_err()
+        );
+        assert_eq!(serde_json::to_value(&s.spec().items).unwrap(), original);
+    }
+    s.sort_by("units").unwrap();
+    let first = s.row(0).unwrap().id.clone();
+    let second = s.row(1).unwrap().id.clone();
+    let changes = s
+        .paste_cells(&first, &keys, "320\t8 h\t98%\r\n319\t13\t99")
+        .unwrap();
+    let (event, inverse) = s.edit_cells(&changes).unwrap();
+    assert_eq!(
+        event,
+        Event::Edit {
+            items: vec![first.clone(), second.clone()]
+        }
+    );
+    assert_eq!(s.item(&second).unwrap().values["hours"].clipboard(), "13");
+    assert_eq!(s.row(s.len() - 1).unwrap().id, first);
+    s.edit_cells(&inverse).unwrap();
+    assert_eq!(serde_json::to_value(&s.spec().items).unwrap(), original);
+}
+
+#[test]
+fn edited_text_is_searchable_and_selection_tracks_identity() {
+    let mut s = model(include_str!("../web/examples/forecast.json"));
+    let changes = s
+        .paste_cells("forecast-1", &["owner".into()], "New Assignee")
+        .unwrap();
+    s.edit_cells(&changes).unwrap();
+    s.search("new assignee".into());
+    assert_eq!(s.len(), 1);
+    assert_eq!(s.selected().unwrap().id, "forecast-1");
+}
+
+#[test]
+fn context_actions_use_the_target_without_opening_it() {
+    let mut s = model(include_str!("../web/mail.json"));
+    assert!(s.item("m2").unwrap().unread);
+    let action = s
+        .spec()
+        .commands
+        .iter()
+        .find(|c| matches!(c.effect, Effect::ToggleRead))
+        .unwrap()
+        .id
+        .clone();
+    s.invoke_on("m2", &action).unwrap();
+    assert!(!s.item("m2").unwrap().unread);
+    assert!(!s.is_open());
+    let mut s = model(include_str!("../web/examples/pipeline.json"));
+    assert!(s.invoke_on("pipeline-1", "move-c").is_none());
+    assert_eq!(s.item("pipeline-1").unwrap().bucket, "a");
+    s.invoke_on("pipeline-1", "move-b").unwrap();
+    assert_eq!(s.item("pipeline-1").unwrap().bucket, "b");
+}
+
+#[test]
+fn field_types_and_form_defaults_are_validated() {
+    let mut s = model(include_str!("../web/examples/automation.json"));
+    s.invoke("configure");
+    let f = s.form.as_ref().unwrap();
+    assert_eq!(f.values["percent"], "70");
+    assert!(s.can_submit());
+    for (key, invalid) in [
+        ("start", "2027-02-29"),
+        ("time", "24:00"),
+        ("time", "9:01"),
+        ("mode", "Other"),
+        ("route", "Sms"),
+        ("limit", "13"),
+        ("percent", "0"),
+    ] {
+        s.invoke("configure");
+        s.form
+            .as_mut()
+            .unwrap()
+            .values
+            .insert(key.into(), invalid.into());
+        assert!(s.submit().is_none());
+    }
+    let date = Field {
+        input: Input::Date,
+        required: true,
+        ..Default::default()
+    };
+    assert!(date.valid("2000-02-29") && !date.valid("1900-02-29"));
+    let mut s = model(include_str!("../web/examples/credential.json"));
+    s.invoke("credential");
+    assert!(!s.can_submit());
+    s.form
+        .as_mut()
+        .unwrap()
+        .values
+        .insert("password".into(), " Fictional ".into());
+    assert!(!s.can_submit());
+    s.form
+        .as_mut()
+        .unwrap()
+        .values
+        .insert("confirm".into(), "true".into());
+    assert!(s.submit().is_some());
+    s.invoke("credential");
+    assert_eq!(s.form.unwrap().values["password"], "");
+    let json = include_str!("../web/examples/credential.json").replace(
+        "\"input\": \"password\"",
+        "\"input\": \"password\", \"source\": \"title\"",
+    );
+    assert!(AppSpec::from_json(&json).is_err());
+}
+
+#[test]
+fn worksheet_virtualizes_large_data_and_honours_motion_preference() {
+    let mut spec = AppSpec::from_json(include_str!("../web/examples/production.json")).unwrap();
+    spec.items = (0..10000)
+        .map(|i| Item {
+            id: format!("record-{i}"),
+            ..spec.items[i % spec.items.len()].clone()
+        })
+        .collect();
+    let ctx = egui::Context::default();
+    let mut app = DualUi::new(&ctx, spec, Options::default()).unwrap();
+    app.set_reduced_motion(true);
+    let mut out = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1440., 900.),
+            )),
+            ..Default::default()
+        },
+        |ui| {
+            app.show(ui);
+        },
+    );
+    out.textures_delta.clear();
+    assert!(app.rows_painted() > 0 && app.rows_painted() < 22);
+    assert_eq!(app.snapshot()["reducedMotion"], true);
+}

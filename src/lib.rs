@@ -1,7 +1,9 @@
 //! Dual UI. Describe application concepts once, then mount on native or WebGPU WASM.
 pub use dualui_core::*;
 pub use egui;
+mod charts;
 mod collections;
+mod controls;
 mod detail;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
@@ -10,6 +12,7 @@ mod popups;
 mod properties;
 mod shell;
 mod theme;
+mod worksheet;
 use theme::Palette;
 #[cfg(target_arch = "wasm32")]
 mod web;
@@ -51,6 +54,12 @@ enum Overlay {
 
 #[derive(Default)]
 struct Local {
+    sheet: worksheet::Sheet,
+    chart: charts::ChartState,
+    reduced_motion: bool,
+    form_generation: u64,
+    transition: Option<(f64, bool)>,
+    card_drop: Option<(String, egui::Pos2, f64)>,
     collapsed: std::collections::HashSet<String>,
     overlay: Overlay,
     search: String,
@@ -69,6 +78,9 @@ enum Intent {
     Navigate(String),
     Command(String),
     Open(usize),
+    ActOn(String, String),
+    Edit(Vec<CellEdit>),
+    Undo,
     Filter(Scope),
     Search,
     Reverse,
@@ -115,6 +127,13 @@ impl DualUi {
         self.theme = theme;
         self.palette = Palette::resolve(theme, &self.ctx);
         self.palette.apply(&self.ctx);
+        self.set_reduced_motion(self.local.reduced_motion);
+        self.ctx.request_repaint();
+    }
+    pub fn set_reduced_motion(&mut self, reduced: bool) {
+        self.local.reduced_motion = reduced;
+        self.ctx
+            .global_style_mut(|style| style.animation_time = if reduced { 0. } else { 0.12 });
         self.ctx.request_repaint();
     }
     pub fn set_density(&mut self, density: Density) {
@@ -134,6 +153,8 @@ impl DualUi {
 
     pub fn upsert(&mut self, item: Item) -> Result<(), String> {
         self.session.upsert(item)?;
+        self.local.sheet.totals = None;
+        self.local.sheet.undo.clear();
         self.ctx.request_repaint();
         Ok(())
     }
@@ -147,6 +168,10 @@ impl DualUi {
     pub fn snapshot(&self) -> serde_json::Value {
         let s = &self.session;
         serde_json::json!({
+            "reducedMotion":self.local.reduced_motion, "checked":self.local.sheet.checked.len(),
+            "columnWidths":self.local.sheet.widths, "columns":self.local.sheet.order,
+            "chart":self.local.chart.kind.or(s.spec().chart.as_ref().map(|c|c.kind)),
+            "metric":self.local.chart.metric.as_ref().or(s.spec().chart.as_ref().map(|c|&c.metric)),
             "theme": self.theme, "density":self.density, "presentation":s.spec().presentation, "platform": self.plan.platform, "layout":format!("{:?}",self.plan.layout),
             "view":s.view().id, "query": s.query(), "count":s.len(),
             "selected":s.selected().map(|x| &x.id), "open":s.is_open(),
@@ -180,13 +205,16 @@ impl DualUi {
         {
             self.set_theme(Theme::System);
         }
+        if let Some(message) = controls::receive_paste(ui.ctx(), self.local.sheet.active.as_ref()) {
+            self.notify(message);
+        }
         self.local.rows_painted = 0;
         self.local.frames += 1;
         let r = ui.max_rect();
         self.plan = Plan::resolve(self.options.platform, self.options.phone, r.width());
         let mut intent = Intent::None;
         let active = self.session.form.is_none() && matches!(self.local.overlay, Overlay::None);
-        if active && !self.ctx.egui_wants_keyboard_input() {
+        if active && self.local.sheet.editor.is_none() && !self.ctx.egui_wants_keyboard_input() {
             if self
                 .ctx
                 .input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Slash))
@@ -232,7 +260,53 @@ impl DualUi {
             return None;
         }
         self.ctx.request_repaint();
+        if matches!(intent, Intent::Open(_) | Intent::Back | Intent::Navigate(_)) {
+            self.local.transition =
+                Some((self.ctx.input(|i| i.time), matches!(intent, Intent::Back)));
+        }
+        if matches!(intent, Intent::Edit(_) | Intent::Undo) {
+            self.local.sheet.totals = None;
+        }
+        if matches!(
+            intent,
+            Intent::Navigate(_)
+                | Intent::Search
+                | Intent::Filter(_)
+                | Intent::Command(_)
+                | Intent::ActOn(..)
+        ) {
+            self.local.sheet.clear_selection();
+        }
+        if matches!(intent, Intent::Command(_) | Intent::ActOn(..)) {
+            self.local.form_generation += 1;
+            self.local.sheet.undo.clear();
+        }
         match intent {
+            Intent::Edit(edits) => match self.session.edit_cells(&edits) {
+                Ok((event, undo)) => {
+                    self.local.sheet.undo = undo;
+                    if edits.len() == 1 {
+                        self.notify("Cell updated");
+                    } else {
+                        self.notify(format!("Updated {} cells", edits.len()));
+                    }
+                    return Some(event);
+                }
+                Err(err) => self.notify(err),
+            },
+            Intent::Undo => {
+                let inverse = std::mem::take(&mut self.local.sheet.undo);
+                match self.session.edit_cells(&inverse) {
+                    Ok((event, _)) => {
+                        self.notify("Undid worksheet change");
+                        return Some(event);
+                    }
+                    Err(err) => self.notify(err),
+                }
+            }
+            Intent::ActOn(i, id) => {
+                return self.session.invoke_on(&i, &id);
+            }
             Intent::None => {}
             Intent::Switch(p) => self.set_platform(p),
             Intent::Back => self.session.back(),

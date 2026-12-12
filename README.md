@@ -8,9 +8,9 @@
 
 [![CI](https://github.com/SamG-Coder/DualUI/actions/workflows/ci.yml/badge.svg)](https://github.com/SamG-Coder/DualUI/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-1d63ce)](LICENSE)
-[![Examples](https://img.shields.io/badge/live_examples-28-04775c)](https://samg-coder.github.io/DualUI/)
+[![Examples](https://img.shields.io/badge/live_examples-34-04775c)](https://samg-coder.github.io/DualUI/)
 
-[**Explore the portfolio**](https://samg-coder.github.io/DualUI/) · [Example guide](docs/examples.md) · [Integration](docs/integration.md) · [Themes](docs/themes.md) · [Performance](PERFORMANCE.md)
+[**Explore the portfolio**](https://samg-coder.github.io/DualUI/) · [Example guide](docs/examples.md) · [Integration](docs/integration.md) · [Controls](docs/controls.md) · [Themes](docs/themes.md) · [Performance](PERFORMANCE.md)
 
 [![Projects on desktop and iOS](previews/portfolio.png)](https://samg-coder.github.io/DualUI/app.html?example=projects)
 
@@ -18,9 +18,22 @@
 
 Define a collection, its properties, the commands people can use and the transitions between states. Dual UI chooses the presentation for the available space. Select a record in the [project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects), sort by progress and switch to iOS or Android. The open task follows you into a touch-sized detail view.
 
+## Try the shared controls
+
+- [Edit a forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) and watch the chart update. Switch between line, bar and donut charts, or pick a point to inspect its record.
+- [Open a worksheet](https://samg-coder.github.io/DualUI/app.html?example=production), resize and reorder columns, select rows with Shift, or paste a range and undo it. The desktop grid shares data with the phone list.
+- [Drag a deal](https://samg-coder.github.io/DualUI/app.html?example=pipeline) into the next permitted stage. Right-click a record to copy details or run a command.
+- [Configure an alert](https://samg-coder.github.io/DualUI/app.html?example=automation) with switches, choices, a slider, a stepper and date and time validation. [Try password masking](https://samg-coder.github.io/DualUI/app.html?example=credential) using fictional text.
+
+The [control reference](docs/controls.md) includes a complete JSON example, event shapes, limits and reduced-motion options.
+
 ## Example portfolio
 
-The [28 live examples](docs/examples.md) use fictional data and run in memory. Each includes a short exercise, the JSON specification and controls for changing the theme. A WebGPU browser is required for interactive examples. The gallery and source files work without it.
+The [34 live examples](docs/examples.md) use fictional data and run in memory. Each includes a short exercise, the JSON specification and controls for changing the theme. A WebGPU browser is required for interactive examples. The gallery and source files work without it.
+
+| [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) | [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) |
+| --- | --- |
+| [![Interactive chart and editable worksheet](web/shots/forecast.jpg)](https://samg-coder.github.io/DualUI/app.html?example=forecast) | [![Validated configuration form](web/shots/automation.jpg)](https://samg-coder.github.io/DualUI/app.html?example=automation) |
 
 | [Sales pipeline](https://samg-coder.github.io/DualUI/app.html?example=pipeline&theme=dark) | [Expense approvals](https://samg-coder.github.io/DualUI/app.html?example=expenses&theme=forest) |
 | --- | --- |
@@ -32,6 +45,7 @@ The [28 live examples](docs/examples.md) use fictional data and run in memory. E
 
 | Area | Examples |
 | --- | --- |
+| Controls & analytics | [Revenue forecast](https://samg-coder.github.io/DualUI/app.html?example=forecast) · [Production worksheet](https://samg-coder.github.io/DualUI/app.html?example=production) · [Demand trends](https://samg-coder.github.io/DualUI/app.html?example=traffic) · [Cost allocation](https://samg-coder.github.io/DualUI/app.html?example=mix) · [Password field](https://samg-coder.github.io/DualUI/app.html?example=credential) · [Alert preferences](https://samg-coder.github.io/DualUI/app.html?example=automation) |
 | Workplace | [Mail](https://samg-coder.github.io/DualUI/app.html?example=mail&theme=light) · [Project tracker](https://samg-coder.github.io/DualUI/app.html?example=projects&theme=light) · [Team calendar](https://samg-coder.github.io/DualUI/app.html?example=calendar&theme=forest) · [Document library](https://samg-coder.github.io/DualUI/app.html?example=documents&theme=plum) |
 | Sales & service | [Sales pipeline](https://samg-coder.github.io/DualUI/app.html?example=pipeline&theme=dark) · [Support desk](https://samg-coder.github.io/DualUI/app.html?example=support&theme=light) · [Subscriptions](https://samg-coder.github.io/DualUI/app.html?example=renewals&theme=plum) · [Customer directory](https://samg-coder.github.io/DualUI/app.html?example=contacts&theme=forest) |
 | Finance | [Expense approvals](https://samg-coder.github.io/DualUI/app.html?example=expenses&theme=forest) · [Invoice matching](https://samg-coder.github.io/DualUI/app.html?example=invoices&theme=forest) · [Budget monitor](https://samg-coder.github.io/DualUI/app.html?example=budgets&theme=plum) · [Purchase orders](https://samg-coder.github.io/DualUI/app.html?example=purchase&theme=light) |
@@ -53,7 +67,7 @@ cargo run --release --example mail
 cargo run --release --example viewer -- web/examples/pipeline.json
 ```
 
-The native viewer implements built-in actions. Application-specific callbacks such as CSV export are implemented in the [JavaScript example host](web/workflows.js). Press **F6** to change theme or **F7** for compact rows in the native preview.
+Run `cargo run --release --example viewer` for the built-in revenue forecast. The native viewer implements built-in actions. Application-specific callbacks such as CSV export are implemented in the [JavaScript example host](web/workflows.js). Press **F6** to change theme or **F7** for compact rows in the native preview.
 
 ### WebGPU and JavaScript
 
@@ -83,7 +97,7 @@ const app = await mount(document.querySelector("canvas"), {
     id: "finish", label: "Complete", icon: "check",
     effect: { kind: "move", to: "done" }
   }]
-}, { theme: "forest", onEvent: event => console.log(event) });
+}, { theme: "forest", onEvent: event => console.log(event.kind) });
 
 app.setTheme("dark");
 app.setDensity("compact");

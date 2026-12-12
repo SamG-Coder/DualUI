@@ -172,11 +172,13 @@ pub fn button(
     primary: bool,
 ) -> bool {
     let resp = hit(ui, r, key, name);
-    let bg = match (primary, resp.hovered()) {
-        (true, true) => p.accent.gamma_multiply(0.86),
-        (true, false) => p.accent,
-        (false, true) => p.soft,
-        (false, false) => p.surface,
+    let t = ui
+        .ctx()
+        .animate_bool_responsive(resp.id.with("hover"), resp.hovered());
+    let bg = if primary {
+        p.accent.lerp_to_gamma(p.ink, t * 0.14)
+    } else {
+        p.surface.lerp_to_gamma(p.hover, t)
     };
     let fg = if primary { p.on_accent } else { p.body };
     fill(ui, r, 7, bg);

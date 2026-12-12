@@ -53,8 +53,16 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let info = cc.wgpu_render_state.as_ref().unwrap().adapter.get_info();
             println!("Native GPU: {} ({:?})", info.name, info.backend);
-            let spec = AppSpec::from_json(include_str!("../web/mail.json"))?;
-            let app = DualUi::new(
+            let source = std::env::args()
+                .nth(1)
+                .map(std::fs::read_to_string)
+                .transpose()?;
+            let spec = AppSpec::from_json(
+                source
+                    .as_deref()
+                    .unwrap_or(include_str!("../web/mail.json")),
+            )?;
+            let mut app = DualUi::new(
                 &cc.egui_ctx,
                 spec,
                 Options {
@@ -62,6 +70,7 @@ fn main() -> eframe::Result {
                     ..Default::default()
                 },
             )?;
+            app.set_reduced_motion(true);
             let (sender, receiver) = mpsc::channel();
             Ok(Box::new(Probe {
                 app,

@@ -44,8 +44,8 @@
     "title": "Sales pipeline",
     "category": "Sales & service",
     "pattern": "Board",
-    "challenge": "Qualify opportunities and move deals between stages.",
-    "guide": "Choose Northwind, send the proposal and mark it won. Watch the lane totals.",
+    "challenge": "Drag opportunities between permitted sales stages or use a contextual action.",
+    "guide": "Drag Northwind into Proposal and then Won. Try dropping another qualified deal straight into Won. On phones open a deal and use its stage action.",
     "path": "examples/pipeline.json",
     "theme": "dark"
   },
@@ -278,5 +278,65 @@
     "guide": "Read the local and remote values. Choose one and review the resolution in the detail pane.",
     "path": "examples/conflicts.json",
     "theme": "plum"
+  },
+  {
+    "id": "forecast",
+    "title": "Revenue forecast",
+    "category": "Controls & analytics",
+    "pattern": "Editable chart",
+    "theme": "light",
+    "challenge": "Model monthly revenue with live chart updates and undo across a pasted range.",
+    "guide": "Select the first Forecast cell and paste two columns of whole numbers from a spreadsheet. Try Undo, switch metrics and open Details. On a phone tap a bar to inspect the month.",
+    "path": "examples/forecast.json"
+  },
+  {
+    "id": "production",
+    "title": "Production worksheet",
+    "category": "Controls & analytics",
+    "pattern": "Worksheet",
+    "theme": "forest",
+    "challenge": "Reorder columns, resize a work queue and paste batches into typed cells.",
+    "guide": "Drag a header or its divider. Shift-click checkboxes for a range. Copy rows as TSV, or double-click Units. Right-click a cell to paste and use Ctrl+Z to undo.",
+    "path": "examples/production.json"
+  },
+  {
+    "id": "traffic",
+    "title": "Demand trends",
+    "category": "Controls & analytics",
+    "pattern": "Line chart",
+    "theme": "dark",
+    "challenge": "Compare volume and returns by month and drill into the records behind a spike.",
+    "guide": "Select a point to inspect the month. Click Orders to cycle to Returns or Delivery, then try bar and donut views. Choose a channel to filter the series.",
+    "path": "examples/traffic.json"
+  },
+  {
+    "id": "mix",
+    "title": "Cost allocation",
+    "category": "Controls & analytics",
+    "pattern": "Donut chart",
+    "theme": "plum",
+    "challenge": "Inspect the share of spending assigned to each service and compare usage.",
+    "guide": "Select a slice or legend entry to inspect ownership. Cycle from Spend to Seats and switch to bars to compare values. The centre total covers the displayed slices.",
+    "path": "examples/mix.json"
+  },
+  {
+    "id": "credential",
+    "title": "Password field",
+    "category": "Controls & analytics",
+    "pattern": "Password",
+    "theme": "light",
+    "challenge": "Try masking, press-to-reveal and required acknowledgement with fictional input.",
+    "guide": "Choose Test field. Enter a made-up password only. Hold the eye to reveal it, tick the acknowledgement and apply. This sample does not sign in, save or send the text.",
+    "path": "examples/credential.json"
+  },
+  {
+    "id": "automation",
+    "title": "Alert preferences",
+    "category": "Controls & analytics",
+    "pattern": "Form controls",
+    "theme": "forest",
+    "challenge": "Set a threshold, delivery route, frequency and quiet hours in one validated form.",
+    "guide": "Open Configure. Drag the threshold, choose a delivery route and scroll the form to change frequency, start date and time. Apply to update this rule locally.",
+    "path": "examples/automation.json"
   }
 ]

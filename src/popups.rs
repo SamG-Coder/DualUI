@@ -1,5 +1,5 @@
 use super::*;
-use egui::{Align2, Frame, Modal, Rect, ScrollArea, TextEdit, pos2, vec2};
+use egui::{Align2, Frame, Modal, Rect, ScrollArea, pos2, vec2};
 
 impl DualUi {
     pub(crate) fn overlays(&mut self, ui: &mut Ui, r: Rect, intent: &mut Intent) {
@@ -23,7 +23,19 @@ impl DualUi {
             return;
         }
         let (name, width, height) = if form {
-            ("form", 570., 485.)
+            let cmd = self.session.form.as_ref().unwrap().command;
+            let height = match &self.session.spec().commands[cmd].effect {
+                Effect::Form { fields, .. }
+                    if fields.iter().any(|f| f.input == Input::Password) =>
+                {
+                    (164. + fields.len() as f32 * 74.).min(640.)
+                }
+                Effect::Form { fields, .. } if fields.len() > 4 => {
+                    (164. + fields.len() as f32 * 74.).min(700.)
+                }
+                _ => 485.,
+            };
+            ("form", 570., height)
         } else {
             match overlay {
                 Overlay::Navigation => ("nav", 320., 592.),
@@ -202,12 +214,16 @@ impl DualUi {
                 for f in &fields {
                     let (_, t) = ui.allocate_space(vec2(w, 29.));
                     let value = form.values.get_mut(&f.id).unwrap();
-                    let invalid = !value.trim().is_empty() && !f.valid(value);
+                    let invalid = !matches!(f.input, Input::Checkbox | Input::Switch)
+                        && !value.trim().is_empty()
+                        && !f.valid(value);
                     let caption = if invalid {
                         match f.input {
                             Input::Positive => "Enter a positive whole number",
                             Input::Email => "Enter an email address",
-                            Input::Text => &f.label,
+                            Input::Date => "Enter a valid date (YYYY-MM-DD)",
+                            Input::Time => "Enter a valid time (HH:MM)",
+                            _ => &f.label,
                         }
                     } else {
                         &f.label
@@ -224,23 +240,7 @@ impl DualUi {
                             pal.body
                         },
                     );
-                    let edit = if f.multiline {
-                        TextEdit::multiline(value).desired_rows(5)
-                    } else {
-                        TextEdit::singleline(value)
-                    };
-                    let frame = Frame::NONE
-                        .inner_margin(9)
-                        .corner_radius(6)
-                        .fill(pal.surface)
-                        .stroke((1., pal.rule));
-                    ui.add(
-                        edit.id_salt((command, &f.id))
-                            .font(font(15., false))
-                            .text_color(pal.ink)
-                            .frame(frame)
-                            .desired_width(w - 22.),
-                    );
+                    controls::field(ui, f, value, w, pal, self.local.form_generation);
                     ui.add_space(6.);
                 }
             });

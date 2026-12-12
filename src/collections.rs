@@ -2,6 +2,8 @@
 use super::*;
 use egui::{Align2, Rect, ScrollArea, pos2, vec2};
 
+struct Card(String);
+
 impl Render<'_> {
     pub(crate) fn presentation(&self) -> Presentation {
         if self.s.view().filter == Filter::All {
@@ -111,6 +113,8 @@ impl Render<'_> {
             let start = ui.cursor().top();
             let mut y = start + if columns { 10. } else { 0. };
             let mut end = start;
+            let drag = egui::DragAndDrop::payload::<Card>(ui.ctx());
+            let pointer = ui.input(|i| i.pointer.interact_pos());
             for (col, (idx, v)) in lanes.enumerate() {
                 let rows = self.s.lane(idx);
                 let collapsed = self.state.collapsed.contains(&v.id) && self.s.query().is_empty();
@@ -131,6 +135,32 @@ impl Render<'_> {
                     fill(ui, lane, 10, pal.soft);
                 } else {
                     fill(ui, header, 5, pal.soft);
+                }
+                if columns
+                    && let Some(drag) = &drag
+                    && let Some(item) = self.s.item(&drag.0)
+                {
+                    let cmd = self.s.spec().commands.iter().find(|c| {
+                        c.available(item) && matches!(&c.effect,Effect::Move{to,..} if *to==v.id)
+                    });
+                    let over =
+                        pointer.is_some_and(|p| lane.contains(p) && ui.clip_rect().contains(p));
+                    if let Some(c) = cmd {
+                        fill(ui, lane, 10, if over { pal.tint } else { pal.hover });
+                        outline(ui, lane, 10, pal.accent);
+                        if over && ui.input(|i| i.pointer.primary_released()) {
+                            *self.intent = Intent::ActOn(drag.0.clone(), c.id.clone());
+                            if let Some(p) = pointer
+                                && !self.state.reduced_motion
+                            {
+                                self.state.card_drop =
+                                    Some((drag.0.clone(), p, ui.input(|i| i.time)));
+                            }
+                            self.state.collapsed.remove(&v.id);
+                        }
+                    } else if over {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::NotAllowed);
+                    }
                 }
                 let resp = hit(ui, header, &format!("group-{}", v.id), &v.label);
                 icon(
@@ -202,6 +232,25 @@ impl Render<'_> {
                 }
                 end = end.max(y);
             }
+            if columns
+                && let Some(drag) = drag
+                && let Some(p) = pointer
+                && let Some(item) = self.s.item(&drag.0)
+            {
+                let painter = ui.ctx().layer_painter(egui::LayerId::new(
+                    egui::Order::Tooltip,
+                    ui.scope_id().with("card-ghost"),
+                ));
+                let b = rect((p.x + 9.).min(r.right() - 194.), p.y + 10., 190., 40.);
+                painter.rect_filled(b, 8, pal.accent);
+                painter.with_clip_rect(b.shrink(4.)).text(
+                    b.left_center() + vec2(9., 0.),
+                    Align2::LEFT_CENTER,
+                    &item.title,
+                    font(14., true),
+                    pal.on_accent,
+                );
+            }
             ui.set_min_height(end - start + if self.stacked() { 90. } else { 20. });
         });
     }
@@ -210,18 +259,53 @@ impl Render<'_> {
         let pal = self.palette;
         let selected = !self.stacked() && self.s.selected().is_some_and(|it| it.id == item.id);
         let (bg, fg) = colors(ui, item.tone);
-        let b = if columns { r.shrink2(vec2(11., 4.)) } else { r };
-        let resp = hit(ui, b, &item.id, &item.title);
+        let mut b = if columns { r.shrink2(vec2(11., 4.)) } else { r };
+        if columns
+            && let Some((id, p, start)) = &self.state.card_drop
+            && *id == item.id
+        {
+            let t = ((ui.input(|i| i.time) - start) / 0.18).clamp(0., 1.) as f32;
+            if t < 1. && !self.state.reduced_motion {
+                b = b.translate((*p - b.center()) * (1. - t).powi(3));
+                ui.ctx().request_repaint();
+            } else {
+                self.state.card_drop = None;
+            }
+        }
+        let resp = if columns
+            && self
+                .s
+                .spec()
+                .commands
+                .iter()
+                .any(|c| c.available(item) && matches!(c.effect, Effect::Move { .. }))
+        {
+            let resp = ui
+                .interact(
+                    b,
+                    ui.make_persistent_id(&item.id),
+                    egui::Sense::click_and_drag(),
+                )
+                .on_hover_cursor(egui::CursorIcon::Grab);
+            if resp.drag_started() {
+                resp.dnd_set_drag_payload(Card(item.id.clone()));
+            }
+            resp
+        } else {
+            hit(ui, b, &item.id, &item.title)
+        };
+        self.item_menu(&resp, i, item);
+        let hover = ui
+            .ctx()
+            .animate_bool_responsive(resp.id.with("hover"), resp.hovered());
         fill(
             ui,
             b,
             if columns { 8 } else { 0 },
             if selected {
                 pal.tint
-            } else if resp.hovered() {
-                pal.hover
             } else {
-                pal.surface
+                pal.surface.lerp_to_gamma(pal.hover, hover)
             },
         );
         if resp.clicked() {

@@ -2,11 +2,16 @@
 use dualui::{AppSpec, Event, Options, run};
 
 fn main() -> Result<(), String> {
-    let path = std::env::args()
+    let source = std::env::args()
         .nth(1)
-        .unwrap_or_else(|| "web/examples/pipeline.json".into());
-    let json = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let spec = AppSpec::from_json(&json)?;
+        .map(std::fs::read_to_string)
+        .transpose()
+        .map_err(|e| e.to_string())?;
+    let spec = AppSpec::from_json(
+        source
+            .as_deref()
+            .unwrap_or(include_str!("../web/examples/forecast.json")),
+    )?;
     run(
         spec,
         Options {

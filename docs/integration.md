@@ -8,6 +8,8 @@ Run the [quick start](../README.md#quick-start), then use the platform picker in
 
 ## Describe the work
 
+See the [shared control reference](controls.md) for chart metrics, editable grids, drag-and-drop, clipboard operations, typed fields, motion and host events.
+
 [Mail](../web/mail.json) and [Projects](../web/projects.json) are complete specifications. The renderer has no knowledge of their action IDs or example data. Specification fields are defined in [Rust](../crates/core/src/model.rs) and [TypeScript](../web/dualui.d.ts).
 
 | Concept | Desktop | iOS | Android |
@@ -22,7 +24,7 @@ Run the [quick start](../README.md#quick-start), then use the platform picker in
 The default planner uses three panes at 1080 logical points and above, two at 760–1079, then a stack. The browser adapter keeps iPhone and Android phone user agents in a stack in landscape. Narrow windows default to Android unless the phone preference is iOS. Explicit platform overrides are supported. The demo's simulated phone frame is opt-in through `preview`.
 
 - A view matches records by bucket, tag, star or all records. Bucket and tag names refer to view IDs. The first view opens initially.
-- Each item has a stable ID and title. Optional lead, byline, text, tags, presentation and property data drive richer layouts. Property values can be text, coloured badges or percentages. Text sorts lexically and percentages sort numerically.
+- Each item has a stable ID and title. Optional lead, byline, text, tags, presentation and property data drive richer layouts. Property values can be text, integers with a prefix or suffix, coloured badges or percentages. Text sorts lexically and percentages sort numerically.
 - A command can emit an event, toggle read or star state, move an item with optional property updates, or open a form. Fields may use the selection as their initial value. Required fields block empty submissions.
 - The host handles persistence and external operations through events. Navigation and item events include stable IDs. Command events include the action ID, an optional item ID and submitted values. Use `upsert` to insert or replace a complete item.
 - Opening an unread item updates its count immediately. The unread list remains navigable until the filter is reapplied or data is rebuilt.
@@ -50,6 +52,8 @@ const host = await mount(document.querySelector("canvas"), {
 host.upsert({ id: "book-2", title: "Second book", body: "On loan" });
 // Call host.destroy() when the canvas is removed.
 ```
+
+To overlap streaming WASM compilation with a data request, start `preload()` from `dualui.js` alongside the request with `Promise.all`. The following `mount` reuses the module.
 
 See [the JS host](../web/demo.js) for a self-contained callback. `host.setPlatform("auto" | "desktop" | "ios" | "android")` changes presentation. `host.snapshot()` returns selection, view, sort and rendering diagnostics. Event handlers run in a microtask after the renderer releases its frame borrow.
 

@@ -1,0 +1,505 @@
+{
+  "name": "Planning",
+  "account": "Alex Morgan",
+  "theme": "light",
+  "search_hint": "Search revenue forecast",
+  "views": [
+    {
+      "id": "all",
+      "label": "Revenue forecast",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "group0",
+      "label": "Portfolio A",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "blue"
+    },
+    {
+      "id": "group1",
+      "label": "Portfolio B",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "teal"
+    },
+    {
+      "id": "group2",
+      "label": "Portfolio C",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "violet"
+    }
+  ],
+  "properties": [
+    {
+      "id": "projection",
+      "label": "Forecast"
+    },
+    {
+      "id": "budget",
+      "label": "Budget"
+    },
+    {
+      "id": "actual",
+      "label": "Booked"
+    },
+    {
+      "id": "confidence",
+      "label": "Confidence"
+    },
+    {
+      "id": "owner",
+      "label": "Owner"
+    },
+    {
+      "id": "state",
+      "label": "Review"
+    },
+    {
+      "id": "note",
+      "label": "Notes"
+    }
+  ],
+  "items": [
+    {
+      "id": "forecast-1",
+      "title": "January",
+      "tone": "blue",
+      "meta": "Jan",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "projection": {
+          "number": 68000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 71000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 47600,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 59
+        },
+        "owner": "Robin",
+        "state": {
+          "label": "Draft",
+          "tone": "amber"
+        },
+        "note": "Review volume"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-2",
+      "title": "February",
+      "tone": "teal",
+      "meta": "Feb",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "projection": {
+          "number": 92000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 81000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 64400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 72
+        },
+        "owner": "Noah",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-3",
+      "title": "March",
+      "tone": "violet",
+      "meta": "Mar",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "projection": {
+          "number": 76000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 91000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 53200,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 85
+        },
+        "owner": "Elliot",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-4",
+      "title": "April",
+      "tone": "amber",
+      "meta": "Apr",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "projection": {
+          "number": 125000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 101000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 87500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 98
+        },
+        "owner": "Robin",
+        "state": {
+          "label": "Draft",
+          "tone": "amber"
+        },
+        "note": "Review volume"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-5",
+      "title": "May",
+      "tone": "rose",
+      "meta": "May",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "projection": {
+          "number": 140000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 111000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 98000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 70
+        },
+        "owner": "Noah",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-6",
+      "title": "June",
+      "tone": "indigo",
+      "meta": "Jun",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "projection": {
+          "number": 113000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 121000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 79100,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 83
+        },
+        "owner": "Elliot",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-7",
+      "title": "July",
+      "tone": "blue",
+      "meta": "Jul",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "projection": {
+          "number": 109000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 131000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 76300,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 96
+        },
+        "owner": "Robin",
+        "state": {
+          "label": "Draft",
+          "tone": "amber"
+        },
+        "note": "Review volume"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-8",
+      "title": "August",
+      "tone": "teal",
+      "meta": "Aug",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "projection": {
+          "number": 164000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 141000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 114800,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 68
+        },
+        "owner": "Noah",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-9",
+      "title": "September",
+      "tone": "violet",
+      "meta": "Sep",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "projection": {
+          "number": 127000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 151000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 88900,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 81
+        },
+        "owner": "Elliot",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-10",
+      "title": "October",
+      "tone": "amber",
+      "meta": "Oct",
+      "byline": "Portfolio A",
+      "bucket": "group0",
+      "values": {
+        "projection": {
+          "number": 162000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 161000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 113400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 94
+        },
+        "owner": "Robin",
+        "state": {
+          "label": "Draft",
+          "tone": "amber"
+        },
+        "note": "Review volume"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-11",
+      "title": "November",
+      "tone": "rose",
+      "meta": "Nov",
+      "byline": "Portfolio B",
+      "bucket": "group1",
+      "values": {
+        "projection": {
+          "number": 182000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 171000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 127400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 66
+        },
+        "owner": "Noah",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    },
+    {
+      "id": "forecast-12",
+      "title": "December",
+      "tone": "indigo",
+      "meta": "Dec",
+      "byline": "Portfolio C",
+      "bucket": "group2",
+      "values": {
+        "projection": {
+          "number": 205000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "budget": {
+          "number": 181000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "actual": {
+          "number": 143500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "confidence": {
+          "percent": 79
+        },
+        "owner": "Elliot",
+        "state": {
+          "label": "Confirmed",
+          "tone": "teal"
+        },
+        "note": "In plan"
+      },
+      "body": "Adjust the forecast after confirming planned orders. The chart uses the visible rows in their current sort order."
+    }
+  ],
+  "commands": [],
+  "grid": {
+    "editable": [
+      "projection",
+      "budget",
+      "confidence",
+      "owner",
+      "note"
+    ]
+  },
+  "chart": {
+    "metric": "projection",
+    "kind": "bar"
+  }
+}

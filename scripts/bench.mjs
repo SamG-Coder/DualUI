@@ -15,9 +15,10 @@ try {
     body:'<body style="margin:0"><canvas style="width:100vw;height:100vh;display:block"></canvas></body>'
   }));
   await page.goto("http://127.0.0.1:" + server.address().port + "/bench");
-  const result=await page.evaluate(async()=>{
+  const worksheet=process.argv.includes("--worksheet");
+  const result=await page.evaluate(async worksheet=>{
     const {mount}=await import("./dualui.js");
-    const spec=await (await fetch("./mail.json")).json();
+    const spec=await (await fetch(worksheet?"./examples/production.json":"./mail.json")).json();
     const seed=spec.items.slice(0,12);
     spec.items=Array.from({length:100000},(_,i)=>({
       ...seed[i%12], id:String(i), title:seed[i%12].title+" #"+i
@@ -28,7 +29,7 @@ try {
     window.app=await mount(canvas,spec);
     while(!app.snapshot().frames) await frame();
     return {mountMs:Math.round(performance.now()-start),...app.snapshot()};
-  });
+  },worksheet);
   console.log("Browser mount (includes WASM loading, JSON and initialisation)",result);
   assert.equal(result.count,100000);
   await page.mouse.move(370,400);
@@ -57,7 +58,7 @@ try {
   const selected=await page.evaluate(()=>app.snapshot().selected);
   console.log("Record at the pointer after scrolling",selected);
   assert.ok(Number(selected)>50);
-  assert.ok(report.maxRows<14 && report.passes>0);
+  assert.ok(report.maxRows<(worksheet?22:14) && report.passes>0);
 } finally {
   await browser.close();
   server.close();

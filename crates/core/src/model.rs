@@ -40,6 +40,30 @@ pub enum Presentation {
     Tree,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ChartKind {
+    #[default]
+    Line,
+    Bar,
+    Donut,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Chart {
+    pub metric: String,
+    #[serde(default)]
+    pub kind: ChartKind,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Grid {
+    /// Explicit allow list. Values outside this list are read-only.
+    pub editable: Vec<String>,
+}
+
 /// One specification is shared by all hosts. The first view is the initial destination.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -47,6 +71,8 @@ pub struct AppSpec {
     pub theme: Theme,
     pub density: Density,
     pub presentation: Presentation,
+    pub chart: Option<Chart>,
+    pub grid: Option<Grid>,
     pub name: String,
     pub account: String,
     pub search_hint: String,
@@ -268,6 +294,11 @@ pub enum Effect {
 #[serde(default, deny_unknown_fields)]
 pub struct Field {
     pub input: Input,
+    /// Read the initial value from a property on the selected record.
+    pub property: Option<String>,
+    pub options: Vec<String>,
+    pub min: Option<i32>,
+    pub max: Option<i32>,
     pub id: String,
     pub label: String,
     pub required: bool,
@@ -283,15 +314,49 @@ pub enum Input {
     Text,
     Positive,
     Email,
+    Password,
+    Checkbox,
+    Switch,
+    Select,
+    Radio,
+    Slider,
+    Stepper,
+    Date,
+    Time,
 }
 impl Field {
+    pub fn range(&self) -> std::ops::RangeInclusive<i32> {
+        self.min.unwrap_or(0)..=self.max.unwrap_or(100)
+    }
+
     pub fn valid(&self, value: &str) -> bool {
+        if self.input == Input::Password {
+            return !self.required || !value.is_empty();
+        }
         let value = value.trim();
         if value.is_empty() {
             return !self.required;
         }
         match self.input {
-            Input::Text => true,
+            Input::Text | Input::Password => true,
+            Input::Switch | Input::Checkbox => {
+                value == "true" || (!self.required && value == "false")
+            }
+            Input::Select | Input::Radio => self.options.iter().any(|o| o == value),
+            Input::Slider | Input::Stepper => value
+                .parse::<i32>()
+                .is_ok_and(|n| self.range().contains(&n)),
+            Input::Time => {
+                value.len() == 5
+                    && value.split_once(':').is_some_and(|(h, m)| {
+                        h.len() == 2
+                            && m.len() == 2
+                            && h.bytes().chain(m.bytes()).all(|c| c.is_ascii_digit())
+                            && h < "24"
+                            && m < "60"
+                    })
+            }
+            Input::Date => valid_date(value),
             Input::Positive => value.parse::<u32>().is_ok_and(|n| n > 0),
             Input::Email => value.split_once('@').is_some_and(|(a, b)| {
                 !a.is_empty()
@@ -315,11 +380,47 @@ pub enum Source {
     Byline,
 }
 
+fn valid_date(s: &str) -> bool {
+    let mut parts = s.split('-');
+    let (Some(y), Some(m), Some(d), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return false;
+    };
+    if (y.len(), m.len(), d.len()) != (4, 2, 2)
+        || !y
+            .bytes()
+            .chain(m.bytes())
+            .chain(d.bytes())
+            .all(|c| c.is_ascii_digit())
+    {
+        return false;
+    }
+    let y = y.parse::<u32>().unwrap_or(0);
+    let leap = y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400));
+    let limit = match m {
+        "02" => {
+            if leap {
+                29
+            } else {
+                28
+            }
+        }
+        "04" | "06" | "09" | "11" => 30,
+        "01" | "03" | "05" | "07" | "08" | "10" | "12" => 31,
+        _ => 0,
+    };
+    y > 0 && d.parse::<u32>().is_ok_and(|d| (1..=limit).contains(&d))
+}
+
 pub type Values = BTreeMap<String, String>;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Event {
+    Edit {
+        items: Vec<String>,
+    },
     Navigate {
         view: String,
     },
@@ -348,6 +449,24 @@ impl AppSpec {
         unique("property", self.properties.iter().map(|v| v.id.as_str()))?;
         if self.properties.iter().any(|p| p.label.trim().is_empty()) {
             return Err("property needs a label".into());
+        }
+        let has_key = |key: &str| self.properties.iter().any(|p| p.id == key);
+        if self.chart.as_ref().is_some_and(|c| !has_key(&c.metric)) {
+            return Err("unknown chart metric".into());
+        }
+        if let Some(grid) = &self.grid {
+            unique("editable column", grid.editable.iter().map(String::as_str))?;
+            if self.properties.is_empty() || grid.editable.iter().any(|p| !has_key(p)) {
+                return Err("invalid worksheet columns".into());
+            }
+        }
+        if (self.chart.is_some() || self.grid.is_some())
+            && !matches!(
+                self.presentation,
+                Presentation::Records | Presentation::Dashboard
+            )
+        {
+            return Err("charts and worksheets require records or dashboard".into());
         }
         unique("item", self.items.iter().map(|v| v.id.as_str()))?;
         unique("command", self.commands.iter().map(|v| v.id.as_str()))?;
@@ -387,6 +506,13 @@ impl AppSpec {
                     if !self.has_view(to, Filter::Bucket) {
                         return Err(format!("unknown bucket {to}"));
                     }
+                    if let Some(chart) = &self.chart
+                        && set.get(&chart.metric).is_some_and(|v| {
+                            !matches!(v, Value::Number { .. } | Value::Progress { .. })
+                        })
+                    {
+                        return Err("a transition must preserve the chart metric".into());
+                    }
                     self.validate_values(set)?;
                 }
                 Effect::Form { fields, submit } => {
@@ -398,6 +524,33 @@ impl AppSpec {
                             "{} requires labelled fields and a submit label",
                             c.id
                         ));
+                    }
+                    for f in fields {
+                        if f.property.as_ref().is_some_and(|k| !has_key(k)) {
+                            return Err(format!("unknown source property on {}", f.id));
+                        }
+                        match f.input {
+                            Input::Password
+                                if f.multiline
+                                    || f.property.is_some()
+                                    || !matches!(f.source, Source::Empty)
+                                    || !f.prefix.is_empty() =>
+                            {
+                                return Err(
+                                    "passwords must start empty and use a single line".into()
+                                );
+                            }
+                            Input::Select | Input::Radio => {
+                                if f.options.is_empty() {
+                                    return Err("provide choices".into());
+                                }
+                                unique("choice", f.options.iter().map(String::as_str))?;
+                            }
+                            Input::Slider | Input::Stepper if f.range().is_empty() => {
+                                return Err("invalid limits".into());
+                            }
+                            _ => {}
+                        }
                     }
                     unique("field", fields.iter().map(|f| f.id.as_str()))?;
                 }
@@ -425,6 +578,14 @@ impl AppSpec {
         }
         if item.deck.as_ref().is_some_and(|d| d.slides.is_empty()) {
             return Err(format!("{} has an empty deck", item.id));
+        }
+        if let Some(chart) = &self.chart
+            && !matches!(
+                item.values.get(&chart.metric),
+                Some(Value::Number { .. } | Value::Progress { .. })
+            )
+        {
+            return Err(format!("{} needs a numeric chart metric", item.id));
         }
         self.validate_values(&item.values)
     }

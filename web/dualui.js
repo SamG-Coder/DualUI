@@ -1,12 +1,13 @@
 import init, { WebHost } from "./pkg/dualui.js";
 
-let initialized;
+// Share the streaming compilation promise between preload and mount.
+export function preload() { return init(); }
 
 /** Mount one application on a canvas. Event handlers may call back into the host. */
 export async function mount(canvas, spec, options = {}) {
   if (!(canvas instanceof HTMLCanvasElement)) throw new TypeError("Expected a canvas");
   if (!navigator.gpu) throw new Error("WebGPU is unavailable. Use a WebGPU browser on localhost or HTTPS.");
-  await (initialized ??= init());
+  await preload();
   let alive = true;
   // A wide landscape phone still uses a navigation stack. Laptops and tablets
   // adapt to available width. The host can always override the default.
@@ -35,7 +36,13 @@ export async function mount(canvas, spec, options = {}) {
     }
   });
   resize.observe(canvas);
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  let preference = options.reducedMotion;
+  const syncMotion = () => host.reduced_motion(preference ?? media.matches);
+  media.addEventListener("change", syncMotion);
+  syncMotion();
   const app = {
+    setReducedMotion(value) { preference = value; syncMotion(); },
     setPlatform(platform) { host.platform(resolve(platform)); },
     setTheme(theme) { host.theme(theme); },
     setDensity(density) { host.density(density); },
@@ -48,6 +55,7 @@ export async function mount(canvas, spec, options = {}) {
       if (!alive) return;
       alive = false;
       resize.disconnect();
+      media.removeEventListener("change", syncMotion);
       host.destroy();
       host.free();
     }

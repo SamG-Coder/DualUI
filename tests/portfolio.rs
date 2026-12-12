@@ -8,7 +8,7 @@ fn portfolio() -> Vec<(String, AppSpec)> {
         serde_json::from_str(include_str!("../web/catalog.json")).unwrap();
     let mut ids = HashSet::new();
     let mut categories = HashSet::new();
-    assert!(entries.len() >= 28);
+    assert!(entries.len() >= 34);
     let mut result = Vec::new();
     for e in entries {
         let id = e["id"].as_str().unwrap().to_string();
@@ -21,7 +21,7 @@ fn portfolio() -> Vec<(String, AppSpec)> {
         assert!(!spec.items.is_empty());
         result.push((id, spec));
     }
-    assert!(categories.len() >= 7);
+    assert!(categories.len() >= 8);
     result
 }
 
@@ -49,7 +49,12 @@ fn every_action_is_reachable_and_transitions_preserve_identity() {
                     let value = match f.input {
                         Input::Positive => "3",
                         Input::Email => "alex@example.com",
-                        Input::Text => "Test",
+                        Input::Checkbox | Input::Switch => "true",
+                        Input::Select | Input::Radio => &f.options[0],
+                        Input::Slider | Input::Stepper => &f.range().start().to_string(),
+                        Input::Date => "2026-12-04",
+                        Input::Time => "14:00",
+                        Input::Text | Input::Password => "Test",
                     };
                     s.form
                         .as_mut()

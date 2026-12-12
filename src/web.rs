@@ -52,7 +52,9 @@ impl WebHost {
         preview: bool,
         dispatch: js_sys::Function,
     ) -> Result<WebHost, JsValue> {
-        let spec = AppSpec::from_json(json).map_err(|e| JsValue::from_str(&e))?;
+        // Session::new validates the decoded model once, before any UI can use it.
+        let spec: AppSpec =
+            serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
         let ua = web_sys::window()
             .and_then(|w| w.navigator().user_agent().ok())
             .unwrap_or_default();
@@ -87,6 +89,10 @@ impl WebHost {
         let theme = serde_json::from_value(serde_json::Value::String(mode.into()))
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
         self.app()?.app.set_theme(theme);
+        Ok(())
+    }
+    pub fn reduced_motion(&self, reduced: bool) -> Result<(), JsValue> {
+        self.app()?.app.set_reduced_motion(reduced);
         Ok(())
     }
     pub fn density(&self, mode: &str) -> Result<(), JsValue> {

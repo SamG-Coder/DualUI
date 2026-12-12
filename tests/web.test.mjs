@@ -160,3 +160,108 @@ test("a second spec exposes tasks, accepts JS upsert and rejects invalid data",a
   await page.evaluate(()=>demo.destroy());
 });
 
+
+async function drag(page,x,y,endX,endY) {
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(endX,endY,{steps:20});
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  await page.waitForTimeout(240);
+}
+
+test("dragging a card respects allowed transitions",async t=>{
+  const {page}=await start(t,"?example=pipeline&preview=off");
+  const bucket=()=>page.evaluate(()=>demo.item("pipeline-1").bucket);
+  await drag(page,337,226,827,250);
+  assert.equal(await bucket(),"a");
+  await drag(page,337,226,585,250);
+  assert.equal(await bucket(),"b");
+});
+
+test("worksheet paste, undo, edit, context menu, resize, reorder and range selection",async t=>{
+  const {page,click,expect,snapshot}=await start(t,"?example=production&preview=off");
+  await page.context().grantPermissions(["clipboard-read","clipboard-write"],{origin:url});
+  const write=text=>page.evaluate(s=>navigator.clipboard.writeText(s),text);
+  const units=()=>page.evaluate(()=>demo.item("production-1").values.units.number);
+  await click(545,216);
+  await write("101\t20\n99\t11");
+  await page.keyboard.press("Control+v");
+  await page.waitForFunction(()=>demo.item("production-2").values.hours.number===11);
+  assert.equal(await units(),101);
+  await page.keyboard.press("Control+z");
+  await page.waitForFunction(()=>demo.item("production-1").values.units.number===12);
+  await write("723");
+  await page.mouse.click(554,216,{button:"right"});
+  await page.waitForTimeout(200);
+  await click(620,335);
+  await page.waitForFunction(()=>demo.item("production-1").values.units.number===723);
+  await page.waitForTimeout(350);
+  await page.mouse.dblclick(548,216,{delay:60});
+  await page.waitForTimeout(180);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("534",{delay:25});
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>demo.item("production-1").values.units.number===534);
+  await drag(page,614,179,668,179);
+  assert.ok((await snapshot()).columnWidths.units>169);
+  await drag(page,541,179,754,179);
+  assert.deepEqual((await snapshot()).columns.slice(0,2),["hours","units"]);
+  await click(250,219);
+  await page.keyboard.down("Shift");await click(250,351);await page.keyboard.up("Shift");
+  await expect({checked:4});
+  await click(280,132);
+  const text=await page.evaluate(()=>navigator.clipboard.readText());
+  assert.equal(text.trim().split(/\r?\n/).length,4);
+  assert.match(text,/^Pump housing · 180\t2\t534\t/);
+});
+
+test("charts share selection, support reduced motion and stop redrawing",async t=>{
+  const {page,click,snapshot,expect}=await start(t,"?example=forecast&preview=off");
+  await click(520,261);
+  await expect({selected:"forecast-3",chart:"bar"});
+  await click(1254,145);
+  await expect({chart:"line"});
+  await click(277,145);
+  await expect({metric:"budget"});
+  await click(1326,145);
+  await expect({chart:"donut"});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect({reducedMotion:true});
+  await page.mouse.move(5,5);
+  await page.waitForTimeout(600);
+  const initial=(await snapshot()).frames;
+  await page.waitForTimeout(300);
+  assert.ok((await snapshot()).frames<=initial+1);
+});
+
+test("preference form commits controls, rejects invalid dates, and preserves changes",async t=>{
+  const {page,click,expect}=await start(t,"?example=automation&preview=off");
+  await click(923,89);await expect({form:"configure"});
+  await click(434,195);await drag(page,719,266,567,266);
+  await click(607,411);await click(568,482);await click(898,341);await click(461,412);
+  await click(507,549);await page.keyboard.press("Control+a");await page.keyboard.type("2027-02-29");
+  await click(899,725);await expect({form:"configure"});
+  await click(507,549);await page.keyboard.press("Control+a");await page.keyboard.type("2028-02-29");
+  await click(899,725);await expect({form:null});
+  const before=await page.evaluate(()=>demo.item("automation-1").values);
+  assert.equal(before.channel,"Inbox");
+  assert.equal(before.limit.number,4);
+  assert.equal(before.enabled,"false");
+  assert.equal(before.mode,"Weekly");
+  assert.ok(before.threshold.percent<40);
+  await click(923,89);await expect({form:"configure"});await click(899,725);await expect({form:null});
+  assert.deepEqual(await page.evaluate(()=>demo.item("automation-1").values),before);
+});
+
+test("password input requires acknowledgement and never enters the record or snapshot",async t=>{
+  const {page,click,expect}=await start(t,"?example=credential&preview=off");
+  await click(923,89);await expect({form:"credential"});
+  await click(500,382);await page.keyboard.type("fictional-sample");
+  await click(894,540);await expect({form:"credential"});
+  const exposed=()=>page.evaluate(()=>JSON.stringify([demo.snapshot(),demo.rows()]).includes("fictional-sample"));
+  assert.equal(await exposed(),false);
+  await click(430,456);await click(894,540);await expect({form:null});
+  assert.equal(await exposed(),false);
+});
+

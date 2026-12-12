@@ -28,6 +28,20 @@ impl Render<'_> {
         }
         let mut main = child(ui, surface, "main");
         fill(&main, surface, 0, pal.surface);
+        if self.stacked()
+            && !self.state.reduced_motion
+            && let Some((start, back)) = self.state.transition
+        {
+            let t = ((ui.input(|i| i.time) - start) / 0.16).clamp(0., 1.) as f32;
+            if t < 1. {
+                let ease = (1. - t).powi(3);
+                surface = surface.translate(vec2(if back { -26. } else { 34. } * ease, 0.));
+                main.multiply_opacity(1. - 0.45 * ease);
+                ui.ctx().request_repaint();
+            } else {
+                self.state.transition = None;
+            }
+        }
         let mut list = surface;
         if self.plan.layout == Layout::ThreePane {
             let width = (r.width() * 0.166).clamp(208., 268.).round();
@@ -37,7 +51,13 @@ impl Render<'_> {
             vline(&main, list.left() - 1., list.top(), list.height());
         }
         if !self.stacked() {
-            let w = if self.presentation() == Presentation::Board {
+            let w = if self.worksheet_enabled() {
+                if self.state.sheet.details && list.width() > 800. {
+                    list.width() - 350.
+                } else {
+                    list.width()
+                }
+            } else if self.presentation() == Presentation::Board {
                 (list.width() * 0.65).min(list.width() - 335.)
             } else if !self.s.spec().properties.is_empty()
                 || self.presentation() != Presentation::Records
@@ -56,8 +76,10 @@ impl Render<'_> {
                 surface.height(),
             );
             self.list(&mut main, list);
-            self.detail(&mut main, detail);
-            vline(&main, list.right(), list.top(), list.height());
+            if detail.width() > 1. {
+                self.detail(&mut main, detail);
+                vline(&main, list.right(), list.top(), list.height());
+            }
         } else if self.s.is_open() {
             self.detail(&mut main, surface);
         } else {
@@ -220,7 +242,7 @@ impl Render<'_> {
             response.request_focus();
             self.state.focus_search = false;
         }
-        if response.changed() {
+        if controls::text_menu(&response, &mut self.state.search, false) || response.changed() {
             *self.intent = Intent::Search;
         }
         if !self.state.search.is_empty() {
@@ -535,6 +557,15 @@ impl Render<'_> {
             self.summary(ui, rect(x, y, w, 100.));
             y += 100.;
         }
+        if self.s.spec().chart.is_some() && r.height() > 340. && !self.s.is_empty() {
+            let height = (r.height() * 0.36).clamp(174., 310.);
+            self.chart(ui, rect(x, y, w, height));
+            y += height;
+        }
+        if self.worksheet_enabled() {
+            self.worksheet(ui, rect(x, y, w, r.bottom() - y));
+            return;
+        }
         if self.grid(r) {
             self.header(ui, rect(x, y, w, 38.));
             y += 38.;
@@ -681,10 +712,11 @@ impl Render<'_> {
         let pal = self.palette;
         let selected = !self.stacked() && self.s.selected().is_some_and(|a| a.id == item.id);
         let response = hit(ui, r, &item.id, &item.title);
+        self.item_menu(&response, i, item);
         if selected {
             fill(ui, r, 0, pal.tint);
             fill(ui, rect(r.left(), r.top(), 3., r.height()), 0, pal.accent);
-        } else if response.hovered() && !self.stacked() {
+        } else if !self.stacked() && response.hovered() {
             fill(ui, r, 0, pal.soft);
         }
         if response.clicked() {

@@ -6,6 +6,7 @@ const win = "dist/windows-x64";
 mkdirSync(win, {recursive:true});
 for (const [source, target] of [
   ["target/release/examples/mail.exe", "Dual UI.exe"],
+  ["target/release/examples/viewer.exe", "Dual UI Viewer.exe"],
   ["LICENSE","LICENSE"],
   ["target/release/dualui.dll", "dualui.dll"],
   ["target/release/dualui.dll.lib", "dualui.dll.lib"],
