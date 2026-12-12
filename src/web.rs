@@ -83,6 +83,22 @@ impl WebHost {
         self.app()?.app.set_platform(platform(mode)?);
         Ok(())
     }
+    pub fn theme(&self, mode: &str) -> Result<(), JsValue> {
+        let theme = serde_json::from_value(serde_json::Value::String(mode.into()))
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.app()?.app.set_theme(theme);
+        Ok(())
+    }
+    pub fn density(&self, mode: &str) -> Result<(), JsValue> {
+        let density = serde_json::from_value(serde_json::Value::String(mode.into()))
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.app()?.app.set_density(density);
+        Ok(())
+    }
+    pub fn item(&self, id: &str) -> Result<String, JsValue> {
+        serde_json::to_string(&self.app()?.app.session.item(id))
+            .map_err(|e| JsValue::from_str(&e.to_string()))
+    }
     pub fn upsert(&self, json: &str) -> Result<(), JsValue> {
         let item = serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
         self.app()?
@@ -96,6 +112,12 @@ impl WebHost {
     }
     pub fn snapshot(&self) -> Result<String, JsValue> {
         Ok(self.app()?.app.snapshot().to_string())
+    }
+    pub fn rows(&self) -> Result<String, JsValue> {
+        let app = self.app()?;
+        let session = &app.app.session;
+        let rows: Vec<_> = (0..session.len()).filter_map(|i| session.row(i)).collect();
+        serde_json::to_string(&rows).map_err(|e| JsValue::from_str(&e.to_string()))
     }
     pub fn repaint(&self) -> Result<(), JsValue> {
         self.app()?.app.ctx.request_repaint();

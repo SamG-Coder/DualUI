@@ -1,10 +1,52 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    #[default]
+    Light,
+    Dark,
+    Forest,
+    Plum,
+    Contrast,
+    System,
+}
+impl Theme {
+    pub fn resolved(self, dark: bool) -> Self {
+        match self {
+            Self::System if dark => Self::Dark,
+            Self::System => Self::Light,
+            other => other,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Density {
+    #[default]
+    Comfortable,
+    Compact,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Presentation {
+    #[default]
+    Records,
+    Board,
+    Dashboard,
+    Agenda,
+    Tree,
+}
+
 /// One specification is shared by all hosts. The first view is the initial destination.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct AppSpec {
+    pub theme: Theme,
+    pub density: Density,
+    pub presentation: Presentation,
     pub name: String,
     pub account: String,
     pub search_hint: String,
@@ -87,20 +129,35 @@ pub struct Property {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(untagged, deny_unknown_fields)]
 pub enum Value {
+    Number {
+        number: i64,
+        #[serde(default)]
+        prefix: String,
+        #[serde(default)]
+        suffix: String,
+    },
     Text(String),
-    Badge { label: String, tone: Tone },
-    Progress { percent: u8 },
+    Badge {
+        label: String,
+        tone: Tone,
+    },
+    Progress {
+        percent: u8,
+    },
 }
 
 impl Value {
     pub fn text(&self) -> &str {
         match self {
             Self::Text(s) | Self::Badge { label: s, .. } => s,
-            Self::Progress { .. } => "",
+            Self::Progress { .. } | Self::Number { .. } => "",
         }
     }
     pub(crate) fn compare(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
+            (Self::Number { number: a, .. }, Self::Number { number: b, .. }) => a.cmp(b),
+            (Self::Number { .. }, _) => std::cmp::Ordering::Greater,
+            (_, Self::Number { .. }) => std::cmp::Ordering::Less,
             (Self::Progress { percent: a }, Self::Progress { percent: b }) => a.cmp(b),
             (Self::Progress { .. }, _) => std::cmp::Ordering::Greater,
             (_, Self::Progress { .. }) => std::cmp::Ordering::Less,
@@ -165,11 +222,19 @@ pub struct Slide {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Command {
+    /// Optional source buckets from which the action is available.
+    pub from: Vec<String>,
     pub id: String,
     pub label: String,
     pub icon: String,
     pub placement: Placement,
     pub effect: Effect,
+}
+impl Command {
+    pub fn available(&self, item: &Item) -> bool {
+        (self.from.is_empty() || self.from.contains(&item.bucket))
+            && !matches!(&self.effect,Effect::Move{to,..} if *to==item.bucket)
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -202,12 +267,41 @@ pub enum Effect {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Field {
+    pub input: Input,
     pub id: String,
     pub label: String,
     pub required: bool,
     pub multiline: bool,
     pub source: Source,
     pub prefix: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Input {
+    #[default]
+    Text,
+    Positive,
+    Email,
+}
+impl Field {
+    pub fn valid(&self, value: &str) -> bool {
+        let value = value.trim();
+        if value.is_empty() {
+            return !self.required;
+        }
+        match self.input {
+            Input::Text => true,
+            Input::Positive => value.parse::<u32>().is_ok_and(|n| n > 0),
+            Input::Email => value.split_once('@').is_some_and(|(a, b)| {
+                !a.is_empty()
+                    && !b.contains('@')
+                    && !value.contains(char::is_whitespace)
+                    && b.split_once('.')
+                        .is_some_and(|(host, tld)| !host.is_empty() && !tld.is_empty())
+            }),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
@@ -275,6 +369,11 @@ impl AppSpec {
             return Err("only one primary create command is supported".into());
         }
         for c in &self.commands {
+            if c.from.iter().any(|id| !self.has_view(id, Filter::Bucket))
+                || (c.placement == Placement::Create && !c.from.is_empty())
+            {
+                return Err(format!("invalid source bucket on command {}", c.id));
+            }
             if c.label.trim().is_empty() {
                 return Err(format!("command {} needs a label", c.id));
             }
@@ -316,7 +415,9 @@ impl AppSpec {
         if item.id.trim().is_empty() || item.title.trim().is_empty() {
             return Err("item needs an id and title".into());
         }
-        if !item.bucket.is_empty() && !self.has_view(&item.bucket, Filter::Bucket) {
+        if (!item.bucket.is_empty() || self.presentation != Presentation::Records)
+            && !self.has_view(&item.bucket, Filter::Bucket)
+        {
             return Err(format!("unknown bucket {}", item.bucket));
         }
         if !item.tag.is_empty() && !self.has_view(&item.tag, Filter::Tag) {

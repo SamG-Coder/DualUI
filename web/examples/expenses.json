@@ -1,0 +1,237 @@
+{
+  "name": "Expenses",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search expense approvals",
+  "views": [
+    {
+      "id": "all",
+      "label": "Expense approvals",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Pending",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Returned",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Approved",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Amount"
+    },
+    {
+      "id": "extra",
+      "label": "Category"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Return",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Returned",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Approve",
+      "icon": "check",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Approved",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Resubmit",
+      "icon": "undo-2",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Pending",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "expenses-1",
+      "bucket": "a",
+      "title": "Client workshop travel",
+      "byline": "Daniel Brooks",
+      "meta": "$640",
+      "tone": "teal",
+      "body": "Receipts cover the return flight. The local transfer is missing a receipt.",
+      "values": {
+        "state": {
+          "label": "Pending",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 640,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Travel"
+      }
+    },
+    {
+      "id": "expenses-2",
+      "bucket": "a",
+      "title": "Team planning lunch",
+      "byline": "Maya Patel",
+      "meta": "$184",
+      "tone": "violet",
+      "body": "Eight attendees. The itemised receipt is attached to the claim record.",
+      "values": {
+        "state": {
+          "label": "Pending",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 184,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Meals"
+      }
+    },
+    {
+      "id": "expenses-3",
+      "bucket": "a",
+      "title": "Studio supplies",
+      "byline": "Sofia Chen",
+      "meta": "$92",
+      "tone": "amber",
+      "body": "Paper, folders and labels for the design workshop.",
+      "values": {
+        "state": {
+          "label": "Pending",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 92,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Office"
+      }
+    },
+    {
+      "id": "expenses-4",
+      "bucket": "a",
+      "title": "Research subscription",
+      "byline": "Lin Park",
+      "meta": "$420",
+      "tone": "rose",
+      "body": "Annual plan with manager sign-off.",
+      "values": {
+        "state": {
+          "label": "Pending",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 420,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Software"
+      }
+    },
+    {
+      "id": "expenses-5",
+      "bucket": "b",
+      "title": "Hotel extension",
+      "byline": "Ava Nguyen",
+      "meta": "$375",
+      "tone": "green",
+      "body": "Clarify which nights relate to client work.",
+      "values": {
+        "state": {
+          "label": "Returned",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 375,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Travel"
+      }
+    },
+    {
+      "id": "expenses-6",
+      "bucket": "c",
+      "title": "Inspection parking",
+      "byline": "Ethan Lewis",
+      "meta": "$36",
+      "tone": "indigo",
+      "body": "Parking receipt and project code verified.",
+      "values": {
+        "state": {
+          "label": "Approved",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 36,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Travel"
+      }
+    }
+  ]
+}

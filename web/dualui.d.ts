@@ -1,4 +1,7 @@
 export type Platform = "auto" | "desktop" | "ios" | "android";
+export type Theme = "light" | "dark" | "forest" | "plum" | "contrast" | "system";
+export type Density = "comfortable" | "compact";
+export type Presentation = "records" | "board" | "dashboard" | "agenda" | "tree";
 export type Tone = "blue" | "violet" | "teal" | "rose" | "amber" | "indigo" | "green" | "slate";
 export interface View {
   id: string;
@@ -10,6 +13,7 @@ export interface View {
   tone?: Tone;
 }
 export interface Field {
+  input?: "text" | "positive" | "email";
   id: string;
   label: string;
   required?: boolean;
@@ -17,8 +21,9 @@ export interface Field {
   source?: "empty" | "title" | "lead" | "body" | "byline";
   prefix?: string;
 }
-export type Value = string | { label: string; tone: Tone } | { percent: number };
+export type Value = string | { label: string; tone: Tone } | { percent: number } | {number:number;prefix?:string;suffix?:string};
 export interface Command {
+  from?: string[];
   id: string;
   label: string;
   icon?: string;
@@ -44,6 +49,9 @@ export interface Item {
   deck?: {name:string; brand:string; slides: {title:string; subtitle:string}[]};
 }
 export interface AppSpec {
+  theme?: Theme;
+  density?: Density;
+  presentation?: Presentation;
   name: string;
   account?: string;
   search_hint?: string;
@@ -56,6 +64,9 @@ export type DualEvent = {kind:"navigate"; view:string}
   | {kind:"open"; item:string}
   | {kind:"command"; action:string; item:string|null; values:Record<string,string>};
 export interface Snapshot {
+  theme: Theme;
+  density: Density;
+  presentation: Presentation;
   platform: Exclude<Platform,"auto">;
   layout: "ThreePane" | "Split" | "Stack";
   view: string;
@@ -72,6 +83,10 @@ export interface Snapshot {
   frames: number;
 }
 export interface Host {
+  setTheme(theme: Theme):void;
+  setDensity(density: Density):void;
+  item(id:string): Item|null;
+  rows(): Item[];
   setPlatform(platform:Platform):void;
   upsert(item:Item):void;
   notify(message:string):void;
@@ -79,6 +94,8 @@ export interface Host {
   destroy():void;
 }
 export interface Options {
+  theme?: Theme;
+  density?: Density;
   platform?: Platform;
   preview?: boolean;
   onEvent?: (event:DualEvent,app:Host)=>void;

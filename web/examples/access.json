@@ -1,0 +1,196 @@
+{
+  "name": "Access",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search access reviews",
+  "views": [
+    {
+      "id": "all",
+      "label": "Access reviews",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Requested",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Granted",
+      "icon": "clock",
+      "tone": "green",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Revoked",
+      "icon": "circle-check",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Role"
+    },
+    {
+      "id": "extra",
+      "label": "Scope"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Grant",
+      "icon": "check",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Granted",
+            "tone": "green"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Revoke",
+      "icon": "x",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Revoked",
+            "tone": "rose"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Request",
+      "icon": "rotate-ccw",
+      "from": [
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Requested",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "access-1",
+      "bucket": "a",
+      "title": "Alex Morgan",
+      "byline": "Catalogue team",
+      "meta": "Editor",
+      "tone": "teal",
+      "body": "The role is requested for the next catalogue review.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Editor",
+        "extra": "Products"
+      }
+    },
+    {
+      "id": "access-2",
+      "bucket": "a",
+      "title": "Olivia Reed",
+      "byline": "Finance",
+      "meta": "Reader",
+      "tone": "violet",
+      "body": "Temporary reporting access for the monthly close.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Reader",
+        "extra": "Reports"
+      }
+    },
+    {
+      "id": "access-3",
+      "bucket": "a",
+      "title": "Theo Wang",
+      "byline": "Operations",
+      "meta": "Planner",
+      "tone": "amber",
+      "body": "Schedule changes require team approval.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Planner",
+        "extra": "Rosters"
+      }
+    },
+    {
+      "id": "access-4",
+      "bucket": "b",
+      "title": "Lin Park",
+      "byline": "Design",
+      "meta": "Editor",
+      "tone": "rose",
+      "body": "The studio lead approved the request.",
+      "values": {
+        "state": {
+          "label": "Granted",
+          "tone": "green"
+        },
+        "metric": "Editor",
+        "extra": "Assets"
+      }
+    },
+    {
+      "id": "access-5",
+      "bucket": "c",
+      "title": "Maya Patel",
+      "byline": "Research",
+      "meta": "Reader",
+      "tone": "green",
+      "body": "The project is now complete.",
+      "values": {
+        "state": {
+          "label": "Revoked",
+          "tone": "rose"
+        },
+        "metric": "Reader",
+        "extra": "Archive"
+      }
+    }
+  ]
+}

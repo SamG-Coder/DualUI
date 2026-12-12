@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/web.test.mjs"
+    "test": "node --test tests/workflows.test.mjs tests/web.test.mjs"
   },
   "devDependencies": {
     "@expo-google-fonts/inter": "^0.4.3",

@@ -1,17 +1,18 @@
 use super::*;
 use egui::{Align2, Pos2, Rect, ScrollArea, Shape, Stroke, pos2, text::LayoutJob, vec2};
 
-pub(crate) fn action(c: &Command, item: &Item) -> (Icon, String, Color) {
+pub(crate) fn action(pal: Palette, c: &Command, item: &Item) -> (Icon, String, Color) {
     match c.effect {
-        Effect::ToggleRead if item.unread => (Icon::MailOpen, "Mark read".into(), BODY),
-        Effect::ToggleRead => (Icon::Mail, "Mark unread".into(), BODY),
-        Effect::ToggleStar if item.starred => (Icon::Star, "Unstar".into(), GOLD),
-        _ => (glyph(&c.icon), c.label.clone(), BODY),
+        Effect::ToggleRead if item.unread => (Icon::MailOpen, "Mark read".into(), pal.body),
+        Effect::ToggleRead => (Icon::Mail, "Mark unread".into(), pal.body),
+        Effect::ToggleStar if item.starred => (Icon::Star, "Unstar".into(), pal.gold),
+        _ => (glyph(&c.icon), c.label.clone(), pal.body),
     }
 }
 
 impl Render<'_> {
     pub(crate) fn detail(&mut self, ui: &mut Ui, r: Rect) {
+        let pal = self.palette;
         let mut pane = child(ui, r, "detail");
         let ui = &mut pane;
         let Some(item) = self.s.selected() else {
@@ -20,7 +21,7 @@ impl Render<'_> {
                 r.center() - vec2(0., 29.),
                 glyph(&self.s.view().icon),
                 38.,
-                MUTED,
+                pal.muted,
             );
             label(
                 ui,
@@ -29,7 +30,7 @@ impl Render<'_> {
                 "No selection",
                 17.,
                 true,
-                SUB,
+                pal.sub,
             );
             return;
         };
@@ -52,7 +53,7 @@ impl Render<'_> {
                 let left = ui.max_rect().left() + padding;
                 let start = ui.cursor().top();
                 let mut y = start + if mobile { 18. } else { 26. };
-                let fg = INK;
+                let fg = pal.ink;
                 let title = ui.painter().layout(
                     item.title.clone(),
                     font(if mobile { 23. } else { 25. }, true),
@@ -62,7 +63,7 @@ impl Render<'_> {
                 let size = title.size();
                 ui.painter().galley(pos2(left, y), title, fg);
                 if let Some(tag) = self.s.spec().views.iter().find(|v| v.id == item.tag) {
-                    let (bg, fg) = colors(tag.tone.unwrap_or_default());
+                    let (bg, fg) = colors(ui, tag.tone.unwrap_or_default());
                     let w = ui
                         .painter()
                         .layout_no_wrap(tag.label.clone(), font(12., true), fg)
@@ -92,7 +93,7 @@ impl Render<'_> {
                     let end = left + width;
                     let meta_width = ui
                         .painter()
-                        .layout_no_wrap(item.meta.clone(), font(13., false), SUB)
+                        .layout_no_wrap(item.meta.clone(), font(13., false), pal.sub)
                         .size()
                         .x
                         .min(width * 0.34);
@@ -102,7 +103,7 @@ impl Render<'_> {
                         &item.lead,
                         15.5,
                         true,
-                        INK,
+                        pal.ink,
                     );
                     line(
                         ui,
@@ -110,7 +111,7 @@ impl Render<'_> {
                         &item.meta,
                         13.,
                         false,
-                        SUB,
+                        pal.sub,
                     );
                     line(
                         ui,
@@ -118,19 +119,18 @@ impl Render<'_> {
                         &item.byline,
                         13.,
                         false,
-                        SUB,
+                        pal.sub,
                     );
                     y += 65.;
                 }
                 y = self.facts(ui, rect(left, y, width, 0.), item);
                 let fs = if mobile { 16. } else { 15. };
                 for p in item.body.split("\n\n") {
-                    let mut job =
-                        LayoutJob::simple(p.into(), font(fs, false), rgb(0x263550), width);
+                    let mut job = LayoutJob::simple(p.into(), font(fs, false), pal.body, width);
                     job.sections[0].format.line_height = Some(fs * 1.53);
                     let text = ui.painter().layout_job(job);
                     let h = text.size().y;
-                    ui.painter().galley(pos2(left, y), text, BODY);
+                    ui.painter().galley(pos2(left, y), text, pal.body);
                     y += h + 14.;
                 }
                 if let Some(deck) = &item.deck {
@@ -150,7 +150,7 @@ impl Render<'_> {
                         &deck.name,
                         13.5,
                         true,
-                        INK,
+                        pal.ink,
                     );
                     line(
                         ui,
@@ -158,10 +158,19 @@ impl Render<'_> {
                         &format!("{} slides", deck.slides.len()),
                         12.,
                         false,
-                        SUB,
+                        pal.sub,
                     );
-                    icon(ui, pos2(left + w - 25., cy), Icon::Maximize2, 16., SUB);
-                    outline(ui, file, 8, if response.hovered() { BLUE } else { RULE });
+                    icon(ui, pos2(left + w - 25., cy), Icon::Maximize2, 16., pal.sub);
+                    outline(
+                        ui,
+                        file,
+                        8,
+                        if response.hovered() {
+                            pal.accent
+                        } else {
+                            pal.rule
+                        },
+                    );
                     if response.clicked() {
                         self.overlay(ui, Overlay::Deck(0));
                     }
@@ -175,11 +184,11 @@ impl Render<'_> {
                     .spec()
                     .commands
                     .iter()
-                    .filter(|x| x.placement == Placement::Detail)
+                    .filter(|x| x.placement == Placement::Detail && x.available(item))
                 {
                     let w = (ui
                         .painter()
-                        .layout_no_wrap(c.label.clone(), font(14., true), BODY)
+                        .layout_no_wrap(c.label.clone(), font(14., true), pal.body)
                         .size()
                         .x
                         + 59.)
@@ -189,6 +198,7 @@ impl Render<'_> {
                         x = left;
                     }
                     if button(
+                        pal,
                         ui,
                         rect(x, y, w, if mobile { 46. } else { 38. }),
                         &c.id,
@@ -205,6 +215,7 @@ impl Render<'_> {
     }
 
     fn toolbar(&mut self, ui: &Ui, r: Rect, item: &Item) {
+        let pal = self.palette;
         let mobile = self.stacked();
         let mut x = r.left() + if mobile { 6. } else { 16. };
         let y = r.center().y;
@@ -221,7 +232,7 @@ impl Render<'_> {
                 "back",
                 "Back",
                 g,
-                if self.ios() { BLUE } else { INK },
+                if self.ios() { pal.accent } else { pal.ink },
             ) {
                 *self.intent = Intent::Back;
             }
@@ -232,18 +243,15 @@ impl Render<'_> {
             .spec()
             .commands
             .iter()
-            .filter(|c| {
-                c.placement == Placement::Toolbar
-                    && !matches!(&c.effect, Effect::Move{to,..} if *to==item.bucket)
-            })
+            .filter(|c| c.placement == Placement::Toolbar && c.available(item))
             .collect();
         let full = !mobile
             && commands
                 .iter()
                 .map(|c| {
-                    let (_, name, _) = action(c, item);
+                    let (_, name, _) = action(pal, c, item);
                     ui.painter()
-                        .layout_no_wrap(name, font(13.5, false), BODY)
+                        .layout_no_wrap(name, font(13.5, false), pal.body)
                         .size()
                         .x
                         + 50.
@@ -256,7 +264,7 @@ impl Render<'_> {
             x = x.max(limit - cell * count as f32);
         }
         for (i, c) in commands.iter().enumerate() {
-            let (g, name, color) = action(c, item);
+            let (g, name, color) = action(pal, c, item);
             if !full && x + cell + if i + 1 < count { cell } else { 0. } > limit {
                 if tool(
                     ui,
@@ -264,7 +272,7 @@ impl Render<'_> {
                     "more",
                     "More actions",
                     Icon::Ellipsis,
-                    BODY,
+                    pal.body,
                 ) {
                     self.overlay(ui, Overlay::Commands);
                 }
@@ -273,14 +281,14 @@ impl Render<'_> {
             let clicked = if full {
                 let width = ui
                     .painter()
-                    .layout_no_wrap(name.clone(), font(13.5, false), BODY)
+                    .layout_no_wrap(name.clone(), font(13.5, false), pal.body)
                     .size()
                     .x
                     + 44.;
                 let b = rect(x, y - 18., width, 36.);
                 let resp = hit(ui, b, &c.id, &name);
                 if resp.hovered() {
-                    fill(ui, b, 6, SOFT);
+                    fill(ui, b, 6, pal.soft);
                 }
                 icon(ui, pos2(x + 18., y), g, 17., color);
                 label(
@@ -303,8 +311,8 @@ impl Render<'_> {
                     &c.id,
                     &name,
                     g,
-                    if self.ios() && color == BODY {
-                        BLUE
+                    if self.ios() && color == pal.body {
+                        pal.accent
                     } else {
                         color
                     },
@@ -320,7 +328,7 @@ impl Render<'_> {
                 .enumerate()
             {
                 let b = rect(r.right() - 89. + j as f32 * 37., y - 18., 36., 36.);
-                if tool(ui, b, name, name, g, SUB)
+                if tool(ui, b, name, name, g, pal.sub)
                     && let Some(i) = self.s.selected_row()
                 {
                     let next = if j == 0 {
@@ -394,7 +402,13 @@ pub(crate) fn slide(ui: &Ui, r: Rect, deck: &Deck, n: usize) {
     }
     let x = at(0.06, 0.).x;
     let header = at(0., 0.19).y;
-    logo(ui, pos2(x, header - 9. * k), 0.58 * k, BLUE, rgb(0x594ee9));
+    logo(
+        ui,
+        pos2(x, header - 9. * k),
+        0.58 * k,
+        rgb(0x1261db),
+        rgb(0x594ee9),
+    );
     line(
         ui,
         rect(x + 21. * k, header - 12. * k, r.width() * 0.38, 24. * k),

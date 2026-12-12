@@ -13,7 +13,9 @@ export async function mount(canvas, spec, options = {}) {
   const phone = /iPhone|iPod/.test(navigator.userAgent) ? "ios" :
     /Android.*Mobile/.test(navigator.userAgent) ? "android" : null;
   const resolve = mode => mode === "auto" ? (phone ?? mode) : mode;
-  const host = await WebHost.mount(canvas, JSON.stringify(spec), resolve(options.platform ?? "auto"),
+  const host = await WebHost.mount(canvas, JSON.stringify({ ...spec,
+    theme: options.theme ?? spec.theme, density: options.density ?? spec.density
+  }), resolve(options.platform ?? "auto"),
     !phone && (options.preview ?? false), json => {
       queueMicrotask(() => {
         if (alive) options.onEvent?.(JSON.parse(json), app);
@@ -35,6 +37,10 @@ export async function mount(canvas, spec, options = {}) {
   resize.observe(canvas);
   const app = {
     setPlatform(platform) { host.platform(resolve(platform)); },
+    setTheme(theme) { host.theme(theme); },
+    setDensity(density) { host.density(density); },
+    item(id) { return JSON.parse(host.item(id)); },
+    rows() { return JSON.parse(host.rows()); },
     upsert(item) { host.upsert(JSON.stringify(item)); },
     notify(message) { host.notify(message); },
     snapshot() { return JSON.parse(host.snapshot()); },

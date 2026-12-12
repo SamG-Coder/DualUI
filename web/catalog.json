@@ -1,0 +1,282 @@
+[
+  {
+    "id": "mail",
+    "title": "Mail",
+    "category": "Workplace",
+    "pattern": "Inbox",
+    "challenge": "Triage unread conversations, open a presentation and send a local reply.",
+    "guide": "Open the roadmap, browse its slides, then reply and check Sent.",
+    "path": "mail.json",
+    "theme": "light"
+  },
+  {
+    "id": "projects",
+    "title": "Project tracker",
+    "category": "Workplace",
+    "pattern": "Data grid",
+    "challenge": "Sort work by progress and keep the selected task visible during updates.",
+    "guide": "Sort by Progress. Complete a task, then reopen it from Completed.",
+    "path": "projects.json",
+    "theme": "light"
+  },
+  {
+    "id": "calendar",
+    "title": "Team calendar",
+    "category": "Workplace",
+    "pattern": "Agenda",
+    "challenge": "Reschedule appointments between days without losing context.",
+    "guide": "Collapse a day, pick a meeting, then move it to another day.",
+    "path": "examples/calendar.json",
+    "theme": "forest"
+  },
+  {
+    "id": "documents",
+    "title": "Document library",
+    "category": "Workplace",
+    "pattern": "Folders",
+    "challenge": "Organise files in expandable folders and publish reviewed versions.",
+    "guide": "Expand Drafts, submit a document for review and publish it.",
+    "path": "examples/documents.json",
+    "theme": "plum"
+  },
+  {
+    "id": "pipeline",
+    "title": "Sales pipeline",
+    "category": "Sales & service",
+    "pattern": "Board",
+    "challenge": "Qualify opportunities and move deals between stages.",
+    "guide": "Choose Northwind, send the proposal and mark it won. Watch the lane totals.",
+    "path": "examples/pipeline.json",
+    "theme": "dark"
+  },
+  {
+    "id": "support",
+    "title": "Support desk",
+    "category": "Sales & service",
+    "pattern": "Dashboard",
+    "challenge": "Spot overloaded queues and escalate high-priority tickets.",
+    "guide": "Select Open in the summary, escalate a ticket and resolve it in Escalated.",
+    "path": "examples/support.json",
+    "theme": "light"
+  },
+  {
+    "id": "renewals",
+    "title": "Subscriptions",
+    "category": "Sales & service",
+    "pattern": "Data grid",
+    "challenge": "Review expiring contracts and route exceptions to an account owner.",
+    "guide": "Sort by Seats and move a large renewal into negotiation.",
+    "path": "examples/renewals.json",
+    "theme": "plum"
+  },
+  {
+    "id": "contacts",
+    "title": "Customer directory",
+    "category": "Sales & service",
+    "pattern": "Data grid",
+    "challenge": "Validate contact changes and update a searchable account record.",
+    "guide": "Edit an email address. An invalid address blocks Save. Search for the new value.",
+    "path": "examples/contacts.json",
+    "theme": "forest"
+  },
+  {
+    "id": "expenses",
+    "title": "Expense approvals",
+    "category": "Finance",
+    "pattern": "Dashboard",
+    "challenge": "Approve claims or return them for clarification.",
+    "guide": "Return the travel claim, then resubmit it. Compare the totals across queues.",
+    "path": "examples/expenses.json",
+    "theme": "forest"
+  },
+  {
+    "id": "invoices",
+    "title": "Invoice matching",
+    "category": "Finance",
+    "pattern": "Data grid",
+    "challenge": "Compare billed and expected amounts before posting.",
+    "guide": "Flag a mismatch, open the Disputed queue and match the corrected invoice.",
+    "path": "examples/invoices.json",
+    "theme": "forest"
+  },
+  {
+    "id": "budgets",
+    "title": "Budget monitor",
+    "category": "Finance",
+    "pattern": "Dashboard",
+    "challenge": "Compare utilisation and investigate cost centres near their limit.",
+    "guide": "Sort by Used, select a cost centre and record another expense.",
+    "path": "examples/budgets.json",
+    "theme": "plum"
+  },
+  {
+    "id": "purchase",
+    "title": "Purchase orders",
+    "category": "Finance",
+    "pattern": "Board",
+    "challenge": "Route requisitions through approval and goods receipt.",
+    "guide": "Approve a requisition and receive the order from the Ordered lane.",
+    "path": "examples/purchase.json",
+    "theme": "light"
+  },
+  {
+    "id": "stock",
+    "title": "Inventory control",
+    "category": "Operations",
+    "pattern": "Dashboard",
+    "challenge": "Receive stock and recalculate reorder alerts.",
+    "guide": "Receive 20 units of packing tape and check that it moves out of Low.",
+    "path": "examples/stock.json",
+    "theme": "dark"
+  },
+  {
+    "id": "orders",
+    "title": "Order fulfilment",
+    "category": "Operations",
+    "pattern": "Board",
+    "challenge": "Track each order from picking to delivery.",
+    "guide": "Pack an order, then dispatch it and check Shipped.",
+    "path": "examples/orders.json",
+    "theme": "forest"
+  },
+  {
+    "id": "dispatch",
+    "title": "Field dispatch",
+    "category": "Operations",
+    "pattern": "Agenda",
+    "challenge": "Reassign service appointments between crews.",
+    "guide": "Move a morning call to Crew B, then inspect the new schedule.",
+    "path": "examples/dispatch.json",
+    "theme": "plum"
+  },
+  {
+    "id": "quality",
+    "title": "Quality inspections",
+    "category": "Operations",
+    "pattern": "Data grid",
+    "challenge": "Separate failed checks from batches ready for release.",
+    "guide": "Send an inspection for rework, request another check and release the batch.",
+    "path": "examples/quality.json",
+    "theme": "light"
+  },
+  {
+    "id": "hiring",
+    "title": "Recruitment",
+    "category": "People",
+    "pattern": "Board",
+    "challenge": "Coordinate candidates across interview stages.",
+    "guide": "Move a candidate to interview and then issue an offer.",
+    "path": "examples/hiring.json",
+    "theme": "plum"
+  },
+  {
+    "id": "leave",
+    "title": "Leave requests",
+    "category": "People",
+    "pattern": "Agenda",
+    "challenge": "Review overlapping absences against a team calendar.",
+    "guide": "Open a request, move it to Approved or Declined and review the decision.",
+    "path": "examples/leave.json",
+    "theme": "forest"
+  },
+  {
+    "id": "onboarding",
+    "title": "Onboarding",
+    "category": "People",
+    "pattern": "Dashboard",
+    "challenge": "Track outstanding induction work across departments.",
+    "guide": "Finish a checklist and watch the employee move to Ready.",
+    "path": "examples/onboarding.json",
+    "theme": "dark"
+  },
+  {
+    "id": "time",
+    "title": "Timesheets",
+    "category": "People",
+    "pattern": "Data grid",
+    "challenge": "Enter hours, submit a weekly total and sign it off.",
+    "guide": "Log three hours against a draft, submit the week and approve it.",
+    "path": "examples/time.json",
+    "theme": "light"
+  },
+  {
+    "id": "incidents",
+    "title": "Incident response",
+    "category": "IT & governance",
+    "pattern": "Board",
+    "challenge": "Assign service interruptions and follow work through recovery.",
+    "guide": "Start an investigation, then resolve the incident.",
+    "path": "examples/incidents.json",
+    "theme": "dark"
+  },
+  {
+    "id": "assets",
+    "title": "Asset register",
+    "category": "IT & governance",
+    "pattern": "Folders",
+    "challenge": "Manage asset custody across stock, loans and repairs.",
+    "guide": "Issue a device, flag it for service and return it to stock.",
+    "path": "examples/assets.json",
+    "theme": "plum"
+  },
+  {
+    "id": "access",
+    "title": "Access reviews",
+    "category": "IT & governance",
+    "pattern": "Data grid",
+    "challenge": "Review simulated role requests and record a decision.",
+    "guide": "Grant a request, inspect Granted and revoke it. This changes demo data only.",
+    "path": "examples/access.json",
+    "theme": "contrast"
+  },
+  {
+    "id": "audit",
+    "title": "Audit review",
+    "category": "IT & governance",
+    "pattern": "Agenda",
+    "challenge": "Inspect an event history and mark entries for follow-up.",
+    "guide": "Flag an event, filter to Flagged and add a review note.",
+    "path": "examples/audit.json",
+    "theme": "light"
+  },
+  {
+    "id": "scale",
+    "title": "100,000 records",
+    "category": "Data management",
+    "pattern": "Data grid",
+    "challenge": "Explore a virtualised directory with six figures of searchable records.",
+    "guide": "Search for #99999, clear the query and sort by Score.",
+    "path": "examples/scale.json",
+    "theme": "dark"
+  },
+  {
+    "id": "import",
+    "title": "Import review",
+    "category": "Data management",
+    "pattern": "Dashboard",
+    "challenge": "Stage pasted rows and quarantine duplicate codes or missing values.",
+    "guide": "Choose Import rows. Paste one code,name pair per line, then review duplicate and incomplete rows.",
+    "path": "examples/import.json",
+    "theme": "forest"
+  },
+  {
+    "id": "report",
+    "title": "Report export",
+    "category": "Data management",
+    "pattern": "Data grid",
+    "challenge": "Export the visible result set in the current filter and sort order.",
+    "guide": "Search for East, sort by Revenue and download the matching rows as CSV.",
+    "path": "examples/report.json",
+    "theme": "light"
+  },
+  {
+    "id": "conflicts",
+    "title": "Sync conflicts",
+    "category": "Data management",
+    "pattern": "Dashboard",
+    "challenge": "Compare two versions of a record and choose the value to keep.",
+    "guide": "Read the local and remote values. Choose one and review the resolution in the detail pane.",
+    "path": "examples/conflicts.json",
+    "theme": "plum"
+  }
+]

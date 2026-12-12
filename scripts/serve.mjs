@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { resolve, sep, extname } from "node:path";
 
 const root = fileURLToPath(new URL("../web/", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".css": "text/css", ".png":"image/png", ".jpg":"image/jpeg", ".webp":"image/webp", ".svg":"image/svg+xml", ".ttf":"font/ttf" };
 export function serve(port = 4173) {
   return createServer(async (req, res) => {
     try {

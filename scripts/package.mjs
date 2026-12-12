@@ -6,6 +6,7 @@ const win = "dist/windows-x64";
 mkdirSync(win, {recursive:true});
 for (const [source, target] of [
   ["target/release/examples/mail.exe", "Dual UI.exe"],
+  ["LICENSE","LICENSE"],
   ["target/release/dualui.dll", "dualui.dll"],
   ["target/release/dualui.dll.lib", "dualui.dll.lib"],
   ["include/dualui.h", "dualui.h"],
@@ -17,6 +18,6 @@ for (const [source, target] of [
 const output = "dist/DualUI.zip";
 execFileSync("tar.exe", ["-a", "-c", "-f", output, "README.md", "PERFORMANCE.md", "Cargo.toml",
   "Cargo.lock", "package.json", "package-lock.json", ".gitignore", "assets", "crates", "examples",
-  "include", "scripts", "src", "tests", "web", win, "previews"]);
+  "LICENSE", "CONTRIBUTING.md", "docs", "include", "scripts", "src", "tests", "web", win, "previews"]);
 console.log(output, statSync(output).size, "bytes");
 

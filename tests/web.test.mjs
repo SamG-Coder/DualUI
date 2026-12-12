@@ -31,7 +31,7 @@ async function start(t, query="", touch=false, userAgent) {
     assert.deepEqual(errors,[]);
   });
   page.setDefaultTimeout(4500);
-  await page.goto(url+"/"+query);
+  await page.goto(url+"/app.html?embed=1&"+query.slice(1));
   await page.waitForFunction(()=>window.demo?.snapshot().frames>=2);
   const snapshot=()=>page.evaluate(()=>demo.snapshot());
   const expect=async (expected) => {

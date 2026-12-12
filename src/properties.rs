@@ -2,12 +2,24 @@
 use super::*;
 use egui::{Align2, Rect, pos2, vec2};
 
-fn value(ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
+fn value(pal: Palette, ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
     match v {
-        None => line(ui, b, "—", size, false, MUTED),
-        Some(Value::Text(text)) => line(ui, b, text, size, false, BODY),
+        Some(Value::Number {
+            number,
+            prefix,
+            suffix,
+        }) => line(
+            ui,
+            b,
+            &format!("{prefix}{number}{suffix}"),
+            size,
+            false,
+            pal.body,
+        ),
+        None => line(ui, b, "—", size, false, pal.muted),
+        Some(Value::Text(text)) => line(ui, b, text, size, false, pal.body),
         Some(Value::Badge { label, tone }) => {
-            let (bg, fg) = colors(*tone);
+            let (bg, fg) = colors(ui, *tone);
             let width = (ui
                 .painter()
                 .layout_no_wrap(label.clone(), font(size - 1., true), fg)
@@ -23,12 +35,16 @@ fn value(ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
             let w = (b.width() - 44.).max(0.);
             if w > 8. {
                 let bar = rect(b.left(), b.center().y - 3., w, 6.);
-                fill(ui, bar, 3, rgb(0xe1e7f1));
+                fill(ui, bar, 3, pal.rule);
                 fill(
                     ui,
                     rect(bar.left(), bar.top(), w * f32::from(*percent) / 100., 6.),
                     3,
-                    if *percent == 100 { rgb(0x009978) } else { BLUE },
+                    if *percent == 100 {
+                        rgb(0x009978)
+                    } else {
+                        pal.accent
+                    },
                 );
             }
             label(
@@ -38,7 +54,7 @@ fn value(ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
                 &format!("{percent}%"),
                 size - 1.,
                 false,
-                BODY,
+                pal.body,
             );
         }
     }
@@ -46,7 +62,13 @@ fn value(ui: &Ui, b: Rect, v: Option<&Value>, size: f32) {
 
 impl Render<'_> {
     pub(crate) fn grid(&self, r: Rect) -> bool {
-        !self.stacked() && !self.s.spec().properties.is_empty() && r.width() >= 462.
+        !self.stacked()
+            && matches!(
+                self.presentation(),
+                Presentation::Records | Presentation::Dashboard
+            )
+            && !self.s.spec().properties.is_empty()
+            && r.width() >= 462.
     }
     fn columns(&self, r: Rect) -> (Rect, usize, f32) {
         let n = self
@@ -66,7 +88,8 @@ impl Render<'_> {
     }
 
     pub(crate) fn header(&mut self, ui: &Ui, r: Rect) {
-        fill(ui, r, 0, SOFT);
+        let pal = self.palette;
+        fill(ui, r, 0, pal.soft);
         hline(ui, r.left(), r.top(), r.width());
         let (title, n, width) = self.columns(r);
         for j in 0..=n {
@@ -87,7 +110,11 @@ impl Render<'_> {
             };
             let resp = hit(ui, cell, &format!("sort-{j}"), name);
             let active = self.s.sort_key() == Some(key);
-            let color = if active || resp.hovered() { BLUE } else { SUB };
+            let color = if active || resp.hovered() {
+                pal.accent
+            } else {
+                pal.sub
+            };
             line(
                 ui,
                 rect(cell.left(), cell.top(), cell.width() - 21., cell.height()),
@@ -116,6 +143,7 @@ impl Render<'_> {
     }
 
     pub(crate) fn record(&self, ui: &Ui, r: Rect, item: &Item) {
+        let pal = self.palette;
         if self.grid(r) {
             let (title, n, width) = self.columns(r);
             let x = title.left();
@@ -126,7 +154,7 @@ impl Render<'_> {
                 &item.title,
                 14.,
                 true,
-                INK,
+                pal.ink,
             );
             line(
                 ui,
@@ -134,7 +162,7 @@ impl Render<'_> {
                 &item.byline,
                 12.5,
                 false,
-                SUB,
+                pal.sub,
             );
             for (i, p) in self.s.spec().properties[..n].iter().enumerate() {
                 let cell = rect(
@@ -143,14 +171,21 @@ impl Render<'_> {
                     width - 12.,
                     r.height(),
                 );
-                value(ui, cell, item.values.get(&p.id), 13.5);
+                value(pal, ui, cell, item.values.get(&p.id), 13.5);
             }
         } else {
             let x = r.left() + 18.;
             let w = r.width() - 36.;
             let y = r.top() + 12.;
-            line(ui, rect(x, y, w, 22.), &item.title, 16., true, INK);
-            line(ui, rect(x, y + 24., w, 20.), &item.byline, 13., false, SUB);
+            line(ui, rect(x, y, w, 22.), &item.title, 16., true, pal.ink);
+            line(
+                ui,
+                rect(x, y + 24., w, 20.),
+                &item.byline,
+                13.,
+                false,
+                pal.sub,
+            );
             let n = self
                 .s
                 .spec()
@@ -160,6 +195,7 @@ impl Render<'_> {
             let width = w / n as f32;
             for (i, p) in self.s.spec().properties[..n].iter().enumerate() {
                 value(
+                    pal,
                     ui,
                     rect(x + width * i as f32, y + 51., width - 6., 24.),
                     item.values.get(&p.id),
@@ -171,6 +207,7 @@ impl Render<'_> {
     }
 
     pub(crate) fn facts(&self, ui: &Ui, r: Rect, item: &Item) -> f32 {
+        let pal = self.palette;
         let mut y = r.top();
         if !item.byline.is_empty() && item.lead.is_empty() {
             avatar(
@@ -186,7 +223,7 @@ impl Render<'_> {
                 &item.byline,
                 14.,
                 true,
-                BODY,
+                pal.body,
             );
             y += 50.;
         }
@@ -195,7 +232,7 @@ impl Render<'_> {
             let total = h * self.s.spec().properties.len() as f32;
             let block = rect(r.left(), y, r.width(), total);
             if self.stacked() {
-                fill(ui, block, 12, SOFT);
+                fill(ui, block, 12, pal.soft);
             } else {
                 hline(ui, r.left(), y, r.width());
             }
@@ -208,9 +245,10 @@ impl Render<'_> {
                     &p.label,
                     13.,
                     false,
-                    SUB,
+                    pal.sub,
                 );
                 value(
+                    pal,
                     ui,
                     rect(r.left() + split, y, r.width() - split - pad, h),
                     item.values.get(&p.id),

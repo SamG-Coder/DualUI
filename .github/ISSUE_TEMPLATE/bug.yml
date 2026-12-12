@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a rendering, data or interaction problem
+body:
+  - type: input
+    id: example
+    attributes:
+      label: Example URL or minimal specification
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the platform preset, theme, viewport size and scale factor.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, browser or native build, and GPU

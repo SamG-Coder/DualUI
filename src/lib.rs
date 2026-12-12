@@ -1,6 +1,7 @@
 //! Dual UI. Describe application concepts once, then mount on native or WebGPU WASM.
 pub use dualui_core::*;
 pub use egui;
+mod collections;
 mod detail;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
@@ -8,6 +9,8 @@ mod paint;
 mod popups;
 mod properties;
 mod shell;
+mod theme;
+use theme::Palette;
 #[cfg(target_arch = "wasm32")]
 mod web;
 #[cfg(not(target_arch = "wasm32"))]
@@ -48,6 +51,7 @@ enum Overlay {
 
 #[derive(Default)]
 struct Local {
+    collapsed: std::collections::HashSet<String>,
     overlay: Overlay,
     search: String,
     focus_search: bool,
@@ -77,6 +81,9 @@ enum Intent {
 
 /// Persistent renderer. Call `show` once per frame and consume any returned event.
 pub struct DualUi {
+    theme: Theme,
+    density: Density,
+    palette: Palette,
     pub session: Session,
     pub options: Options,
     local: Local,
@@ -86,9 +93,16 @@ pub struct DualUi {
 
 impl DualUi {
     pub fn new(ctx: &Context, spec: AppSpec, options: Options) -> Result<Self, String> {
+        let theme = spec.theme;
+        let density = spec.density;
+        let palette = Palette::resolve(theme, ctx);
         let session = Session::new(spec)?;
         setup(ctx);
+        palette.apply(ctx);
         Ok(Self {
+            theme,
+            density,
+            palette,
             session,
             options,
             local: Local::default(),
@@ -97,6 +111,16 @@ impl DualUi {
         })
     }
 
+    pub fn set_theme(&mut self, theme: Theme) {
+        self.theme = theme;
+        self.palette = Palette::resolve(theme, &self.ctx);
+        self.palette.apply(&self.ctx);
+        self.ctx.request_repaint();
+    }
+    pub fn set_density(&mut self, density: Density) {
+        self.density = density;
+        self.ctx.request_repaint();
+    }
     pub fn set_platform(&mut self, platform: Platform) {
         self.options.platform = platform;
         self.local.overlay = Overlay::None;
@@ -123,7 +147,7 @@ impl DualUi {
     pub fn snapshot(&self) -> serde_json::Value {
         let s = &self.session;
         serde_json::json!({
-            "platform": self.plan.platform, "layout":format!("{:?}",self.plan.layout),
+            "theme": self.theme, "density":self.density, "presentation":s.spec().presentation, "platform": self.plan.platform, "layout":format!("{:?}",self.plan.layout),
             "view":s.view().id, "query": s.query(), "count":s.len(),
             "selected":s.selected().map(|x| &x.id), "open":s.is_open(),
             "form":s.form.as_ref().map(|f| &s.spec().commands[f.command].id),
@@ -134,6 +158,28 @@ impl DualUi {
     }
 
     pub fn show(&mut self, ui: &mut Ui) -> Option<Event> {
+        if self.options.preview && ui.input(|i| i.key_pressed(Key::F6)) {
+            self.set_theme(match self.theme {
+                Theme::Light => Theme::Dark,
+                Theme::Dark => Theme::Forest,
+                Theme::Forest => Theme::Plum,
+                Theme::Plum => Theme::Contrast,
+                Theme::Contrast => Theme::System,
+                Theme::System => Theme::Light,
+            });
+        }
+        if self.options.preview && ui.input(|i| i.key_pressed(Key::F7)) {
+            self.set_density(if self.density == Density::Compact {
+                Density::Comfortable
+            } else {
+                Density::Compact
+            });
+        }
+        if self.theme == Theme::System
+            && self.palette.dark != (self.ctx.system_theme() == Some(egui::Theme::Dark))
+        {
+            self.set_theme(Theme::System);
+        }
         self.local.rows_painted = 0;
         self.local.frames += 1;
         let r = ui.max_rect();
@@ -167,6 +213,8 @@ impl DualUi {
 
         let surface = {
             let mut view = Render {
+                palette: self.palette,
+                density: self.density,
                 s: &self.session,
                 state: &mut self.local,
                 intent: &mut intent,
@@ -226,6 +274,8 @@ impl DualUi {
 }
 
 struct Render<'a> {
+    palette: Palette,
+    density: Density,
     s: &'a Session,
     state: &'a mut Local,
     intent: &'a mut Intent,

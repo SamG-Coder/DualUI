@@ -17,6 +17,8 @@ pub struct Session {
     counts: Vec<usize>,
     order: Vec<usize>,
     rows: Vec<usize>,
+    /// Filtered row numbers for each workflow lane. Empty for flat lists.
+    lanes: Vec<Vec<usize>>,
     view: usize,
     selected: Option<usize>,
     opened: bool,
@@ -70,6 +72,7 @@ impl Session {
             search_index: spec.items.iter().map(index).collect(),
             order: (0..spec.items.len()).collect(),
             rows: Vec::new(),
+            lanes: Vec::new(),
             spec,
             view: 0,
             selected: None,
@@ -87,6 +90,29 @@ impl Session {
 
     pub fn spec(&self) -> &AppSpec {
         &self.spec
+    }
+    pub fn item(&self, id: &str) -> Option<&Item> {
+        self.ids.get(id).map(|&i| &self.spec.items[i])
+    }
+    pub fn lane(&self, view: usize) -> &[usize] {
+        self.lanes.get(view).map_or(&[], Vec::as_slice)
+    }
+    fn group_rows(&mut self) {
+        if self.spec.presentation == Presentation::Records {
+            return;
+        }
+        self.lanes.resize_with(self.spec.views.len(), Vec::new);
+        for (view, lane) in self.spec.views.iter().zip(&mut self.lanes) {
+            lane.clear();
+            if view.filter == Filter::Bucket {
+                lane.extend(
+                    self.rows
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(r, &i)| view.matches(&self.spec.items[i]).then_some(r)),
+                );
+            }
+        }
     }
     pub fn view(&self) -> &View {
         &self.spec.views[self.view]
@@ -162,6 +188,7 @@ impl Session {
         if self.reversed {
             self.rows.reverse();
         }
+        self.group_rows();
         if !self.selected.is_some_and(|i| self.matches(i)) {
             self.selected = self.rows.first().copied();
             self.opened = false;
@@ -196,6 +223,7 @@ impl Session {
     pub fn reverse(&mut self) {
         self.reversed = !self.reversed;
         self.rows.reverse();
+        self.group_rows();
     }
 
     /// The empty key sorts by title. A second selection reverses the same ordering.
@@ -269,7 +297,11 @@ impl Session {
         let item = if c.placement == Placement::Create {
             None
         } else {
-            Some(self.selected()?.id.clone())
+            let selected = self.selected()?;
+            if !c.available(selected) {
+                return None;
+            }
+            Some(selected.id.clone())
         };
         match &c.effect {
             Effect::Form { fields, .. } => {
@@ -319,6 +351,7 @@ impl Session {
                 } else if changed && self.sort.is_some() {
                     self.rebuild();
                 }
+                self.group_rows();
             }
             Effect::Emit => {}
         }
@@ -338,7 +371,7 @@ impl Session {
         };
         fields
             .iter()
-            .all(|x| !x.required || f.values.get(&x.id).is_some_and(|s| !s.trim().is_empty()))
+            .all(|x| x.valid(f.values.get(&x.id).map_or("", String::as_str)))
     }
 
     pub fn submit(&mut self) -> Option<Event> {

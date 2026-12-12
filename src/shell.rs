@@ -3,7 +3,8 @@ use egui::{Align2, Rect, ScrollArea, TextEdit, pos2, vec2};
 
 impl Render<'_> {
     pub(crate) fn shell(&mut self, ui: &mut Ui, r: Rect) -> Rect {
-        fill(ui, r, 0, WHITE);
+        let pal = self.palette;
+        fill(ui, r, 0, pal.surface);
         let preview = self.options.preview && r.width() >= 760.;
         let mut surface = r;
         if !self.stacked() || preview {
@@ -26,7 +27,7 @@ impl Render<'_> {
             fill(ui, surface.expand(7.), 10, rgb(0x263650));
         }
         let mut main = child(ui, surface, "main");
-        fill(&main, surface, 0, WHITE);
+        fill(&main, surface, 0, pal.surface);
         let mut list = surface;
         if self.plan.layout == Layout::ThreePane {
             let width = (r.width() * 0.166).clamp(208., 268.).round();
@@ -36,7 +37,11 @@ impl Render<'_> {
             vline(&main, list.left() - 1., list.top(), list.height());
         }
         if !self.stacked() {
-            let w = if !self.s.spec().properties.is_empty() {
+            let w = if self.presentation() == Presentation::Board {
+                (list.width() * 0.65).min(list.width() - 335.)
+            } else if !self.s.spec().properties.is_empty()
+                || self.presentation() != Presentation::Records
+            {
                 (list.width() * 0.57).min(list.width() - 355.)
             } else if self.plan.layout == Layout::ThreePane {
                 (r.width() * 0.279).clamp(336., 466.)
@@ -62,13 +67,14 @@ impl Render<'_> {
     }
 
     fn topbar(&mut self, ui: &mut Ui, r: Rect, preview: bool) {
+        let pal = self.palette;
         gradient(
             ui,
             r,
-            rgb(0x10295e),
-            rgb(0x1449a3),
-            rgb(0x133f91),
-            rgb(0x11306d),
+            pal.header[0],
+            pal.header[1],
+            pal.header[1],
+            pal.header[0],
         );
         let y = r.center().y;
         let mut x = r.left() + 22.;
@@ -77,10 +83,10 @@ impl Render<'_> {
             if hit(ui, b, "navigation", "Navigation").clicked() {
                 self.overlay(ui, Overlay::Navigation);
             }
-            icon(ui, b.center(), Icon::Menu, 21., WHITE);
+            icon(ui, b.center(), Icon::Menu, 21., Color::WHITE);
             x += 38.;
         }
-        logo(ui, pos2(x, y - 14.), 0.9, rgb(0x69cbff), WHITE);
+        logo(ui, pos2(x, y - 14.), 0.9, rgb(0x69cbff), Color::WHITE);
         let start = if self.plan.layout == Layout::ThreePane {
             (r.width() * 0.166).clamp(208., 268.).round() + 16.
         } else {
@@ -92,7 +98,7 @@ impl Render<'_> {
             &self.s.spec().name,
             20.,
             true,
-            WHITE,
+            Color::WHITE,
         );
         let right = r.right() - 36.;
         if !self.s.spec().account.is_empty() {
@@ -123,7 +129,7 @@ impl Render<'_> {
                         Color::from_white_alpha(if on { 53 } else { 24 }),
                     );
                 }
-                let c = if on { WHITE } else { rgb(0xcbdcff) };
+                let c = if on { Color::WHITE } else { rgb(0xcbdcff) };
                 if w > 46. {
                     let pad = if p == Platform::Ios { 23. } else { 12. };
                     icon(ui, pos2(b.left() + pad + 8., y), g, 16., c);
@@ -163,6 +169,7 @@ impl Render<'_> {
     }
 
     fn search(&mut self, ui: &mut Ui, r: Rect, top: bool) {
+        let pal = self.palette;
         let android = !self.ios() && !top;
         let round = if top {
             7
@@ -171,26 +178,21 @@ impl Render<'_> {
         } else {
             11
         };
-        fill(
-            ui,
-            r,
-            round,
-            if top {
-                rgb(0xf2f6ff)
-            } else if android {
-                rgb(0xedf2fc)
-            } else {
-                rgb(0xeff0f4)
-            },
-        );
+        fill(ui, r, round, pal.field);
         let center = r.center();
         if android {
             let b = rect(r.left() + 2., r.top(), 46., r.height());
-            if tool(ui, b, "nav", "Navigation", Icon::Menu, BODY) {
+            if tool(ui, b, "nav", "Navigation", Icon::Menu, pal.body) {
                 self.overlay(ui, Overlay::Navigation);
             }
         } else {
-            icon(ui, pos2(r.left() + 20., center.y), Icon::Search, 17., SUB);
+            icon(
+                ui,
+                pos2(r.left() + 20., center.y),
+                Icon::Search,
+                17.,
+                pal.sub,
+            );
         }
         let x = r.left() + if android { 50. } else { 37. };
         let h = if top { 22. } else { 26. };
@@ -207,8 +209,12 @@ impl Render<'_> {
                 .id(ui.make_persistent_id("search"))
                 .font(font(size, false))
                 .frame(egui::Frame::NONE)
-                .text_color(INK)
-                .hint_text(egui::RichText::new(hint).font(font(size, false)).color(SUB)),
+                .text_color(pal.ink)
+                .hint_text(
+                    egui::RichText::new(hint)
+                        .font(font(size, false))
+                        .color(pal.sub),
+                ),
         );
         if self.state.focus_search {
             response.request_focus();
@@ -224,14 +230,14 @@ impl Render<'_> {
                 "clear",
                 "Clear search",
                 Icon::X,
-                SUB,
+                pal.sub,
             ) {
                 self.state.search.clear();
                 *self.intent = Intent::Search;
             }
         } else if top {
             let key = rect(r.right() - 31., center.y - 10., 21., 20.);
-            outline(ui, key, 4, rgb(0xc3cee0));
+            outline(ui, key, 4, pal.rule);
             label(
                 ui,
                 key.center(),
@@ -239,7 +245,7 @@ impl Render<'_> {
                 "/",
                 12.,
                 false,
-                SUB,
+                pal.sub,
             );
         } else if android && !self.s.spec().account.is_empty() {
             avatar(
@@ -253,8 +259,9 @@ impl Render<'_> {
     }
 
     pub(crate) fn navigation(&mut self, ui: &mut Ui, r: Rect) {
+        let pal = self.palette;
         let mobile = self.stacked();
-        fill(ui, r, 0, if mobile { WHITE } else { SOFT });
+        fill(ui, r, 0, if mobile { pal.surface } else { pal.soft });
         let mut pane = child(ui, r, "nav");
         ScrollArea::vertical()
             .id_salt("folders")
@@ -266,6 +273,7 @@ impl Render<'_> {
                 let mut y = start + 18.;
                 if !mobile && let Some(c) = self.create() {
                     if button(
+                        pal,
                         ui,
                         rect(x, y, w, 41.),
                         &c.id,
@@ -285,7 +293,14 @@ impl Render<'_> {
                             y += 23.;
                         }
                         group = &v.group;
-                        line(ui, rect(x + 12., y, w - 20., 36.), group, 12.5, true, SUB);
+                        line(
+                            ui,
+                            rect(x + 12., y, w - 20., 36.),
+                            group,
+                            12.5,
+                            true,
+                            pal.sub,
+                        );
                         y += 37.;
                     }
                     let b = rect(x, y, w, if mobile { 48. } else { 39. });
@@ -296,12 +311,12 @@ impl Render<'_> {
                             ui,
                             b,
                             if mobile { 18 } else { 7 },
-                            if active { rgb(0xdfeaff) } else { rgb(0xebeff6) },
+                            if active { pal.tint } else { pal.hover },
                         );
                     }
-                    let fg = if active { rgb(0x0a55c4) } else { BODY };
+                    let fg = if active { pal.accent } else { pal.body };
                     let cy = b.center().y;
-                    let tone = v.tone.map(|t| colors(t).1).unwrap_or(fg);
+                    let tone = v.tone.map(|t| colors(ui, t).1).unwrap_or(fg);
                     icon(ui, pos2(x + 22., cy), glyph(&v.icon), 18., tone);
                     let count = self.s.count(i);
                     line(
@@ -325,7 +340,7 @@ impl Render<'_> {
                             &count.to_string(),
                             13.,
                             true,
-                            if active { BLUE } else { SUB },
+                            if active { pal.accent } else { pal.sub },
                         );
                     }
                     if resp.clicked() {
@@ -338,6 +353,7 @@ impl Render<'_> {
     }
 
     fn list(&mut self, ui: &mut Ui, r: Rect) {
+        let pal = self.palette;
         let mut list = child(ui, r, "list");
         let ui = &mut list;
         let mobile = self.stacked();
@@ -363,7 +379,7 @@ impl Render<'_> {
         };
         let width = ui
             .painter()
-            .layout_no_wrap(title.clone(), font(fs, true), INK)
+            .layout_no_wrap(title.clone(), font(fs, true), pal.ink)
             .size()
             .x
             .min((w - 130.).max(30.));
@@ -373,7 +389,7 @@ impl Render<'_> {
             title,
             fs,
             true,
-            INK,
+            pal.ink,
         );
         if !mobile {
             let n = self.s.len().to_string();
@@ -383,7 +399,7 @@ impl Render<'_> {
                 (n.len() as f32 * 8. + 13.).max(24.),
                 21.,
             );
-            fill(ui, badge, 10, rgb(0xeff2f7));
+            fill(ui, badge, 10, pal.field);
             label(
                 ui,
                 badge.center(),
@@ -391,7 +407,7 @@ impl Render<'_> {
                 &n,
                 12.,
                 true,
-                SUB,
+                pal.sub,
             );
         }
         if ios && let Some(c) = self.create() {
@@ -401,7 +417,7 @@ impl Render<'_> {
                 &c.id,
                 &c.label,
                 glyph(&c.icon),
-                BLUE,
+                pal.accent,
             ) {
                 *self.intent = Intent::Command(c.id.clone());
             }
@@ -414,7 +430,7 @@ impl Render<'_> {
                 &c.id,
                 &c.label,
                 glyph(&c.icon),
-                BLUE,
+                pal.accent,
             )
         {
             *self.intent = Intent::Command(c.id.clone());
@@ -431,7 +447,7 @@ impl Render<'_> {
                 } else {
                     Icon::ArrowDownWideNarrow
                 },
-                SUB,
+                pal.sub,
             ) {
                 *self.intent = Intent::Reverse;
             }
@@ -469,7 +485,7 @@ impl Render<'_> {
                 x + 12.
             };
             if ios {
-                fill(ui, rect(xx, y + 5., w - 32., 34.), 9, rgb(0xeceef3));
+                fill(ui, rect(xx, y + 5., w - 32., 34.), 9, pal.field);
             }
             for &(scope, name) in &tabs {
                 let tw = if mobile {
@@ -483,14 +499,14 @@ impl Render<'_> {
                 let resp = hit(ui, b, name, name);
                 let active = self.s.scope() == scope;
                 if active && ios {
-                    fill(ui, b.shrink2(vec2(2., 7.)), 7, WHITE);
+                    fill(ui, b.shrink2(vec2(2., 7.)), 7, pal.surface);
                 } else if active {
                     let pad = if mobile { tw * 0.18 } else { 8. };
                     fill(
                         ui,
                         rect(xx + pad, b.bottom() - 3., tw - 2. * pad, 3.),
                         2,
-                        BLUE,
+                        pal.accent,
                     );
                 }
                 label(
@@ -501,11 +517,11 @@ impl Render<'_> {
                     if mobile { 14. } else { 13.5 },
                     active,
                     if ios {
-                        INK
+                        pal.ink
                     } else if active || resp.hovered() {
-                        BLUE
+                        pal.accent
                     } else {
-                        SUB
+                        pal.sub
                     },
                 );
                 if resp.clicked() {
@@ -514,6 +530,10 @@ impl Render<'_> {
                 xx += tw + if mobile { 0. } else { 4. };
             }
             y += height + if ios { 9. } else { 0. };
+        }
+        if self.presentation() == Presentation::Dashboard && r.height() > 360. {
+            self.summary(ui, rect(x, y, w, 100.));
+            y += 100.;
         }
         if self.grid(r) {
             self.header(ui, rect(x, y, w, 38.));
@@ -531,7 +551,13 @@ impl Render<'_> {
             return;
         }
         if self.s.is_empty() {
-            icon(ui, body.center() - vec2(0., 27.), Icon::Search, 28., MUTED);
+            icon(
+                ui,
+                body.center() - vec2(0., 27.),
+                Icon::Search,
+                28.,
+                pal.muted,
+            );
             label(
                 ui,
                 body.center() + vec2(0., 10.),
@@ -543,8 +569,13 @@ impl Render<'_> {
                 },
                 16.,
                 true,
-                SUB,
+                pal.sub,
             );
+        } else if matches!(
+            self.presentation(),
+            Presentation::Board | Presentation::Agenda | Presentation::Tree
+        ) {
+            self.groups(ui, body);
         } else {
             let mut viewport = child(ui, body, "items");
             viewport.spacing_mut().item_spacing.y = 0.;
@@ -552,11 +583,19 @@ impl Render<'_> {
                 .auto_shrink([false, false])
                 .id_salt("rows");
             let height = if self.grid(r) {
-                68.
+                if self.density == Density::Compact {
+                    48.
+                } else {
+                    68.
+                }
             } else if mobile || !self.s.spec().properties.is_empty() {
                 99.
             } else {
-                94.
+                if self.density == Density::Compact {
+                    76.
+                } else {
+                    94.
+                }
             };
             if std::mem::take(&mut self.state.reset_scroll) {
                 scroll = scroll.vertical_scroll_offset(0.);
@@ -585,17 +624,8 @@ impl Render<'_> {
                 18,
                 Color::from_black_alpha(20),
             );
-            fill(
-                ui,
-                b,
-                17,
-                if resp.hovered() {
-                    rgb(0xc0dcff)
-                } else {
-                    rgb(0xd2e6ff)
-                },
-            );
-            icon(ui, b.center(), glyph(&c.icon), 23., rgb(0x153f70));
+            fill(ui, b, 17, if resp.hovered() { pal.hover } else { pal.tint });
+            icon(ui, b.center(), glyph(&c.icon), 23., pal.accent);
             if resp.clicked() {
                 *self.intent = Intent::Command(c.id.clone());
             }
@@ -603,11 +633,12 @@ impl Render<'_> {
     }
 
     fn bottom_nav(&mut self, ui: &Ui, r: Rect) {
+        let pal = self.palette;
         let views = &self.s.spec().views;
         let more = views.len() > 4;
         let n = if more { 3 } else { views.len() };
         let tw = r.width() / (n + usize::from(more)) as f32;
-        fill(ui, r, 0, rgb(0xf9fafc));
+        fill(ui, r, 0, pal.soft);
         hline(ui, r.left(), r.top(), r.width());
         for i in 0..(n + usize::from(more)) {
             let b = rect(r.left() + i as f32 * tw, r.top(), tw, r.height());
@@ -624,7 +655,7 @@ impl Render<'_> {
                     views[i].id == self.s.view().id,
                 )
             };
-            let fg = if on { BLUE } else { SUB };
+            let fg = if on { pal.accent } else { pal.sub };
             let resp = hit(ui, b, &format!("tab-{i}"), name);
             icon(ui, b.center_top() + vec2(0., 21.), g, 22., fg);
             label(
@@ -647,13 +678,14 @@ impl Render<'_> {
     }
 
     fn row(&mut self, ui: &Ui, r: Rect, item: &Item, i: usize) {
+        let pal = self.palette;
         let selected = !self.stacked() && self.s.selected().is_some_and(|a| a.id == item.id);
         let response = hit(ui, r, &item.id, &item.title);
         if selected {
-            fill(ui, r, 0, TINT);
-            fill(ui, rect(r.left(), r.top(), 3., r.height()), 0, BLUE);
+            fill(ui, r, 0, pal.tint);
+            fill(ui, rect(r.left(), r.top(), 3., r.height()), 0, pal.accent);
         } else if response.hovered() && !self.stacked() {
-            fill(ui, r, 0, SOFT);
+            fill(ui, r, 0, pal.soft);
         }
         if response.clicked() {
             *self.intent = Intent::Open(i);
@@ -663,12 +695,20 @@ impl Render<'_> {
             return;
         }
         let mobile = self.stacked();
-        let y = r.top() + if mobile { 23. } else { 22. };
+        let y = r.top()
+            + if mobile {
+                23.
+            } else if self.density == Density::Compact {
+                14.
+            } else {
+                22.
+            };
         let x = r.left();
         let end = r.right() - 18.;
         let tx = x + if mobile { 75. } else { 72. };
         if item.unread {
-            ui.painter().circle_filled(pos2(x + 11., y), 3.5, BLUE);
+            ui.painter()
+                .circle_filled(pos2(x + 11., y), 3.5, pal.accent);
         }
         avatar(
             ui,
@@ -680,7 +720,7 @@ impl Render<'_> {
         let ts = if mobile { 12.5 } else { 12. };
         let width = ui
             .painter()
-            .layout_no_wrap(item.meta.clone(), font(ts, item.unread), SUB)
+            .layout_no_wrap(item.meta.clone(), font(ts, item.unread), pal.sub)
             .size()
             .x
             .min(79.);
@@ -690,7 +730,7 @@ impl Render<'_> {
             &item.meta,
             ts,
             item.unread,
-            if item.unread { BLUE } else { SUB },
+            if item.unread { pal.accent } else { pal.sub },
         );
         line(
             ui,
@@ -698,15 +738,15 @@ impl Render<'_> {
             item.heading(),
             if mobile { 16. } else { 14.5 },
             item.unread || selected,
-            INK,
+            pal.ink,
         );
         let mut right = end;
         if item.starred {
-            icon(ui, pos2(right - 7., y + 23.), Icon::Star, 15., GOLD);
+            icon(ui, pos2(right - 7., y + 23.), Icon::Star, 15., pal.gold);
             right -= 21.;
         }
         if item.deck.is_some() {
-            icon(ui, pos2(right - 7., y + 23.), Icon::Paperclip, 14., SUB);
+            icon(ui, pos2(right - 7., y + 23.), Icon::Paperclip, 14., pal.sub);
             right -= 21.;
         }
         let ty = y + if mobile { 23. } else { 22. };
@@ -720,7 +760,7 @@ impl Render<'_> {
             },
             if mobile { 14.5 } else { 13.5 },
             item.unread || selected,
-            INK,
+            pal.ink,
         );
         line(
             ui,
@@ -728,7 +768,7 @@ impl Render<'_> {
             item.excerpt(),
             if mobile { 14. } else { 13. },
             false,
-            SUB,
+            pal.sub,
         );
         hline(
             ui,

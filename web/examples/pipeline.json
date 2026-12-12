@@ -1,0 +1,259 @@
+{
+  "name": "Pipeline",
+  "account": "Alex Morgan",
+  "presentation": "board",
+  "search_hint": "Search sales pipeline",
+  "views": [
+    {
+      "id": "all",
+      "label": "Sales pipeline",
+      "filter": "all",
+      "group": "Views",
+      "icon": "columns-3"
+    },
+    {
+      "id": "a",
+      "label": "Qualified",
+      "icon": "circle-dot",
+      "tone": "violet",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Proposal",
+      "icon": "clock",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Won",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Stage"
+    },
+    {
+      "id": "metric",
+      "label": "Value"
+    },
+    {
+      "id": "extra",
+      "label": "Close"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Propose",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Proposal",
+            "tone": "blue"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Win",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Won",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Reopen",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Qualified",
+            "tone": "violet"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "pipeline-1",
+      "bucket": "a",
+      "title": "Northwind",
+      "byline": "Sofia Chen",
+      "meta": "$48000",
+      "tone": "rose",
+      "body": "The buyer requested a rollout plan for 120 staff. Send a staged proposal before Friday.",
+      "values": {
+        "state": {
+          "label": "Qualified",
+          "tone": "violet"
+        },
+        "metric": {
+          "number": 48000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jun 24"
+      }
+    },
+    {
+      "id": "pipeline-2",
+      "bucket": "a",
+      "title": "Harbour Studio",
+      "byline": "James Wilson",
+      "meta": "$18500",
+      "tone": "green",
+      "body": "Expansion into a second office. Quote annual support separately.",
+      "values": {
+        "state": {
+          "label": "Qualified",
+          "tone": "violet"
+        },
+        "metric": {
+          "number": 18500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jun 27"
+      }
+    },
+    {
+      "id": "pipeline-3",
+      "bucket": "a",
+      "title": "Vista Systems",
+      "byline": "Ava Nguyen",
+      "meta": "$32600",
+      "tone": "indigo",
+      "body": "The pilot is approved. Include the migration workshop in the quote.",
+      "values": {
+        "state": {
+          "label": "Qualified",
+          "tone": "violet"
+        },
+        "metric": {
+          "number": 32600,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jul 03"
+      }
+    },
+    {
+      "id": "pipeline-4",
+      "bucket": "b",
+      "title": "Paper Plane",
+      "byline": "Maya Patel",
+      "meta": "$26000",
+      "tone": "blue",
+      "body": "Negotiating a two-year contract with quarterly billing.",
+      "values": {
+        "state": {
+          "label": "Proposal",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 26000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jun 18"
+      }
+    },
+    {
+      "id": "pipeline-5",
+      "bucket": "b",
+      "title": "Atlas Design",
+      "byline": "Theo Wang",
+      "meta": "$62400",
+      "tone": "teal",
+      "body": "Procurement has the revised terms and the implementation estimate.",
+      "values": {
+        "state": {
+          "label": "Proposal",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 62400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jul 11"
+      }
+    },
+    {
+      "id": "pipeline-6",
+      "bucket": "c",
+      "title": "Pine Works",
+      "byline": "Lin Park",
+      "meta": "$15900",
+      "tone": "violet",
+      "body": "Signed for the initial team. A handover call is scheduled.",
+      "values": {
+        "state": {
+          "label": "Won",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 15900,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jun 10"
+      }
+    },
+    {
+      "id": "pipeline-7",
+      "bucket": "c",
+      "title": "Coast Labs",
+      "byline": "Ethan Lewis",
+      "meta": "$33900",
+      "tone": "amber",
+      "body": "Confirmed annual renewal for the research group.",
+      "values": {
+        "state": {
+          "label": "Won",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 33900,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "Jun 12"
+      }
+    }
+  ]
+}

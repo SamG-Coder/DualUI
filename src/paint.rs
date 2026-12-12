@@ -9,18 +9,7 @@ pub type Color = Color32;
 pub const fn rgb(v: u32) -> Color {
     Color::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
 }
-pub const INK: Color = rgb(0x15223a);
-pub const BODY: Color = rgb(0x35445d);
-pub const SUB: Color = rgb(0x66758c);
-pub const MUTED: Color = rgb(0x8794a8);
-pub const RULE: Color = rgb(0xe1e6ee);
-pub const SOFT: Color = rgb(0xf5f7fb);
-pub const WHITE: Color = Color::WHITE;
-pub const BLUE: Color = rgb(0x1261db);
-pub const TINT: Color = rgb(0xe9f2ff);
-pub const GOLD: Color = rgb(0xe19313);
-
-pub fn colors(tone: Tone) -> (Color, Color) {
+pub fn colors(ui: &Ui, tone: Tone) -> (Color, Color) {
     let (bg, fg) = match tone {
         Tone::Blue => (0xdbeaff, 0x155bbf),
         Tone::Violet => (0xeee5ff, 0x7141bb),
@@ -31,7 +20,11 @@ pub fn colors(tone: Tone) -> (Color, Color) {
         Tone::Green => (0xddf3da, 0x297940),
         Tone::Slate => (0xe3ebf5, 0x435671),
     };
-    (rgb(bg), rgb(fg))
+    if ui.visuals().dark_mode {
+        (rgb(fg).gamma_multiply(0.48), rgb(bg))
+    } else {
+        (rgb(bg), rgb(fg))
+    }
 }
 
 pub fn setup(ctx: &Context) {
@@ -62,14 +55,6 @@ pub fn setup(ctx: &Context) {
         .families
         .insert(FontFamily::Monospace, vec!["Inter".into()]);
     ctx.set_fonts(fonts);
-    ctx.set_theme(Theme::Light);
-    ctx.global_style_mut(|s| {
-        s.visuals.selection.bg_fill = rgb(0xb9d6ff);
-        s.visuals.selection.stroke.color = BLUE;
-        s.visuals.override_text_color = Some(INK);
-        s.spacing.item_spacing = Vec2::ZERO;
-        s.animation_time = 0.12;
-    });
 }
 
 pub fn font(size: f32, bold: bool) -> FontId {
@@ -100,10 +85,20 @@ pub fn outline(ui: &Ui, r: Rect, radius: u8, color: Color) {
         .rect_stroke(r, radius, (1., color), StrokeKind::Inside);
 }
 pub fn hline(ui: &Ui, x: f32, y: f32, w: f32) {
-    fill(ui, rect(x, y, w, 1.), 0, RULE);
+    fill(
+        ui,
+        rect(x, y, w, 1.),
+        0,
+        ui.visuals().widgets.noninteractive.bg_stroke.color,
+    );
 }
 pub fn vline(ui: &Ui, x: f32, y: f32, h: f32) {
-    fill(ui, rect(x, y, 1., h), 0, RULE);
+    fill(
+        ui,
+        rect(x, y, 1., h),
+        0,
+        ui.visuals().widgets.noninteractive.bg_stroke.color,
+    );
 }
 pub fn label(
     ui: &Ui,
@@ -148,7 +143,7 @@ pub fn hit(ui: &Ui, r: Rect, key: &str, name: &str) -> Response {
         .on_hover_cursor(CursorIcon::PointingHand);
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, name));
     if response.has_focus() && !response.hovered() {
-        outline(ui, r.shrink(1.), 5, BLUE);
+        outline(ui, r.shrink(1.), 5, ui.visuals().selection.stroke.color);
     }
     response
 }
@@ -156,7 +151,7 @@ pub fn hit(ui: &Ui, r: Rect, key: &str, name: &str) -> Response {
 pub fn tool(ui: &Ui, r: Rect, key: &str, name: &str, glyph: Icon, color: Color) -> bool {
     let resp = hit(ui, r, key, name).on_hover_text(name);
     if resp.hovered() {
-        fill(ui, r.shrink(3.), 6, SOFT);
+        fill(ui, r.shrink(3.), 6, ui.visuals().faint_bg_color);
     }
     icon(
         ui,
@@ -167,18 +162,26 @@ pub fn tool(ui: &Ui, r: Rect, key: &str, name: &str, glyph: Icon, color: Color) 
     );
     resp.clicked()
 }
-pub fn button(ui: &Ui, r: Rect, key: &str, name: &str, glyph: Icon, primary: bool) -> bool {
+pub fn button(
+    p: crate::Palette,
+    ui: &Ui,
+    r: Rect,
+    key: &str,
+    name: &str,
+    glyph: Icon,
+    primary: bool,
+) -> bool {
     let resp = hit(ui, r, key, name);
     let bg = match (primary, resp.hovered()) {
-        (true, true) => rgb(0x0b51be),
-        (true, false) => BLUE,
-        (false, true) => SOFT,
-        (false, false) => WHITE,
+        (true, true) => p.accent.gamma_multiply(0.86),
+        (true, false) => p.accent,
+        (false, true) => p.soft,
+        (false, false) => p.surface,
     };
-    let fg = if primary { WHITE } else { BODY };
+    let fg = if primary { p.on_accent } else { p.body };
     fill(ui, r, 7, bg);
     if !primary {
-        outline(ui, r, 7, rgb(0xd1dae7));
+        outline(ui, r, 7, p.rule);
     }
     let w = ui
         .painter()
@@ -199,7 +202,7 @@ pub fn button(ui: &Ui, r: Rect, key: &str, name: &str, glyph: Icon, primary: boo
 }
 
 pub fn avatar(ui: &Ui, at: Pos2, size: f32, name: &str, tone: Tone) {
-    let (bg, fg) = colors(tone);
+    let (bg, fg) = colors(ui, tone);
     ui.painter().circle_filled(at, size * 0.5, bg);
     let initials: String = name
         .split_whitespace()

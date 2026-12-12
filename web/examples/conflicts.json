@@ -1,0 +1,160 @@
+{
+  "name": "Conflicts",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search sync conflicts",
+  "views": [
+    {
+      "id": "all",
+      "label": "Sync conflicts",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Conflict",
+      "icon": "circle-dot",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Local",
+      "icon": "clock",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Remote",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Local"
+    },
+    {
+      "id": "extra",
+      "label": "Remote"
+    }
+  ],
+  "commands": [
+    {
+      "id": "local",
+      "label": "Keep local",
+      "icon": "laptop"
+    },
+    {
+      "id": "remote",
+      "label": "Keep remote",
+      "icon": "cloud"
+    }
+  ],
+  "items": [
+    {
+      "id": "conflicts-1",
+      "bucket": "a",
+      "title": "Order quantity",
+      "byline": "SO-318",
+      "meta": "12",
+      "tone": "indigo",
+      "body": "Local staff revised the order while a remote user corrected the quantity.",
+      "values": {
+        "state": {
+          "label": "Conflict",
+          "tone": "rose"
+        },
+        "metric": {
+          "number": 12,
+          "prefix": "",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 16,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "conflicts-2",
+      "bucket": "a",
+      "title": "Delivery day",
+      "byline": "SO-422",
+      "meta": "Friday",
+      "tone": "blue",
+      "body": "The client changed the preferred delivery day during an offline edit.",
+      "values": {
+        "state": {
+          "label": "Conflict",
+          "tone": "rose"
+        },
+        "metric": "Friday",
+        "extra": "Monday"
+      }
+    },
+    {
+      "id": "conflicts-3",
+      "bucket": "a",
+      "title": "Contact team",
+      "byline": "AC-240",
+      "meta": "Accounts",
+      "tone": "teal",
+      "body": "Two coordinators edited the support contact.",
+      "values": {
+        "state": {
+          "label": "Conflict",
+          "tone": "rose"
+        },
+        "metric": "Accounts",
+        "extra": "Support"
+      }
+    },
+    {
+      "id": "conflicts-4",
+      "bucket": "b",
+      "title": "Package size",
+      "byline": "SO-611",
+      "meta": "Large",
+      "tone": "violet",
+      "body": "Resolved using the local edit.",
+      "values": {
+        "state": {
+          "label": "Local",
+          "tone": "blue"
+        },
+        "metric": "Large",
+        "extra": "Medium"
+      }
+    },
+    {
+      "id": "conflicts-5",
+      "bucket": "c",
+      "title": "Dispatch bay",
+      "byline": "SO-808",
+      "meta": "Bay 2",
+      "tone": "amber",
+      "body": "Resolved using the remote update.",
+      "values": {
+        "state": {
+          "label": "Remote",
+          "tone": "teal"
+        },
+        "metric": "Bay 2",
+        "extra": "Bay 6"
+      }
+    }
+  ]
+}

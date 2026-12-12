@@ -1,0 +1,204 @@
+{
+  "name": "Calendar",
+  "account": "Alex Morgan",
+  "presentation": "agenda",
+  "search_hint": "Search team calendar",
+  "views": [
+    {
+      "id": "all",
+      "label": "Team calendar",
+      "filter": "all",
+      "group": "Schedule",
+      "icon": "calendar-days"
+    },
+    {
+      "id": "a",
+      "label": "Mon 15",
+      "icon": "calendar-days",
+      "tone": "blue",
+      "count": "total",
+      "group": "Days"
+    },
+    {
+      "id": "b",
+      "label": "Tue 16",
+      "icon": "calendar-days",
+      "tone": "amber",
+      "count": "total",
+      "group": "Days"
+    },
+    {
+      "id": "c",
+      "label": "Wed 17",
+      "icon": "calendar-days",
+      "tone": "teal",
+      "count": "total",
+      "group": "Days"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Day"
+    },
+    {
+      "id": "metric",
+      "label": "Time"
+    },
+    {
+      "id": "extra",
+      "label": "Room"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Move to Tue",
+      "icon": "calendar-days",
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Tue 16",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Move to Wed",
+      "icon": "calendar-days",
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Wed 17",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Move to Mon",
+      "icon": "calendar-days",
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Mon 15",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "calendar-1",
+      "bucket": "a",
+      "title": "Design review",
+      "byline": "Studio team",
+      "meta": "09:30",
+      "tone": "violet",
+      "body": "Review the new checkout flows. Bring the results of the five usability interviews.",
+      "values": {
+        "state": {
+          "label": "Mon 15",
+          "tone": "blue"
+        },
+        "metric": "09:30",
+        "extra": "Studio 2"
+      }
+    },
+    {
+      "id": "calendar-2",
+      "bucket": "a",
+      "title": "Customer roundtable",
+      "byline": "Research",
+      "meta": "11:00",
+      "tone": "amber",
+      "body": "Six pilot customers will join by video. Leave ten minutes for questions.",
+      "values": {
+        "state": {
+          "label": "Mon 15",
+          "tone": "blue"
+        },
+        "metric": "11:00",
+        "extra": "Atrium"
+      }
+    },
+    {
+      "id": "calendar-3",
+      "bucket": "a",
+      "title": "Capacity planning",
+      "byline": "Operations",
+      "meta": "14:00",
+      "tone": "rose",
+      "body": "Confirm support coverage for next month.",
+      "values": {
+        "state": {
+          "label": "Mon 15",
+          "tone": "blue"
+        },
+        "metric": "14:00",
+        "extra": "Room 3"
+      }
+    },
+    {
+      "id": "calendar-4",
+      "bucket": "b",
+      "title": "Roadmap workshop",
+      "byline": "Product",
+      "meta": "10:00",
+      "tone": "green",
+      "body": "Agree on the next two milestones and their owners.",
+      "values": {
+        "state": {
+          "label": "Tue 16",
+          "tone": "amber"
+        },
+        "metric": "10:00",
+        "extra": "Studio 2"
+      }
+    },
+    {
+      "id": "calendar-5",
+      "bucket": "b",
+      "title": "Release checkpoint",
+      "byline": "Engineering",
+      "meta": "15:30",
+      "tone": "indigo",
+      "body": "Review the mobile build and remaining defects.",
+      "values": {
+        "state": {
+          "label": "Tue 16",
+          "tone": "amber"
+        },
+        "metric": "15:30",
+        "extra": "Video"
+      }
+    },
+    {
+      "id": "calendar-6",
+      "bucket": "c",
+      "title": "Quarterly review",
+      "byline": "Finance",
+      "meta": "12:00",
+      "tone": "blue",
+      "body": "Compare the approved budget with current commitments.",
+      "values": {
+        "state": {
+          "label": "Wed 17",
+          "tone": "teal"
+        },
+        "metric": "12:00",
+        "extra": "Boardroom"
+      }
+    }
+  ]
+}

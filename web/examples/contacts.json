@@ -1,0 +1,168 @@
+{
+  "name": "Contacts",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search customer directory",
+  "views": [
+    {
+      "id": "all",
+      "label": "Customer directory",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Active",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Trial",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Former",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Region"
+    },
+    {
+      "id": "extra",
+      "label": "Team"
+    }
+  ],
+  "commands": [
+    {
+      "id": "contact",
+      "label": "Edit contact",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Save",
+        "fields": [
+          {
+            "id": "title",
+            "label": "Name",
+            "required": true,
+            "input": "text",
+            "source": "title"
+          },
+          {
+            "id": "byline",
+            "label": "Email",
+            "required": true,
+            "input": "email",
+            "source": "byline"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "contacts-1",
+      "bucket": "a",
+      "title": "Sofia Chen",
+      "byline": "sofia@example.com",
+      "meta": "East",
+      "tone": "blue",
+      "body": "Primary design contact for the enterprise pilot.",
+      "values": {
+        "state": {
+          "label": "Active",
+          "tone": "blue"
+        },
+        "metric": "East",
+        "extra": "Design"
+      }
+    },
+    {
+      "id": "contacts-2",
+      "bucket": "a",
+      "title": "Daniel Brooks",
+      "byline": "daniel@example.com",
+      "meta": "West",
+      "tone": "teal",
+      "body": "Coordinates account reviews.",
+      "values": {
+        "state": {
+          "label": "Active",
+          "tone": "blue"
+        },
+        "metric": "West",
+        "extra": "Sales"
+      }
+    },
+    {
+      "id": "contacts-3",
+      "bucket": "b",
+      "title": "Maya Patel",
+      "byline": "maya@example.com",
+      "meta": "South",
+      "tone": "violet",
+      "body": "Trial owner for the new service desk.",
+      "values": {
+        "state": {
+          "label": "Trial",
+          "tone": "amber"
+        },
+        "metric": "South",
+        "extra": "Support"
+      }
+    },
+    {
+      "id": "contacts-4",
+      "bucket": "a",
+      "title": "James Wilson",
+      "byline": "james@example.com",
+      "meta": "East",
+      "tone": "amber",
+      "body": "Handles invoice queries.",
+      "values": {
+        "state": {
+          "label": "Active",
+          "tone": "blue"
+        },
+        "metric": "East",
+        "extra": "Finance"
+      }
+    },
+    {
+      "id": "contacts-5",
+      "bucket": "c",
+      "title": "Lin Park",
+      "byline": "lin@example.com",
+      "meta": "North",
+      "tone": "rose",
+      "body": "Previous coordinator for the initial rollout.",
+      "values": {
+        "state": {
+          "label": "Former",
+          "tone": "teal"
+        },
+        "metric": "North",
+        "extra": "Product"
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "name": "Onboarding",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search onboarding",
+  "views": [
+    {
+      "id": "all",
+      "label": "Onboarding",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "New",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Started",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Ready",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Start"
+    },
+    {
+      "id": "extra",
+      "label": "Checklist"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Start",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Started",
+            "tone": "amber"
+          },
+          "extra": {
+            "percent": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Finish",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Ready",
+            "tone": "teal"
+          },
+          "extra": {
+            "percent": 100
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Restart",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "New",
+            "tone": "blue"
+          },
+          "extra": {
+            "percent": 0
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "onboarding-1",
+      "bucket": "a",
+      "title": "Alex Moore",
+      "byline": "Engineering",
+      "meta": "Jul 01",
+      "tone": "rose",
+      "body": "Assign a buddy and prepare the starter kit.",
+      "values": {
+        "state": {
+          "label": "New",
+          "tone": "blue"
+        },
+        "metric": "Jul 01",
+        "extra": {
+          "percent": 0
+        }
+      }
+    },
+    {
+      "id": "onboarding-2",
+      "bucket": "a",
+      "title": "Drew King",
+      "byline": "Operations",
+      "meta": "Jul 02",
+      "tone": "green",
+      "body": "Arrange a building tour and team introduction.",
+      "values": {
+        "state": {
+          "label": "New",
+          "tone": "blue"
+        },
+        "metric": "Jul 02",
+        "extra": {
+          "percent": 0
+        }
+      }
+    },
+    {
+      "id": "onboarding-3",
+      "bucket": "b",
+      "title": "Avery Stone",
+      "byline": "Product",
+      "meta": "Jun 24",
+      "tone": "indigo",
+      "body": "Product walkthrough completed. Confirm equipment delivery.",
+      "values": {
+        "state": {
+          "label": "Started",
+          "tone": "amber"
+        },
+        "metric": "Jun 24",
+        "extra": {
+          "percent": 72
+        }
+      }
+    },
+    {
+      "id": "onboarding-4",
+      "bucket": "b",
+      "title": "Jamie Hill",
+      "byline": "Service",
+      "meta": "Jun 20",
+      "tone": "blue",
+      "body": "One training module remains.",
+      "values": {
+        "state": {
+          "label": "Started",
+          "tone": "amber"
+        },
+        "metric": "Jun 20",
+        "extra": {
+          "percent": 88
+        }
+      }
+    },
+    {
+      "id": "onboarding-5",
+      "bucket": "c",
+      "title": "Taylor Kim",
+      "byline": "Design",
+      "meta": "Jun 18",
+      "tone": "teal",
+      "body": "All orientation steps are signed off.",
+      "values": {
+        "state": {
+          "label": "Ready",
+          "tone": "teal"
+        },
+        "metric": "Jun 18",
+        "extra": {
+          "percent": 100
+        }
+      }
+    }
+  ]
+}

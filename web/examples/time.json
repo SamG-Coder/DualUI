@@ -1,0 +1,237 @@
+{
+  "name": "Time",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search timesheets",
+  "views": [
+    {
+      "id": "all",
+      "label": "Timesheets",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Draft",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Submitted",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Approved",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Hours"
+    },
+    {
+      "id": "extra",
+      "label": "Project"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Submit",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Submitted",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Approve",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Approved",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Return",
+      "icon": "undo-2",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Draft",
+            "tone": "blue"
+          }
+        }
+      }
+    },
+    {
+      "id": "hours",
+      "label": "Log hours",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Add hours",
+        "fields": [
+          {
+            "id": "units",
+            "label": "Hours worked",
+            "required": true,
+            "input": "positive"
+          }
+        ]
+      },
+      "from": [
+        "a"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "time-1",
+      "bucket": "a",
+      "title": "Sofia Chen",
+      "byline": "Week 26",
+      "meta": "32 hrs",
+      "tone": "green",
+      "body": "Three design sessions remain to be logged.",
+      "values": {
+        "state": {
+          "label": "Draft",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 32,
+          "prefix": "",
+          "suffix": " hrs"
+        },
+        "extra": "Northwind"
+      }
+    },
+    {
+      "id": "time-2",
+      "bucket": "a",
+      "title": "James Wilson",
+      "byline": "Week 26",
+      "meta": "26 hrs",
+      "tone": "indigo",
+      "body": "Confirm travel time with the client.",
+      "values": {
+        "state": {
+          "label": "Draft",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 26,
+          "prefix": "",
+          "suffix": " hrs"
+        },
+        "extra": "Atlas"
+      }
+    },
+    {
+      "id": "time-3",
+      "bucket": "b",
+      "title": "Lin Park",
+      "byline": "Week 26",
+      "meta": "38 hrs",
+      "tone": "blue",
+      "body": "Internal research and product planning.",
+      "values": {
+        "state": {
+          "label": "Submitted",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 38,
+          "prefix": "",
+          "suffix": " hrs"
+        },
+        "extra": "Studio"
+      }
+    },
+    {
+      "id": "time-4",
+      "bucket": "b",
+      "title": "Daniel Brooks",
+      "byline": "Week 26",
+      "meta": "40 hrs",
+      "tone": "teal",
+      "body": "Weekly client review is complete.",
+      "values": {
+        "state": {
+          "label": "Submitted",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 40,
+          "prefix": "",
+          "suffix": " hrs"
+        },
+        "extra": "Atlas"
+      }
+    },
+    {
+      "id": "time-5",
+      "bucket": "c",
+      "title": "Maya Patel",
+      "byline": "Week 25",
+      "meta": "36 hrs",
+      "tone": "violet",
+      "body": "Signed off at the end of the week.",
+      "values": {
+        "state": {
+          "label": "Approved",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 36,
+          "prefix": "",
+          "suffix": " hrs"
+        },
+        "extra": "Studio"
+      }
+    }
+  ]
+}
