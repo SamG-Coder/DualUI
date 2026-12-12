@@ -1,0 +1,260 @@
+{
+  "account": "Alex Morgan",
+  "search_hint": "Search resource planner",
+  "theme": "light",
+  "name": "Planning",
+  "views": [
+    {
+      "id": "all",
+      "label": "Release schedule",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "g0",
+      "label": "Product",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "g1",
+      "label": "Engineering",
+      "icon": "circle-dot",
+      "tone": "teal",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "g2",
+      "label": "Operations",
+      "icon": "circle-dot",
+      "tone": "violet",
+      "count": "total",
+      "group": "Groups"
+    }
+  ],
+  "items": [
+    {
+      "id": "task-0",
+      "title": "Design review",
+      "byline": "Product",
+      "bucket": "g0",
+      "tone": "blue",
+      "values": {
+        "date": "2026-07-06",
+        "time": "09:00",
+        "duration": {
+          "number": 2,
+          "prefix": ""
+        },
+        "resource": "Jordan Lee"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-1",
+      "title": "Service rollout",
+      "byline": "Engineering",
+      "bucket": "g1",
+      "tone": "teal",
+      "values": {
+        "date": "2026-07-06",
+        "time": "10:00",
+        "duration": {
+          "number": 4,
+          "prefix": ""
+        },
+        "resource": "Sam Patel"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-2",
+      "title": "Store training",
+      "byline": "Operations",
+      "bucket": "g2",
+      "tone": "violet",
+      "values": {
+        "date": "2026-07-07",
+        "time": "11:00",
+        "duration": {
+          "number": 2,
+          "prefix": ""
+        },
+        "resource": "Maya Davis"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-3",
+      "title": "Build pipeline",
+      "byline": "Product",
+      "bucket": "g0",
+      "tone": "rose",
+      "values": {
+        "date": "2026-07-07",
+        "time": "12:00",
+        "duration": {
+          "number": 3,
+          "prefix": ""
+        },
+        "resource": "Alex Morgan"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-4",
+      "title": "Quality checks",
+      "byline": "Engineering",
+      "bucket": "g1",
+      "tone": "indigo",
+      "values": {
+        "date": "2026-07-08",
+        "time": "13:00",
+        "duration": {
+          "number": 3,
+          "prefix": ""
+        },
+        "resource": "Jamie Chen"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-5",
+      "title": "Partner briefing",
+      "byline": "Operations",
+      "bucket": "g2",
+      "tone": "amber",
+      "values": {
+        "date": "2026-07-09",
+        "time": "14:00",
+        "duration": {
+          "number": 1,
+          "prefix": ""
+        },
+        "resource": "Drew Park"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-6",
+      "title": "Test coverage",
+      "byline": "Product",
+      "bucket": "g0",
+      "tone": "green",
+      "values": {
+        "date": "2026-07-09",
+        "time": "15:00",
+        "duration": {
+          "number": 3,
+          "prefix": ""
+        },
+        "resource": "Taylor Bell"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-7",
+      "title": "Team handover",
+      "byline": "Engineering",
+      "bucket": "g1",
+      "tone": "blue",
+      "values": {
+        "date": "2026-07-10",
+        "time": "09:00",
+        "duration": {
+          "number": 2,
+          "prefix": ""
+        },
+        "resource": "Jordan Lee"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-8",
+      "title": "Launch review",
+      "byline": "Operations",
+      "bucket": "g2",
+      "tone": "teal",
+      "values": {
+        "date": "2026-07-10",
+        "time": "10:00",
+        "duration": {
+          "number": 1,
+          "prefix": ""
+        },
+        "resource": "Sam Patel"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-9",
+      "title": "Support rota",
+      "byline": "Product",
+      "bucket": "g0",
+      "tone": "violet",
+      "values": {
+        "date": "2026-07-11",
+        "time": "11:00",
+        "duration": {
+          "number": 2,
+          "prefix": ""
+        },
+        "resource": "Maya Davis"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    },
+    {
+      "id": "task-10",
+      "title": "Final sign-off",
+      "byline": "Engineering",
+      "bucket": "g1",
+      "tone": "rose",
+      "values": {
+        "date": "2026-07-12",
+        "time": "12:00",
+        "duration": {
+          "number": 1,
+          "prefix": ""
+        },
+        "resource": "Alex Morgan"
+      },
+      "body": "Drag an assignment to change its start or drag the end grip to change the duration. Use Table to edit its resource."
+    }
+  ],
+  "properties": [
+    {
+      "id": "date",
+      "label": "Start"
+    },
+    {
+      "id": "time",
+      "label": "Time"
+    },
+    {
+      "id": "duration",
+      "label": "Days"
+    },
+    {
+      "id": "resource",
+      "label": "Resource"
+    }
+  ],
+  "grid": {
+    "editable": [
+      "date",
+      "time",
+      "duration",
+      "resource"
+    ]
+  },
+  "schedule": {
+    "date": "date",
+    "time": "time",
+    "duration": "duration",
+    "resource": "resource"
+  }
+}

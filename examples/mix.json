@@ -188,5 +188,9 @@
   "chart": {
     "metric": "spend",
     "kind": "donut"
+  },
+  "reorderable": true,
+  "tooltips": {
+    "mix-1": "Drag this record over another row to change the order"
   }
 }

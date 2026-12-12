@@ -48,7 +48,15 @@
       "effect": {
         "kind": "move",
         "to": "done",
-        "set": {"status":{"label":"Done","tone":"green"},"progress":{"percent":100}}
+        "set": {
+          "status": {
+            "label": "Done",
+            "tone": "green"
+          },
+          "progress": {
+            "percent": 100
+          }
+        }
       }
     },
     {
@@ -58,7 +66,15 @@
       "effect": {
         "kind": "move",
         "to": "active",
-        "set": {"status":{"label":"Reopened","tone":"amber"},"progress":{"percent":0}}
+        "set": {
+          "status": {
+            "label": "Reopened",
+            "tone": "amber"
+          },
+          "progress": {
+            "percent": 0
+          }
+        }
       }
     }
   ],
@@ -277,5 +293,6 @@
       "id": "progress",
       "label": "Progress"
     }
-  ]
+  ],
+  "reorderable": true
 }

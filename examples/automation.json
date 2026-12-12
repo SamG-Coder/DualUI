@@ -231,6 +231,7 @@
   "commands": [
     {
       "id": "configure",
+      "drop_target": true,
       "label": "Configure",
       "icon": "sliders-horizontal",
       "effect": {

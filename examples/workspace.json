@@ -1,0 +1,227 @@
+{
+  "account": "Alex Morgan",
+  "search_hint": "Search document workspace",
+  "theme": "light",
+  "name": "Workspace",
+  "workspace": true,
+  "reorderable": true,
+  "views": [
+    {
+      "id": "all",
+      "label": "Documents",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "g0",
+      "label": "Product",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "g1",
+      "label": "Engineering",
+      "icon": "circle-dot",
+      "tone": "teal",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "g2",
+      "label": "Operations",
+      "icon": "circle-dot",
+      "tone": "violet",
+      "count": "total",
+      "group": "Groups"
+    },
+    {
+      "id": "stars",
+      "filter": "starred",
+      "label": "Favourites",
+      "icon": "star"
+    }
+  ],
+  "items": [
+    {
+      "title": "Design review",
+      "id": "doc-0",
+      "bucket": "g0",
+      "byline": "Jordan Lee",
+      "lead": "Product",
+      "tone": "blue",
+      "meta": "v1",
+      "unread": true,
+      "starred": false,
+      "body": "Review the new account flow with the design leads. Collect observations on keyboard use and confirm the revised labels before sign-off.\n\nOwner\nJordan Lee\n\nNext review\n2026-07-06 at 09:00"
+    },
+    {
+      "title": "Service rollout",
+      "id": "doc-1",
+      "bucket": "g1",
+      "byline": "Sam Patel",
+      "lead": "Engineering",
+      "tone": "teal",
+      "meta": "v2",
+      "unread": false,
+      "starred": true,
+      "body": "Start with the pilot region and review latency, error rates and on-call coverage after the first hour.\n\nOwner\nSam Patel\n\nNext review\n2026-07-06 at 10:00"
+    },
+    {
+      "title": "Store training",
+      "id": "doc-2",
+      "bucket": "g2",
+      "byline": "Maya Davis",
+      "lead": "Operations",
+      "tone": "violet",
+      "meta": "v3",
+      "unread": false,
+      "starred": false,
+      "body": "Publish the updated guide for store teams and schedule a walkthrough with regional leads.\n\nOwner\nMaya Davis\n\nNext review\n2026-07-07 at 11:00"
+    },
+    {
+      "title": "Build pipeline",
+      "id": "doc-3",
+      "bucket": "g0",
+      "byline": "Alex Morgan",
+      "lead": "Product",
+      "tone": "rose",
+      "meta": "v4",
+      "unread": true,
+      "starred": false,
+      "body": "Review the new account flow with the design leads. Collect observations on keyboard use and confirm the revised labels before sign-off.\n\nOwner\nAlex Morgan\n\nNext review\n2026-07-07 at 12:00"
+    },
+    {
+      "title": "Quality checks",
+      "id": "doc-4",
+      "bucket": "g1",
+      "byline": "Jamie Chen",
+      "lead": "Engineering",
+      "tone": "indigo",
+      "meta": "v1",
+      "unread": false,
+      "starred": false,
+      "body": "Start with the pilot region and review latency, error rates and on-call coverage after the first hour.\n\nOwner\nJamie Chen\n\nNext review\n2026-07-08 at 13:00"
+    },
+    {
+      "title": "Partner briefing",
+      "id": "doc-5",
+      "bucket": "g2",
+      "byline": "Drew Park",
+      "lead": "Operations",
+      "tone": "amber",
+      "meta": "v2",
+      "unread": false,
+      "starred": false,
+      "body": "Publish the updated guide for store teams and schedule a walkthrough with regional leads.\n\nOwner\nDrew Park\n\nNext review\n2026-07-09 at 14:00"
+    },
+    {
+      "title": "Test coverage",
+      "id": "doc-6",
+      "bucket": "g0",
+      "byline": "Taylor Bell",
+      "lead": "Product",
+      "tone": "green",
+      "meta": "v3",
+      "unread": true,
+      "starred": false,
+      "body": "Review the new account flow with the design leads. Collect observations on keyboard use and confirm the revised labels before sign-off.\n\nOwner\nTaylor Bell\n\nNext review\n2026-07-09 at 15:00"
+    },
+    {
+      "title": "Team handover",
+      "id": "doc-7",
+      "bucket": "g1",
+      "byline": "Jordan Lee",
+      "lead": "Engineering",
+      "tone": "blue",
+      "meta": "v4",
+      "unread": false,
+      "starred": false,
+      "body": "Start with the pilot region and review latency, error rates and on-call coverage after the first hour.\n\nOwner\nJordan Lee\n\nNext review\n2026-07-10 at 09:00"
+    },
+    {
+      "title": "Launch review",
+      "id": "doc-8",
+      "bucket": "g2",
+      "byline": "Sam Patel",
+      "lead": "Operations",
+      "tone": "teal",
+      "meta": "v1",
+      "unread": false,
+      "starred": false,
+      "body": "Publish the updated guide for store teams and schedule a walkthrough with regional leads.\n\nOwner\nSam Patel\n\nNext review\n2026-07-10 at 10:00"
+    },
+    {
+      "title": "Support rota",
+      "id": "doc-9",
+      "bucket": "g0",
+      "byline": "Maya Davis",
+      "lead": "Product",
+      "tone": "violet",
+      "meta": "v2",
+      "unread": true,
+      "starred": false,
+      "body": "Review the new account flow with the design leads. Collect observations on keyboard use and confirm the revised labels before sign-off.\n\nOwner\nMaya Davis\n\nNext review\n2026-07-11 at 11:00"
+    },
+    {
+      "title": "Final sign-off",
+      "id": "doc-10",
+      "bucket": "g1",
+      "byline": "Alex Morgan",
+      "lead": "Engineering",
+      "tone": "rose",
+      "meta": "v3",
+      "unread": false,
+      "starred": false,
+      "body": "Start with the pilot region and review latency, error rates and on-call coverage after the first hour.\n\nOwner\nAlex Morgan\n\nNext review\n2026-07-12 at 12:00"
+    }
+  ],
+  "commands": [
+    {
+      "id": "star",
+      "drop_target": true,
+      "label": "Star",
+      "icon": "star",
+      "effect": {
+        "kind": "toggle_star"
+      }
+    },
+    {
+      "id": "read",
+      "label": "Mark unread",
+      "icon": "mail",
+      "effect": {
+        "kind": "toggle_read"
+      }
+    },
+    {
+      "id": "assign-0",
+      "label": "Product",
+      "icon": "folder",
+      "effect": {
+        "kind": "move",
+        "to": "g0"
+      }
+    },
+    {
+      "id": "assign-1",
+      "label": "Engineering",
+      "icon": "folder",
+      "effect": {
+        "kind": "move",
+        "to": "g1"
+      }
+    },
+    {
+      "id": "assign-2",
+      "label": "Operations",
+      "icon": "folder",
+      "effect": {
+        "kind": "move",
+        "to": "g2"
+      }
+    }
+  ]
+}

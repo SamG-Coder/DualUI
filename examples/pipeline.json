@@ -255,5 +255,6 @@
         "extra": "Jun 12"
       }
     }
-  ]
+  ],
+  "reorderable": true
 }

@@ -54,7 +54,7 @@ function render() {
 }
 try {
   examples=await (await fetch("catalog.json")).json();
-  const featured=["forecast","pipeline","traffic","production","automation","credential","mix","projects","expenses"];
+  const featured=["mix","pipeline","planner","workbook","editors","workspace","comparison","production","worker","forecast","traffic","automation","credential","projects","expenses"];
   const rank=x=>featured.includes(x.id)?featured.indexOf(x.id):featured.length;
   examples.sort((a,b)=>rank(a)-rank(b));
   for(const type of new Set(examples.map(x=>x.pattern)))$("#pattern").add(new Option(type,type));

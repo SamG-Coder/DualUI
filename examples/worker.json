@@ -1,0 +1,239 @@
+{
+  "account": "Alex Morgan",
+  "search_hint": "Filter this page",
+  "theme": "light",
+  "name": "Accounts",
+  "views": [
+    {
+      "id": "all",
+      "label": "Account directory",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    }
+  ],
+  "properties": [
+    {
+      "id": "region",
+      "label": "Region"
+    },
+    {
+      "id": "owner",
+      "label": "Contact"
+    },
+    {
+      "id": "orders",
+      "label": "Orders"
+    }
+  ],
+  "commands": [
+    {
+      "id": "find",
+      "placement": "create",
+      "label": "Find accounts",
+      "icon": "search",
+      "effect": {
+        "kind": "form",
+        "submit": "Search all",
+        "fields": [
+          {
+            "id": "text",
+            "label": "Name, number or region"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prev",
+      "label": "Previous",
+      "icon": "chevron-left"
+    },
+    {
+      "id": "next",
+      "label": "Next",
+      "icon": "chevron-right"
+    }
+  ],
+  "items": [
+    {
+      "id": "account-0",
+      "title": "Atlas #00000",
+      "tone": "blue",
+      "byline": "Account directory",
+      "values": {
+        "region": "North",
+        "owner": "Jordan Lee",
+        "orders": {
+          "number": 0,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-1",
+      "title": "Briar #00001",
+      "tone": "teal",
+      "byline": "Account directory",
+      "values": {
+        "region": "South",
+        "owner": "Sam Patel",
+        "orders": {
+          "number": 43,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-2",
+      "title": "Cedar #00002",
+      "tone": "violet",
+      "byline": "Account directory",
+      "values": {
+        "region": "East",
+        "owner": "Maya Davis",
+        "orders": {
+          "number": 86,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-3",
+      "title": "Delta #00003",
+      "tone": "rose",
+      "byline": "Account directory",
+      "values": {
+        "region": "West",
+        "owner": "Alex Morgan",
+        "orders": {
+          "number": 129,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-4",
+      "title": "Echo #00004",
+      "tone": "indigo",
+      "byline": "Account directory",
+      "values": {
+        "region": "North",
+        "owner": "Jamie Chen",
+        "orders": {
+          "number": 172,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-5",
+      "title": "Firth #00005",
+      "tone": "amber",
+      "byline": "Account directory",
+      "values": {
+        "region": "South",
+        "owner": "Drew Park",
+        "orders": {
+          "number": 18,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-6",
+      "title": "Atlas #00006",
+      "tone": "green",
+      "byline": "Account directory",
+      "values": {
+        "region": "East",
+        "owner": "Taylor Bell",
+        "orders": {
+          "number": 61,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-7",
+      "title": "Briar #00007",
+      "tone": "blue",
+      "byline": "Account directory",
+      "values": {
+        "region": "West",
+        "owner": "Jordan Lee",
+        "orders": {
+          "number": 104,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-8",
+      "title": "Cedar #00008",
+      "tone": "teal",
+      "byline": "Account directory",
+      "values": {
+        "region": "North",
+        "owner": "Sam Patel",
+        "orders": {
+          "number": 147,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-9",
+      "title": "Delta #00009",
+      "tone": "violet",
+      "byline": "Account directory",
+      "values": {
+        "region": "South",
+        "owner": "Maya Davis",
+        "orders": {
+          "number": 190,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-10",
+      "title": "Echo #00010",
+      "tone": "rose",
+      "byline": "Account directory",
+      "values": {
+        "region": "East",
+        "owner": "Alex Morgan",
+        "orders": {
+          "number": 36,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    },
+    {
+      "id": "account-11",
+      "title": "Firth #00011",
+      "tone": "indigo",
+      "byline": "Account directory",
+      "values": {
+        "region": "West",
+        "owner": "Jamie Chen",
+        "orders": {
+          "number": 79,
+          "prefix": ""
+        }
+      },
+      "body": "Use Find accounts to query all 100,000 records. Each page loads separately."
+    }
+  ]
+}

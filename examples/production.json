@@ -1234,5 +1234,6 @@
       "owner",
       "site"
     ]
-  }
+  },
+  "reorderable": true
 }

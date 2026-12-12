@@ -8,9 +8,11 @@ export class WebHost {
     private constructor();
     free(): void;
     [Symbol.dispose](): void;
+    cancel_interaction(): void;
     density(mode: string): void;
     destroy(): void;
     item(id: string): string;
+    load(json: string): void;
     static mount(canvas: HTMLCanvasElement, json: string, mode: string, preview: boolean, dispatch: Function): Promise<WebHost>;
     notify(text: string): void;
     platform(mode: string): void;
@@ -20,6 +22,7 @@ export class WebHost {
     snapshot(): string;
     theme(mode: string): void;
     upsert(json: string): void;
+    upsert_many(json: string): void;
 }
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
@@ -27,9 +30,11 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_webhost_free: (a: number, b: number) => void;
+    readonly webhost_cancel_interaction: (a: number) => [number, number];
     readonly webhost_density: (a: number, b: number, c: number) => [number, number];
     readonly webhost_destroy: (a: number) => void;
     readonly webhost_item: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly webhost_load: (a: number, b: number, c: number) => [number, number];
     readonly webhost_mount: (a: any, b: number, c: number, d: number, e: number, f: number, g: any) => any;
     readonly webhost_notify: (a: number, b: number, c: number) => [number, number];
     readonly webhost_platform: (a: number, b: number, c: number) => [number, number];
@@ -39,14 +44,15 @@ export interface InitOutput {
     readonly webhost_snapshot: (a: number) => [number, number, number, number];
     readonly webhost_theme: (a: number, b: number, c: number) => [number, number];
     readonly webhost_upsert: (a: number, b: number, c: number) => [number, number];
+    readonly webhost_upsert_many: (a: number, b: number, c: number) => [number, number];
     readonly wasm_bindgen__convert__closures_____invoke__h003d267b81e25984: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen__convert__closures_____invoke__h003d267b81e25984_17: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen__convert__closures_____invoke__h003d267b81e25984_18: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen__convert__closures_____invoke__h003d267b81e25984_20: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen__convert__closures_____invoke__h003d267b81e25984_21: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen__convert__closures_____invoke__h49bc15cd3ee69644: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen__convert__closures_____invoke__h52c317922ed3e1ec: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen__convert__closures_____invoke__h00750974a4fc9d69: (a: number, b: number) => [number, number];
     readonly wasm_bindgen__convert__closures_____invoke__h40b161d359db3bb7: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h40b161d359db3bb7_15: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen__convert__closures_____invoke__h40b161d359db3bb7_18: (a: number, b: number, c: any) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

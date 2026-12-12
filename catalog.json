@@ -316,7 +316,7 @@
     "pattern": "Donut chart",
     "theme": "plum",
     "challenge": "Inspect the share of spending assigned to each service and compare usage.",
-    "guide": "Select a slice or legend entry to inspect ownership. Cycle from Spend to Seats and switch to bars to compare values. The centre total covers the displayed slices.",
+    "guide": "Point at a segment or slide a finger around the ring for exact spend and share. Drag the legend or a record to reorder. Change metrics in the chart toolbar.",
     "path": "examples/mix.json"
   },
   {
@@ -338,5 +338,65 @@
     "challenge": "Set a threshold, delivery route, frequency and quiet hours in one validated form.",
     "guide": "Open Configure. Drag the threshold, choose a delivery route and scroll the form to change frequency, start date and time. Apply to update this rule locally.",
     "path": "examples/automation.json"
+  },
+  {
+    "id": "planner",
+    "title": "Resource planner",
+    "category": "Operations",
+    "pattern": "Schedule",
+    "challenge": "Move assignments between dates and stretch a Gantt bar to change its duration.",
+    "guide": "Drag a bar, then switch to Week or Month and move the same assignment. Day changes the hour. Table lets you edit exact values. Use Ctrl+Z to undo.",
+    "path": "examples/planner.json",
+    "theme": "light"
+  },
+  {
+    "id": "workbook",
+    "title": "Pricing workbook",
+    "category": "Finance",
+    "pattern": "Workbook",
+    "challenge": "Edit units and rates, fill a range, and export two sheets with calculated totals.",
+    "guide": "Double-click a quantity to edit. Drag a range and copy it. Pull the lower-right handle of a single cell down to repeat it. Right-click a heading to filter or group. Export both sheets from the sidebar.",
+    "path": "examples/workbook.json",
+    "theme": "forest"
+  },
+  {
+    "id": "workspace",
+    "title": "Document workspace",
+    "category": "Workplace",
+    "pattern": "Docking",
+    "challenge": "Review multiple documents, switch tabs and move the inspector between panes.",
+    "guide": "Open several rows to build a tab strip. Use the upper-right tools to dock left, dock right or float. Resize the inspector, star a document, or drag records to change the order.",
+    "path": "examples/workspace.json",
+    "theme": "light"
+  },
+  {
+    "id": "editors",
+    "title": "Event editor",
+    "category": "Controls & analytics",
+    "pattern": "Form controls",
+    "challenge": "Pick a date, time and colour, search suggestions and format a brief.",
+    "guide": "Choose Edit event. Open the calendar and time controls, type Studio in Venue and choose a suggestion. Select text in the brief to apply formatting, then save and reopen.",
+    "path": "examples/editors.json",
+    "theme": "plum"
+  },
+  {
+    "id": "comparison",
+    "title": "Live throughput",
+    "category": "Controls & analytics",
+    "pattern": "Multi-series chart",
+    "challenge": "Follow two changing series, inspect points and compare stacked bars or a scatter plot.",
+    "guide": "Choose Live / pause to update both series once per second. Use the chart menu to switch plots, zoom and page. Scrub the plot with a finger or mouse.",
+    "path": "examples/comparison.json",
+    "theme": "dark"
+  },
+  {
+    "id": "worker",
+    "title": "Account explorer",
+    "category": "Data management",
+    "pattern": "Worker search",
+    "challenge": "Search 100,000 synthetic accounts in a worker and load matching pages on demand.",
+    "guide": "Choose Find accounts to search the full index by number, name or region. Page through results with Next and Previous. The top search box filters the current page.",
+    "path": "examples/worker.json",
+    "theme": "light"
   }
 ]

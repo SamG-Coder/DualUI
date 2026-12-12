@@ -1,5 +1,13 @@
 // Example business logic lives in the consuming application. No data leaves this page.
 export function prepare(id, spec) {
+  if (id === "worker") {
+    const seeds=spec.items;
+    spec.items=Array.from({length:100},(_,i)=>{
+      const row=seeds[i%seeds.length];
+      return {...row,id:"account-"+i,title:row.title.split(" #")[0]+" #"+String(i).padStart(5,"0"),
+        values:{...row.values,orders:{number:i*43%197}}};
+    });
+  }
   if (id === "scale") {
     const seeds = spec.items;
     spec.items = Array.from({length:100000}, (_,i) => {
@@ -36,15 +44,76 @@ function download(rows) {
 }
 
 export function workflow(id,spec) {
-  let serial = 0;
+  let serial = 0, timer, worker, page=0, tick=0;
   const stage = (x,bucket) => {
     const {label,tone} = spec.views.find(v=>v.id===bucket);
     x.bucket = bucket;
     x.values.state = {label,tone};
   };
   return (event,app) => {
+    if (event.kind==="refresh") return app.notify("Local data is up to date");
+    if (event.kind==="reorder") return app.notify("Order updated");
     if (event.kind!=="command") return;
     const {action,values:v} = event;
+    if(action==="event"){
+      const record=app.item(event.item);
+      const {brief,...values}=v;
+      record.body=brief;
+      Object.assign(record.values,values);
+      app.upsert(record);
+      return app.notify("Saved "+record.title);
+    }
+    if(action==="xlsx"){
+      import("./xlsx.js").then(({pricingBook})=>{
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(pricingBook(spec,app));
+        a.download="pricing.xlsx";
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      }).catch(()=>app.notify("Could not export this workbook"));
+      return;
+    }
+    if(action==="stream"){
+      if(timer){
+        clearInterval(timer);
+        timer=null;
+        return app.notify("Live updates paused");
+      }
+      const update=()=>{
+        if(document.hidden) return;
+        tick++;
+        const items=structuredClone(spec.items);
+        items.forEach(({values},i)=>{
+          values.north.number+=Math.round(Math.sin(tick*.6+i)*19);
+          values.south.number+=Math.round(Math.cos(tick*.3+i)*16);
+        });
+        app.upsertMany(items);
+      };
+      update();
+      timer=setInterval(update,1000);
+      return app.notify("Updating both series every second");
+    }
+    if(id==="worker" && ["find","prev","next"].includes(action)){
+      if(!worker){
+        worker=new Worker(new URL("./accounts-worker.js",import.meta.url));
+        worker.onerror=()=>app.notify("Cannot search the account index");
+        worker.onmessage=({data})=>{
+          if(data.serial!==serial)return;
+          if(!data.total){
+            worker.terminate();
+            worker=null;
+            return app.notify("No accounts matched. Showing the previous page.");
+          }
+          page=data.current;
+          const {theme,density}=app.snapshot();
+          app.load({...spec,theme,density,items:data.items,views:[{...spec.views[0],label:"Accounts · "+(page+1)+" / "+data.pages}]});
+          app.notify(data.total.toLocaleString()+" matches · Page "+(page+1)+" of "+data.pages);
+        };
+      }
+      worker.postMessage({templates:spec.items.slice(0,12),serial:++serial,query:action==="find"?v.text:null,
+        page:action==="find"?0:page+(action==="prev"?-1:1)});
+      return;
+    }
     if (action==="credential") {
       delete v.password;
       return app.notify("Demo input discarded");

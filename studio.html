@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio · Dual UI</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<header>
+  <a href="./" class="brand"><img src="mark.svg" alt="">Dual UI</a><strong>Studio</strong>
+  <button id="undo" disabled>Undo</button>
+  <button id="download" class="primary" disabled>Save JSON</button>
+</header>
+<main>
+  <aside>
+    <label>Template<select id="template" disabled></select></label>
+    <div class="switch">
+      <button id="design" aria-pressed="true">Design</button>
+      <button id="source" aria-pressed="false">JSON</button>
+    </div>
+    <fieldset id="fields" disabled>
+      <label>Application name<input id="name" maxlength="80"></label>
+      <div class="pair">
+        <label>Theme<select id="theme"><option>light</option><option>plum</option><option>dark</option><option>forest</option><option>contrast</option><option>system</option></select></label>
+        <label>Density<select id="density"><option>comfortable</option><option>compact</option></select></label>
+      </div>
+      <label id="plot">Chart<select id="chart"><option>line</option><option>bar</option><option>donut</option><option>multi</option><option>stacked</option><option>scatter</option></select></label>
+      <label class="check"><input type="checkbox" id="allow">Drag to reorder records</label>
+      <label class="check"><input type="checkbox" id="dock">Dockable inspector</label>
+      <label>Arrange<select id="arrange"><option value="views">Navigation</option><option value="properties">Columns</option><option value="commands">Commands</option><option value="items">Records</option></select></label>
+      <div id="order"></div>
+    </fieldset>
+    <section id="code" hidden>
+      <textarea spellcheck="false" aria-label="Application JSON"></textarea>
+      <div class="pair"><button id="copy">Copy</button><button id="apply" class="primary">Apply JSON</button></div>
+    </section>
+    <output role="status">Loading renderer…</output>
+  </aside>
+  <section class="previewer">
+    <div class="tools">
+      <div class="switch" id="platform"><button value="auto" aria-pressed="true">Adaptive</button><button value="ios">iOS</button><button value="android">Android</button></div>
+      <button id="reset">Reset preview</button>
+    </div>
+    <div id="stage"><canvas aria-label="Interactive application preview"></canvas></div>
+    <p id="event" aria-live="polite">Preview actions stay local. Save JSON exports your design.</p>
+  </section>
+</main>
+</body>
+</html>
