@@ -1,0 +1,128 @@
+{
+  "name": "Directory",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search 100,000 records",
+  "views": [
+    {
+      "id": "all",
+      "label": "100,000 records",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "East",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Central",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "West",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Region"
+    },
+    {
+      "id": "metric",
+      "label": "Score"
+    },
+    {
+      "id": "extra",
+      "label": "Team"
+    }
+  ],
+  "commands": [
+    {
+      "id": "star",
+      "label": "Star",
+      "icon": "star",
+      "effect": {
+        "kind": "toggle_star"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "scale-1",
+      "bucket": "a",
+      "title": "Account",
+      "byline": "North region",
+      "meta": "84 pts",
+      "tone": "amber",
+      "body": "Generated locally from a small seed dataset.",
+      "values": {
+        "state": {
+          "label": "East",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 84,
+          "prefix": "",
+          "suffix": " pts"
+        },
+        "extra": "Studio"
+      }
+    },
+    {
+      "id": "scale-2",
+      "bucket": "b",
+      "title": "Account",
+      "byline": "Central region",
+      "meta": "62 pts",
+      "tone": "rose",
+      "body": "Generated locally from a small seed dataset.",
+      "values": {
+        "state": {
+          "label": "Central",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 62,
+          "prefix": "",
+          "suffix": " pts"
+        },
+        "extra": "Service"
+      }
+    },
+    {
+      "id": "scale-3",
+      "bucket": "c",
+      "title": "Account",
+      "byline": "West region",
+      "meta": "95 pts",
+      "tone": "green",
+      "body": "Generated locally from a small seed dataset.",
+      "values": {
+        "state": {
+          "label": "West",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 95,
+          "prefix": "",
+          "suffix": " pts"
+        },
+        "extra": "Sales"
+      }
+    }
+  ]
+}

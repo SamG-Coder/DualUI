@@ -1,0 +1,237 @@
+{
+  "name": "Orders",
+  "account": "Alex Morgan",
+  "presentation": "board",
+  "search_hint": "Search order fulfilment",
+  "views": [
+    {
+      "id": "all",
+      "label": "Order fulfilment",
+      "filter": "all",
+      "group": "Views",
+      "icon": "columns-3"
+    },
+    {
+      "id": "a",
+      "label": "Picking",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Packed",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Shipped",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Quantity"
+    },
+    {
+      "id": "extra",
+      "label": "Carrier"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Pack",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Packed",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Dispatch",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Shipped",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Rework",
+      "icon": "undo-2",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Picking",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "orders-1",
+      "bucket": "a",
+      "title": "Order 5208",
+      "byline": "Westline",
+      "meta": "14 units",
+      "tone": "indigo",
+      "body": "Two boxes. Include the dispatch note in the first box.",
+      "values": {
+        "state": {
+          "label": "Picking",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 14,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Express"
+      }
+    },
+    {
+      "id": "orders-2",
+      "bucket": "a",
+      "title": "Order 5210",
+      "byline": "Sunnyside",
+      "meta": "2 units",
+      "tone": "blue",
+      "body": "Deliver to the front desk.",
+      "values": {
+        "state": {
+          "label": "Picking",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Standard"
+      }
+    },
+    {
+      "id": "orders-3",
+      "bucket": "a",
+      "title": "Order 5214",
+      "byline": "Bright Desk",
+      "meta": "6 units",
+      "tone": "teal",
+      "body": "Consolidate the cables in the accessory pouch.",
+      "values": {
+        "state": {
+          "label": "Picking",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 6,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Express"
+      }
+    },
+    {
+      "id": "orders-4",
+      "bucket": "b",
+      "title": "Order 5192",
+      "byline": "Northwind",
+      "meta": "12 units",
+      "tone": "violet",
+      "body": "Ready at the loading bay.",
+      "values": {
+        "state": {
+          "label": "Packed",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 12,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Standard"
+      }
+    },
+    {
+      "id": "orders-5",
+      "bucket": "b",
+      "title": "Order 5197",
+      "byline": "Pine Works",
+      "meta": "40 units",
+      "tone": "amber",
+      "body": "One wrapped pallet awaiting collection.",
+      "values": {
+        "state": {
+          "label": "Packed",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 40,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Freight"
+      }
+    },
+    {
+      "id": "orders-6",
+      "bucket": "c",
+      "title": "Order 5177",
+      "byline": "Lake Office",
+      "meta": "3 units",
+      "tone": "rose",
+      "body": "Handed to the afternoon courier.",
+      "values": {
+        "state": {
+          "label": "Shipped",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 3,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": "Express"
+      }
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "name": "Quality",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search quality inspections",
+  "views": [
+    {
+      "id": "all",
+      "label": "Quality inspections",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Inspect",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Rework",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Released",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Batch"
+    },
+    {
+      "id": "extra",
+      "label": "Checks"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Rework",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Rework",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Release",
+      "icon": "check",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Released",
+            "tone": "teal"
+          },
+          "extra": {
+            "percent": 100
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Recheck",
+      "icon": "undo-2",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Inspect",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "quality-1",
+      "bucket": "a",
+      "title": "Panel alignment",
+      "byline": "Sofia Chen",
+      "meta": "B-120",
+      "tone": "teal",
+      "body": "Two edges are outside the agreed tolerance. Record the follow-up inspection.",
+      "values": {
+        "state": {
+          "label": "Inspect",
+          "tone": "blue"
+        },
+        "metric": "B-120",
+        "extra": {
+          "percent": 65
+        }
+      }
+    },
+    {
+      "id": "quality-2",
+      "bucket": "a",
+      "title": "Packaging marks",
+      "byline": "Theo Wang",
+      "meta": "B-121",
+      "tone": "violet",
+      "body": "All cartons carry the revised product label.",
+      "values": {
+        "state": {
+          "label": "Inspect",
+          "tone": "blue"
+        },
+        "metric": "B-121",
+        "extra": {
+          "percent": 100
+        }
+      }
+    },
+    {
+      "id": "quality-3",
+      "bucket": "a",
+      "title": "Surface finish",
+      "byline": "Olivia Reed",
+      "meta": "B-124",
+      "tone": "amber",
+      "body": "Check four remaining units in daylight.",
+      "values": {
+        "state": {
+          "label": "Inspect",
+          "tone": "blue"
+        },
+        "metric": "B-124",
+        "extra": {
+          "percent": 80
+        }
+      }
+    },
+    {
+      "id": "quality-4",
+      "bucket": "b",
+      "title": "Carton dimensions",
+      "byline": "Ethan Lewis",
+      "meta": "B-117",
+      "tone": "rose",
+      "body": "The vendor is replacing the first run of cartons.",
+      "values": {
+        "state": {
+          "label": "Rework",
+          "tone": "amber"
+        },
+        "metric": "B-117",
+        "extra": {
+          "percent": 40
+        }
+      }
+    },
+    {
+      "id": "quality-5",
+      "bucket": "c",
+      "title": "Print proof",
+      "byline": "Lin Park",
+      "meta": "B-109",
+      "tone": "green",
+      "body": "Colour and trim approved by the studio.",
+      "values": {
+        "state": {
+          "label": "Released",
+          "tone": "teal"
+        },
+        "metric": "B-109",
+        "extra": {
+          "percent": 100
+        }
+      }
+    }
+  ]
+}

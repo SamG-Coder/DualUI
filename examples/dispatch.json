@@ -1,0 +1,204 @@
+{
+  "name": "Dispatch",
+  "account": "Alex Morgan",
+  "presentation": "agenda",
+  "search_hint": "Search field dispatch",
+  "views": [
+    {
+      "id": "all",
+      "label": "Field dispatch",
+      "filter": "all",
+      "group": "Schedule",
+      "icon": "calendar-days"
+    },
+    {
+      "id": "a",
+      "label": "Crew A",
+      "icon": "calendar-days",
+      "tone": "blue",
+      "count": "total",
+      "group": "Crews"
+    },
+    {
+      "id": "b",
+      "label": "Crew B",
+      "icon": "calendar-days",
+      "tone": "amber",
+      "count": "total",
+      "group": "Crews"
+    },
+    {
+      "id": "c",
+      "label": "Crew C",
+      "icon": "calendar-days",
+      "tone": "teal",
+      "count": "total",
+      "group": "Crews"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Crew"
+    },
+    {
+      "id": "metric",
+      "label": "Time"
+    },
+    {
+      "id": "extra",
+      "label": "Zone"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Crew B",
+      "icon": "truck",
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Crew B",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Crew C",
+      "icon": "truck",
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Crew C",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Crew A",
+      "icon": "truck",
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Crew A",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "dispatch-1",
+      "bucket": "a",
+      "title": "Site survey",
+      "byline": "Civic Centre",
+      "meta": "08:30",
+      "tone": "blue",
+      "body": "Meet the facilities manager in reception.",
+      "values": {
+        "state": {
+          "label": "Crew A",
+          "tone": "blue"
+        },
+        "metric": "08:30",
+        "extra": "North"
+      }
+    },
+    {
+      "id": "dispatch-2",
+      "bucket": "a",
+      "title": "Furniture installation",
+      "byline": "Park House",
+      "meta": "10:00",
+      "tone": "teal",
+      "body": "Six workstations on level three.",
+      "values": {
+        "state": {
+          "label": "Crew A",
+          "tone": "blue"
+        },
+        "metric": "10:00",
+        "extra": "North"
+      }
+    },
+    {
+      "id": "dispatch-3",
+      "bucket": "a",
+      "title": "Cable labelling",
+      "byline": "Studio West",
+      "meta": "13:30",
+      "tone": "violet",
+      "body": "Apply the updated room numbers to wall ports.",
+      "values": {
+        "state": {
+          "label": "Crew A",
+          "tone": "blue"
+        },
+        "metric": "13:30",
+        "extra": "West"
+      }
+    },
+    {
+      "id": "dispatch-4",
+      "bucket": "b",
+      "title": "Printer setup",
+      "byline": "Station Road",
+      "meta": "09:00",
+      "tone": "amber",
+      "body": "Confirm the reception printer and test a sample page.",
+      "values": {
+        "state": {
+          "label": "Crew B",
+          "tone": "amber"
+        },
+        "metric": "09:00",
+        "extra": "West"
+      }
+    },
+    {
+      "id": "dispatch-5",
+      "bucket": "b",
+      "title": "Desk relocation",
+      "byline": "College House",
+      "meta": "14:30",
+      "tone": "rose",
+      "body": "The team is moving from level two to level four.",
+      "values": {
+        "state": {
+          "label": "Crew B",
+          "tone": "amber"
+        },
+        "metric": "14:30",
+        "extra": "South"
+      }
+    },
+    {
+      "id": "dispatch-6",
+      "bucket": "c",
+      "title": "Return collection",
+      "byline": "City Studio",
+      "meta": "11:30",
+      "tone": "green",
+      "body": "Collect two boxed monitors from the front desk.",
+      "values": {
+        "state": {
+          "label": "Crew C",
+          "tone": "teal"
+        },
+        "metric": "11:30",
+        "extra": "East"
+      }
+    }
+  ]
+}

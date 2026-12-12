@@ -1,0 +1,238 @@
+{
+  "name": "Leave",
+  "account": "Alex Morgan",
+  "presentation": "agenda",
+  "search_hint": "Search leave requests",
+  "views": [
+    {
+      "id": "all",
+      "label": "Leave requests",
+      "filter": "all",
+      "group": "Schedule",
+      "icon": "calendar-days"
+    },
+    {
+      "id": "a",
+      "label": "Requested",
+      "icon": "calendar-days",
+      "tone": "blue",
+      "count": "total",
+      "group": "Schedule"
+    },
+    {
+      "id": "b",
+      "label": "Approved",
+      "icon": "calendar-days",
+      "tone": "teal",
+      "count": "total",
+      "group": "Schedule"
+    },
+    {
+      "id": "c",
+      "label": "Declined",
+      "icon": "calendar-days",
+      "tone": "rose",
+      "count": "total",
+      "group": "Schedule"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Starts"
+    },
+    {
+      "id": "extra",
+      "label": "Duration"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Approve",
+      "icon": "check",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Approved",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Decline",
+      "icon": "x",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Declined",
+            "tone": "rose"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Reopen",
+      "icon": "rotate-ccw",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Requested",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "leave-1",
+      "bucket": "a",
+      "title": "Maya Patel",
+      "byline": "Product team",
+      "meta": "Jul 08",
+      "tone": "amber",
+      "body": "Coverage arranged with Daniel. Check the release calendar before confirming.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Jul 08",
+        "extra": {
+          "number": 4,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    },
+    {
+      "id": "leave-2",
+      "bucket": "a",
+      "title": "James Wilson",
+      "byline": "Finance",
+      "meta": "Jul 10",
+      "tone": "rose",
+      "body": "Month-end reporting will be complete before leave starts.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Jul 10",
+        "extra": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    },
+    {
+      "id": "leave-3",
+      "bucket": "a",
+      "title": "Olivia Reed",
+      "byline": "Operations",
+      "meta": "Jul 11",
+      "tone": "green",
+      "body": "The weekly roster needs an alternate supervisor.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": "Jul 11",
+        "extra": {
+          "number": 5,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    },
+    {
+      "id": "leave-4",
+      "bucket": "b",
+      "title": "Theo Wang",
+      "byline": "Research",
+      "meta": "Jul 14",
+      "tone": "indigo",
+      "body": "The interview schedule has been handed over.",
+      "values": {
+        "state": {
+          "label": "Approved",
+          "tone": "teal"
+        },
+        "metric": "Jul 14",
+        "extra": {
+          "number": 3,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    },
+    {
+      "id": "leave-5",
+      "bucket": "b",
+      "title": "Lin Park",
+      "byline": "Engineering",
+      "meta": "Jul 21",
+      "tone": "blue",
+      "body": "Team coverage confirmed.",
+      "values": {
+        "state": {
+          "label": "Approved",
+          "tone": "teal"
+        },
+        "metric": "Jul 21",
+        "extra": {
+          "number": 5,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    },
+    {
+      "id": "leave-6",
+      "bucket": "c",
+      "title": "Alex Morgan",
+      "byline": "Operations",
+      "meta": "Jul 11",
+      "tone": "teal",
+      "body": "The dates overlap with another supervisor. Reopen after arranging cover.",
+      "values": {
+        "state": {
+          "label": "Declined",
+          "tone": "rose"
+        },
+        "metric": "Jul 11",
+        "extra": {
+          "number": 2,
+          "prefix": "",
+          "suffix": " days"
+        }
+      }
+    }
+  ]
+}

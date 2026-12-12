@@ -1,0 +1,214 @@
+{
+  "name": "Documents",
+  "account": "Alex Morgan",
+  "presentation": "tree",
+  "search_hint": "Search document library",
+  "views": [
+    {
+      "id": "all",
+      "label": "Document library",
+      "filter": "all",
+      "group": "Folders",
+      "icon": "folders"
+    },
+    {
+      "id": "a",
+      "label": "Drafts",
+      "icon": "folder",
+      "tone": "blue",
+      "count": "total",
+      "group": "Folders"
+    },
+    {
+      "id": "b",
+      "label": "Review",
+      "icon": "folder",
+      "tone": "amber",
+      "count": "total",
+      "group": "Folders"
+    },
+    {
+      "id": "c",
+      "label": "Published",
+      "icon": "folder",
+      "tone": "teal",
+      "count": "total",
+      "group": "Folders"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Folder"
+    },
+    {
+      "id": "metric",
+      "label": "Version"
+    },
+    {
+      "id": "extra",
+      "label": "Format"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Submit",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Review",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Publish",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Published",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Revise",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Drafts",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "documents-1",
+      "bucket": "a",
+      "title": "Service agreement",
+      "byline": "Maya Patel",
+      "meta": "v1.4",
+      "tone": "amber",
+      "body": "The scope section has changed. Legal review is required before publication.",
+      "values": {
+        "state": {
+          "label": "Drafts",
+          "tone": "blue"
+        },
+        "metric": "v1.4",
+        "extra": "DOCX"
+      }
+    },
+    {
+      "id": "documents-2",
+      "bucket": "a",
+      "title": "Supplier checklist",
+      "byline": "Ethan Lewis",
+      "meta": "v2.0",
+      "tone": "rose",
+      "body": "Adds a contact for each delivery site and a review date.",
+      "values": {
+        "state": {
+          "label": "Drafts",
+          "tone": "blue"
+        },
+        "metric": "v2.0",
+        "extra": "XLSX"
+      }
+    },
+    {
+      "id": "documents-3",
+      "bucket": "b",
+      "title": "Vendor brief",
+      "byline": "Daniel Brooks",
+      "meta": "v1.1",
+      "tone": "green",
+      "body": "Prepared for the supplier panel. Confirm the named reviewers.",
+      "values": {
+        "state": {
+          "label": "Review",
+          "tone": "amber"
+        },
+        "metric": "v1.1",
+        "extra": "PDF"
+      }
+    },
+    {
+      "id": "documents-4",
+      "bucket": "b",
+      "title": "Brand guidelines",
+      "byline": "Lin Park",
+      "meta": "v3.2",
+      "tone": "indigo",
+      "body": "Updated colour swatches and minimum logo size.",
+      "values": {
+        "state": {
+          "label": "Review",
+          "tone": "amber"
+        },
+        "metric": "v3.2",
+        "extra": "PDF"
+      }
+    },
+    {
+      "id": "documents-5",
+      "bucket": "c",
+      "title": "Office handbook",
+      "byline": "Ava Nguyen",
+      "meta": "v4.0",
+      "tone": "blue",
+      "body": "Published for the current intake. Changes need a new draft.",
+      "values": {
+        "state": {
+          "label": "Published",
+          "tone": "teal"
+        },
+        "metric": "v4.0",
+        "extra": "PDF"
+      }
+    },
+    {
+      "id": "documents-6",
+      "bucket": "c",
+      "title": "Travel policy",
+      "byline": "Noah Clark",
+      "meta": "v2.6",
+      "tone": "teal",
+      "body": "Current reimbursement limits and claim instructions.",
+      "values": {
+        "state": {
+          "label": "Published",
+          "tone": "teal"
+        },
+        "metric": "v2.6",
+        "extra": "PDF"
+      }
+    }
+  ]
+}

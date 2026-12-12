@@ -1,0 +1,216 @@
+{
+  "name": "Incidents",
+  "account": "Alex Morgan",
+  "presentation": "board",
+  "search_hint": "Search incident response",
+  "views": [
+    {
+      "id": "all",
+      "label": "Incident response",
+      "filter": "all",
+      "group": "Views",
+      "icon": "columns-3"
+    },
+    {
+      "id": "a",
+      "label": "Reported",
+      "icon": "circle-dot",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Investigating",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Resolved",
+      "icon": "circle-check",
+      "tone": "green",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Impact"
+    },
+    {
+      "id": "extra",
+      "label": "Duration"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Investigate",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Investigating",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Resolve",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Resolved",
+            "tone": "green"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Reopen",
+      "icon": "undo-2",
+      "from": [
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Reported",
+            "tone": "rose"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "incidents-1",
+      "bucket": "a",
+      "title": "Delayed statements",
+      "byline": "Billing",
+      "meta": "High",
+      "tone": "indigo",
+      "body": "Monthly statement processing is behind schedule. The billing team is collecting affected account IDs.",
+      "values": {
+        "state": {
+          "label": "Reported",
+          "tone": "rose"
+        },
+        "metric": "High",
+        "extra": {
+          "number": 34,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "incidents-2",
+      "bucket": "a",
+      "title": "Search indexing lag",
+      "byline": "Catalogue",
+      "meta": "Medium",
+      "tone": "blue",
+      "body": "Yesterday’s products have yet to appear in search.",
+      "values": {
+        "state": {
+          "label": "Reported",
+          "tone": "rose"
+        },
+        "metric": "Medium",
+        "extra": {
+          "number": 12,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "incidents-3",
+      "bucket": "a",
+      "title": "Slow PDF previews",
+      "byline": "Documents",
+      "meta": "Low",
+      "tone": "teal",
+      "body": "Support received reports from the design team.",
+      "values": {
+        "state": {
+          "label": "Reported",
+          "tone": "rose"
+        },
+        "metric": "Low",
+        "extra": {
+          "number": 21,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "incidents-4",
+      "bucket": "b",
+      "title": "Queue backlog",
+      "byline": "Fulfilment",
+      "meta": "High",
+      "tone": "violet",
+      "body": "Operations has reassigned the afternoon shift.",
+      "values": {
+        "state": {
+          "label": "Investigating",
+          "tone": "amber"
+        },
+        "metric": "High",
+        "extra": {
+          "number": 46,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "incidents-5",
+      "bucket": "c",
+      "title": "Late notifications",
+      "byline": "Messaging",
+      "meta": "Low",
+      "tone": "amber",
+      "body": "Notifications are delivering on time again.",
+      "values": {
+        "state": {
+          "label": "Resolved",
+          "tone": "green"
+        },
+        "metric": "Low",
+        "extra": {
+          "number": 8,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    }
+  ]
+}

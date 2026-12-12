@@ -1,0 +1,225 @@
+{
+  "name": "Inventory",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search inventory control",
+  "views": [
+    {
+      "id": "all",
+      "label": "Inventory control",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Low",
+      "icon": "circle-dot",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Available",
+      "icon": "clock",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Empty",
+      "icon": "circle-check",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "In stock"
+    },
+    {
+      "id": "extra",
+      "label": "Minimum"
+    }
+  ],
+  "commands": [
+    {
+      "id": "receive",
+      "label": "Receive stock",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Receive",
+        "fields": [
+          {
+            "id": "units",
+            "label": "Units received",
+            "required": true,
+            "input": "positive"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "stock-1",
+      "bucket": "a",
+      "title": "Packing tape",
+      "byline": "Aisle A4",
+      "meta": "8 units",
+      "tone": "green",
+      "body": "Warehouse packs require one roll per shift.",
+      "values": {
+        "state": {
+          "label": "Low",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 8,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 24,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    },
+    {
+      "id": "stock-2",
+      "bucket": "a",
+      "title": "Barcode labels",
+      "byline": "Aisle B1",
+      "meta": "4 units",
+      "tone": "indigo",
+      "body": "Label printer consumables.",
+      "values": {
+        "state": {
+          "label": "Low",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 4,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 6,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    },
+    {
+      "id": "stock-3",
+      "bucket": "b",
+      "title": "Small cartons",
+      "byline": "Bay 12",
+      "meta": "420 units",
+      "tone": "blue",
+      "body": "For single product orders.",
+      "values": {
+        "state": {
+          "label": "Available",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 420,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 140,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    },
+    {
+      "id": "stock-4",
+      "bucket": "b",
+      "title": "Large cartons",
+      "byline": "Bay 14",
+      "meta": "152 units",
+      "tone": "teal",
+      "body": "For wholesale deliveries.",
+      "values": {
+        "state": {
+          "label": "Available",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 152,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 70,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    },
+    {
+      "id": "stock-5",
+      "bucket": "b",
+      "title": "Pallet wrap",
+      "byline": "Bay 03",
+      "meta": "26 units",
+      "tone": "violet",
+      "body": "Stock count confirmed this morning.",
+      "values": {
+        "state": {
+          "label": "Available",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 26,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 12,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    },
+    {
+      "id": "stock-6",
+      "bucket": "c",
+      "title": "Return sleeves",
+      "byline": "Aisle C2",
+      "meta": "0 units",
+      "tone": "amber",
+      "body": "The replenishment shipment is due today.",
+      "values": {
+        "state": {
+          "label": "Empty",
+          "tone": "rose"
+        },
+        "metric": {
+          "number": 0,
+          "prefix": "",
+          "suffix": " units"
+        },
+        "extra": {
+          "number": 30,
+          "prefix": "",
+          "suffix": " units"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "name": "Invoices",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search invoice matching",
+  "views": [
+    {
+      "id": "all",
+      "label": "Invoice matching",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Unmatched",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Disputed",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Matched",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Billed"
+    },
+    {
+      "id": "extra",
+      "label": "Expected"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Dispute",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Disputed",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "verify",
+      "label": "Match",
+      "icon": "check",
+      "from": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "move-a",
+      "label": "Reset",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Unmatched",
+            "tone": "blue"
+          }
+        }
+      }
+    },
+    {
+      "id": "correct",
+      "label": "Correct amount",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Save",
+        "fields": [
+          {
+            "id": "amount",
+            "label": "Corrected invoice amount",
+            "required": true,
+            "input": "positive"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "invoices-1",
+      "bucket": "a",
+      "title": "INV-2408",
+      "byline": "Studio North",
+      "meta": "$7700",
+      "tone": "violet",
+      "body": "The order excludes the delivery surcharge. Ask the vendor to check the extra line.",
+      "values": {
+        "state": {
+          "label": "Unmatched",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 7700,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 7200,
+          "prefix": "$",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "invoices-2",
+      "bucket": "a",
+      "title": "INV-2411",
+      "byline": "Paper Plane",
+      "meta": "$1260",
+      "tone": "amber",
+      "body": "All three line items agree with the purchase order.",
+      "values": {
+        "state": {
+          "label": "Unmatched",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 1260,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 1260,
+          "prefix": "$",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "invoices-3",
+      "bucket": "a",
+      "title": "INV-2413",
+      "byline": "Bright Desk",
+      "meta": "$980",
+      "tone": "rose",
+      "body": "Two installation visits were billed against one approved visit.",
+      "values": {
+        "state": {
+          "label": "Unmatched",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 980,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 880,
+          "prefix": "$",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "invoices-4",
+      "bucket": "b",
+      "title": "INV-2402",
+      "byline": "Coast Labs",
+      "meta": "$340",
+      "tone": "green",
+      "body": "Waiting on the vendor to confirm the credit.",
+      "values": {
+        "state": {
+          "label": "Disputed",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 340,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 300,
+          "prefix": "$",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "invoices-5",
+      "bucket": "c",
+      "title": "INV-2396",
+      "byline": "Westline",
+      "meta": "$5800",
+      "tone": "indigo",
+      "body": "The goods receipt and invoice agree.",
+      "values": {
+        "state": {
+          "label": "Matched",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 5800,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 5800,
+          "prefix": "$",
+          "suffix": ""
+        }
+      }
+    }
+  ]
+}

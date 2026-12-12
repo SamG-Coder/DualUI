@@ -1,0 +1,145 @@
+{
+  "name": "Imports",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search import review",
+  "views": [
+    {
+      "id": "all",
+      "label": "Import review",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Ready",
+      "icon": "circle-dot",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Duplicate",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Invalid",
+      "icon": "circle-check",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Code"
+    },
+    {
+      "id": "extra",
+      "label": "Check"
+    }
+  ],
+  "commands": [
+    {
+      "id": "import",
+      "label": "Import rows",
+      "icon": "plus",
+      "placement": "create",
+      "effect": {
+        "kind": "form",
+        "submit": "Review",
+        "fields": [
+          {
+            "id": "rows",
+            "label": "One code,name per line",
+            "required": true,
+            "input": "text",
+            "multiline": true,
+            "prefix": "P01,Packaging\nD05,Design\nD06,"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "import-1",
+      "bucket": "a",
+      "title": "Packaging",
+      "byline": "Batch 001",
+      "meta": "P01",
+      "tone": "rose",
+      "body": "Code P01 already exists in this batch. Try importing it again.",
+      "values": {
+        "state": {
+          "label": "Ready",
+          "tone": "teal"
+        },
+        "metric": "P01",
+        "extra": "Valid"
+      }
+    },
+    {
+      "id": "import-2",
+      "bucket": "a",
+      "title": "Shipping",
+      "byline": "Batch 001",
+      "meta": "S02",
+      "tone": "green",
+      "body": "Code S02 is ready to import.",
+      "values": {
+        "state": {
+          "label": "Ready",
+          "tone": "teal"
+        },
+        "metric": "S02",
+        "extra": "Valid"
+      }
+    },
+    {
+      "id": "import-3",
+      "bucket": "b",
+      "title": "Shipping",
+      "byline": "Batch 001",
+      "meta": "S02",
+      "tone": "indigo",
+      "body": "Code S02 appears twice.",
+      "values": {
+        "state": {
+          "label": "Duplicate",
+          "tone": "amber"
+        },
+        "metric": "S02",
+        "extra": "Duplicate"
+      }
+    },
+    {
+      "id": "import-4",
+      "bucket": "c",
+      "title": "Missing name",
+      "byline": "Batch 001",
+      "meta": "D04",
+      "tone": "blue",
+      "body": "The original row has no name.",
+      "values": {
+        "state": {
+          "label": "Invalid",
+          "tone": "rose"
+        },
+        "metric": "D04",
+        "extra": "Empty"
+      }
+    }
+  ]
+}

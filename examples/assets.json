@@ -1,0 +1,198 @@
+{
+  "name": "Assets",
+  "account": "Alex Morgan",
+  "presentation": "tree",
+  "search_hint": "Search asset register",
+  "views": [
+    {
+      "id": "all",
+      "label": "Asset register",
+      "filter": "all",
+      "group": "Folders",
+      "icon": "folders"
+    },
+    {
+      "id": "a",
+      "label": "In stock",
+      "icon": "folder",
+      "tone": "blue",
+      "count": "total",
+      "group": "Folders"
+    },
+    {
+      "id": "b",
+      "label": "Issued",
+      "icon": "folder",
+      "tone": "amber",
+      "count": "total",
+      "group": "Folders"
+    },
+    {
+      "id": "c",
+      "label": "Service",
+      "icon": "folder",
+      "tone": "teal",
+      "count": "total",
+      "group": "Folders"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Asset ID"
+    },
+    {
+      "id": "extra",
+      "label": "Site"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Issue",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Issued",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Service",
+      "icon": "check",
+      "from": [
+        "a",
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Service",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Restock",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "In stock",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "assets-1",
+      "bucket": "a",
+      "title": "Studio display",
+      "byline": "Design lab",
+      "meta": "MON-021",
+      "tone": "blue",
+      "body": "Calibrated and ready for issue.",
+      "values": {
+        "state": {
+          "label": "In stock",
+          "tone": "blue"
+        },
+        "metric": "MON-021",
+        "extra": "East"
+      }
+    },
+    {
+      "id": "assets-2",
+      "bucket": "a",
+      "title": "Travel laptop",
+      "byline": "Device pool",
+      "meta": "LAP-140",
+      "tone": "teal",
+      "body": "Includes its original power supply and travel case.",
+      "values": {
+        "state": {
+          "label": "In stock",
+          "tone": "blue"
+        },
+        "metric": "LAP-140",
+        "extra": "West"
+      }
+    },
+    {
+      "id": "assets-3",
+      "bucket": "a",
+      "title": "Conference tablet",
+      "byline": "Meeting rooms",
+      "meta": "TAB-010",
+      "tone": "violet",
+      "body": "Charging stand supplied.",
+      "values": {
+        "state": {
+          "label": "In stock",
+          "tone": "blue"
+        },
+        "metric": "TAB-010",
+        "extra": "North"
+      }
+    },
+    {
+      "id": "assets-4",
+      "bucket": "b",
+      "title": "Workstation",
+      "byline": "Engineering",
+      "meta": "WKS-086",
+      "tone": "amber",
+      "body": "Allocated to the build team.",
+      "values": {
+        "state": {
+          "label": "Issued",
+          "tone": "amber"
+        },
+        "metric": "WKS-086",
+        "extra": "East"
+      }
+    },
+    {
+      "id": "assets-5",
+      "bucket": "c",
+      "title": "Label printer",
+      "byline": "Warehouse",
+      "meta": "PRN-033",
+      "tone": "rose",
+      "body": "The service desk has ordered a replacement roller.",
+      "values": {
+        "state": {
+          "label": "Service",
+          "tone": "teal"
+        },
+        "metric": "PRN-033",
+        "extra": "South"
+      }
+    }
+  ]
+}

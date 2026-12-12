@@ -1,0 +1,217 @@
+{
+  "name": "Audit",
+  "account": "Alex Morgan",
+  "presentation": "agenda",
+  "search_hint": "Search audit review",
+  "views": [
+    {
+      "id": "all",
+      "label": "Audit review",
+      "filter": "all",
+      "group": "Schedule",
+      "icon": "calendar-days"
+    },
+    {
+      "id": "a",
+      "label": "Unreviewed",
+      "icon": "calendar-days",
+      "tone": "blue",
+      "count": "total",
+      "group": "Schedule"
+    },
+    {
+      "id": "b",
+      "label": "Flagged",
+      "icon": "calendar-days",
+      "tone": "amber",
+      "count": "total",
+      "group": "Schedule"
+    },
+    {
+      "id": "c",
+      "label": "Cleared",
+      "icon": "calendar-days",
+      "tone": "teal",
+      "count": "total",
+      "group": "Schedule"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Time"
+    },
+    {
+      "id": "extra",
+      "label": "Record"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Flag",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Flagged",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Clear",
+      "icon": "check",
+      "from": [
+        "a",
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Cleared",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Revisit",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Unreviewed",
+            "tone": "blue"
+          }
+        }
+      }
+    },
+    {
+      "id": "note",
+      "label": "Add review note",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Append",
+        "fields": [
+          {
+            "id": "note",
+            "label": "Review note",
+            "required": true,
+            "input": "text",
+            "multiline": true
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "audit-1",
+      "bucket": "a",
+      "title": "Payment terms edited",
+      "byline": "Maya Patel",
+      "meta": "09:03",
+      "tone": "violet",
+      "body": "Payment terms changed from 30 to 45 days. The original order is unchanged in this review.",
+      "values": {
+        "state": {
+          "label": "Unreviewed",
+          "tone": "blue"
+        },
+        "metric": "09:03",
+        "extra": "PO-712"
+      }
+    },
+    {
+      "id": "audit-2",
+      "bucket": "a",
+      "title": "Delivery address changed",
+      "byline": "Alex Morgan",
+      "meta": "09:28",
+      "tone": "amber",
+      "body": "The destination was switched to the east office.",
+      "values": {
+        "state": {
+          "label": "Unreviewed",
+          "tone": "blue"
+        },
+        "metric": "09:28",
+        "extra": "SO-566"
+      }
+    },
+    {
+      "id": "audit-3",
+      "bucket": "a",
+      "title": "Quote revised",
+      "byline": "Sofia Chen",
+      "meta": "10:42",
+      "tone": "rose",
+      "body": "The annual service fee was updated after the customer meeting.",
+      "values": {
+        "state": {
+          "label": "Unreviewed",
+          "tone": "blue"
+        },
+        "metric": "10:42",
+        "extra": "Q-245"
+      }
+    },
+    {
+      "id": "audit-4",
+      "bucket": "b",
+      "title": "Exception approved",
+      "byline": "Daniel Brooks",
+      "meta": "11:01",
+      "tone": "green",
+      "body": "The reviewer requested a second opinion.",
+      "values": {
+        "state": {
+          "label": "Flagged",
+          "tone": "amber"
+        },
+        "metric": "11:01",
+        "extra": "EX-103"
+      }
+    },
+    {
+      "id": "audit-5",
+      "bucket": "c",
+      "title": "Period closed",
+      "byline": "James Wilson",
+      "meta": "12:30",
+      "tone": "indigo",
+      "body": "Month-end reporting is complete.",
+      "values": {
+        "state": {
+          "label": "Cleared",
+          "tone": "teal"
+        },
+        "metric": "12:30",
+        "extra": "RP-026"
+      }
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "name": "Renewals",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search subscriptions",
+  "views": [
+    {
+      "id": "all",
+      "label": "Subscriptions",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "Expiring",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Review",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Renewed",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Seats"
+    },
+    {
+      "id": "extra",
+      "label": "Expires"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Negotiate",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Review",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Renew",
+      "icon": "check",
+      "from": [
+        "a",
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Renewed",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Revisit",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Expiring",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "renewals-1",
+      "bucket": "a",
+      "title": "Westline",
+      "byline": "Sofia Chen",
+      "meta": "145 seats",
+      "tone": "indigo",
+      "body": "The customer wants the same headcount but a single annual invoice.",
+      "values": {
+        "state": {
+          "label": "Expiring",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 145,
+          "prefix": "",
+          "suffix": " seats"
+        },
+        "extra": "Jul 01"
+      }
+    },
+    {
+      "id": "renewals-2",
+      "bucket": "a",
+      "title": "Pine Works",
+      "byline": "Daniel Brooks",
+      "meta": "32 seats",
+      "tone": "blue",
+      "body": "An additional team is joining next quarter.",
+      "values": {
+        "state": {
+          "label": "Expiring",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 32,
+          "prefix": "",
+          "suffix": " seats"
+        },
+        "extra": "Jul 07"
+      }
+    },
+    {
+      "id": "renewals-3",
+      "bucket": "a",
+      "title": "Bright Desk",
+      "byline": "Lin Park",
+      "meta": "8 seats",
+      "tone": "teal",
+      "body": "Small business plan. Confirm the billing contact before renewal.",
+      "values": {
+        "state": {
+          "label": "Expiring",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 8,
+          "prefix": "",
+          "suffix": " seats"
+        },
+        "extra": "Jul 15"
+      }
+    },
+    {
+      "id": "renewals-4",
+      "bucket": "b",
+      "title": "Lake Office",
+      "byline": "Sofia Chen",
+      "meta": "210 seats",
+      "tone": "violet",
+      "body": "The client has requested revised volume pricing.",
+      "values": {
+        "state": {
+          "label": "Review",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 210,
+          "prefix": "",
+          "suffix": " seats"
+        },
+        "extra": "Jul 22"
+      }
+    },
+    {
+      "id": "renewals-5",
+      "bucket": "c",
+      "title": "Harbour Studio",
+      "byline": "Ava Nguyen",
+      "meta": "54 seats",
+      "tone": "amber",
+      "body": "Contract countersigned for another twelve months.",
+      "values": {
+        "state": {
+          "label": "Renewed",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 54,
+          "prefix": "",
+          "suffix": " seats"
+        },
+        "extra": "Aug 05"
+      }
+    }
+  ]
+}

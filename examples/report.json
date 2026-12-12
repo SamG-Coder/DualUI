@@ -1,0 +1,213 @@
+{
+  "name": "Reports",
+  "account": "Alex Morgan",
+  "presentation": "records",
+  "search_hint": "Search report export",
+  "views": [
+    {
+      "id": "all",
+      "label": "Report export",
+      "filter": "all",
+      "group": "Views",
+      "icon": "table-2"
+    },
+    {
+      "id": "a",
+      "label": "East",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Central",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "West",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Region"
+    },
+    {
+      "id": "metric",
+      "label": "Revenue"
+    },
+    {
+      "id": "extra",
+      "label": "Orders"
+    }
+  ],
+  "commands": [
+    {
+      "id": "export",
+      "label": "Export CSV",
+      "icon": "download",
+      "placement": "create"
+    }
+  ],
+  "items": [
+    {
+      "id": "report-1",
+      "bucket": "a",
+      "title": "East retail",
+      "byline": "Sales",
+      "meta": "$16400",
+      "tone": "green",
+      "body": "Quarterly sales from the retail channel.",
+      "values": {
+        "state": {
+          "label": "East",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 16400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 48,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "report-2",
+      "bucket": "a",
+      "title": "East direct",
+      "byline": "Sales",
+      "meta": "$9100",
+      "tone": "indigo",
+      "body": "Quarterly sales from direct accounts.",
+      "values": {
+        "state": {
+          "label": "East",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 9100,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 19,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "report-3",
+      "bucket": "b",
+      "title": "Central retail",
+      "byline": "Sales",
+      "meta": "$38200",
+      "tone": "blue",
+      "body": "Results after returns.",
+      "values": {
+        "state": {
+          "label": "Central",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 38200,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 127,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "report-4",
+      "bucket": "b",
+      "title": "Central direct",
+      "byline": "Sales",
+      "meta": "$23800",
+      "tone": "teal",
+      "body": "Results from wholesale customers.",
+      "values": {
+        "state": {
+          "label": "Central",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 23800,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 37,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "report-5",
+      "bucket": "c",
+      "title": "West retail",
+      "byline": "Sales",
+      "meta": "$17500",
+      "tone": "violet",
+      "body": "Quarterly retail revenue.",
+      "values": {
+        "state": {
+          "label": "West",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 17500,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 55,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    },
+    {
+      "id": "report-6",
+      "bucket": "c",
+      "title": "West direct",
+      "byline": "Sales",
+      "meta": "$26400",
+      "tone": "amber",
+      "body": "Quarterly revenue from the direct channel.",
+      "values": {
+        "state": {
+          "label": "West",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 26400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "number": 62,
+          "prefix": "",
+          "suffix": ""
+        }
+      }
+    }
+  ]
+}

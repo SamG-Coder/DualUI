@@ -1,0 +1,281 @@
+{
+  "name": "Projects",
+  "account": "Alex Morgan",
+  "search_hint": "Search tasks",
+  "views": [
+    {
+      "id": "active",
+      "label": "In progress",
+      "group": "Tasks",
+      "icon": "layers",
+      "count": "total"
+    },
+    {
+      "id": "done",
+      "label": "Completed",
+      "group": "Tasks",
+      "icon": "circle-check",
+      "count": "total"
+    }
+  ],
+  "commands": [
+    {
+      "id": "add",
+      "label": "New task",
+      "icon": "plus",
+      "placement": "create",
+      "effect": {
+        "kind": "form",
+        "submit": "Create",
+        "fields": [
+          {
+            "id": "title",
+            "label": "Title",
+            "required": true
+          },
+          {
+            "id": "notes",
+            "label": "Notes",
+            "multiline": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "complete",
+      "label": "Complete",
+      "icon": "check",
+      "effect": {
+        "kind": "move",
+        "to": "done",
+        "set": {"status":{"label":"Done","tone":"green"},"progress":{"percent":100}}
+      }
+    },
+    {
+      "id": "reopen",
+      "label": "Reopen",
+      "icon": "undo",
+      "effect": {
+        "kind": "move",
+        "to": "active",
+        "set": {"status":{"label":"Reopened","tone":"amber"},"progress":{"percent":0}}
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "alpha",
+      "bucket": "active",
+      "title": "Review typography",
+      "byline": "Sofia Chen",
+      "meta": "Today",
+      "tone": "violet",
+      "body": "Check the type scale across screen sizes.\n\nReview the spacing around headings and confirm long titles wrap on compact devices.",
+      "values": {
+        "status": {
+          "label": "In review",
+          "tone": "violet"
+        },
+        "due": "Jun 22",
+        "progress": {
+          "percent": 85
+        }
+      }
+    },
+    {
+      "id": "beta",
+      "bucket": "active",
+      "title": "Prepare research brief",
+      "byline": "James Wilson",
+      "meta": "Friday",
+      "tone": "amber",
+      "body": "Summarise the most common requests from pilot teams. Bring three questions for our next customer interview.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 26",
+        "progress": {
+          "percent": 62
+        }
+      }
+    },
+    {
+      "id": "gamma",
+      "bucket": "done",
+      "title": "Schedule design review",
+      "byline": "Maya Patel",
+      "meta": "Monday",
+      "body": "Reserve a room for twelve people.",
+      "values": {
+        "status": {
+          "label": "Done",
+          "tone": "green"
+        },
+        "due": "Jun 16",
+        "progress": {
+          "percent": 100
+        }
+      }
+    },
+    {
+      "id": "t0",
+      "bucket": "active",
+      "title": "Audit focus order",
+      "byline": "Maya Patel",
+      "tone": "rose",
+      "body": "Test keyboard navigation in both the two-pane and three-pane layouts. Check the first and last records in each collection.",
+      "values": {
+        "status": {
+          "label": "At risk",
+          "tone": "amber"
+        },
+        "due": "Jun 21",
+        "progress": {
+          "percent": 54
+        }
+      }
+    },
+    {
+      "id": "t1",
+      "bucket": "active",
+      "title": "Build colour palette",
+      "byline": "Lin Park",
+      "tone": "blue",
+      "body": "Collect colour tokens from the new design system and check contrast in the release theme.",
+      "values": {
+        "status": {
+          "label": "In review",
+          "tone": "violet"
+        },
+        "due": "Jun 29",
+        "progress": {
+          "percent": 78
+        }
+      }
+    },
+    {
+      "id": "t2",
+      "bucket": "active",
+      "title": "Write release notes",
+      "byline": "Daniel Brooks",
+      "tone": "teal",
+      "body": "Collect key changes from the release branch and draft a short summary for customers.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 30",
+        "progress": {
+          "percent": 28
+        }
+      }
+    },
+    {
+      "id": "t3",
+      "bucket": "active",
+      "title": "Plan pilot rollout",
+      "byline": "Olivia Reed",
+      "tone": "indigo",
+      "body": "Confirm the pilot group, support contacts and the plan for collecting feedback.",
+      "values": {
+        "status": {
+          "label": "In review",
+          "tone": "violet"
+        },
+        "due": "Jun 24",
+        "progress": {
+          "percent": 90
+        }
+      }
+    },
+    {
+      "id": "t4",
+      "bucket": "active",
+      "title": "Review search logs",
+      "byline": "Ethan Lewis",
+      "tone": "green",
+      "body": "Identify common queries with no results. Group them by intent and recommend improvements.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 28",
+        "progress": {
+          "percent": 32
+        }
+      }
+    },
+    {
+      "id": "t5",
+      "bucket": "active",
+      "title": "Map user journeys",
+      "byline": "Ava Nguyen",
+      "tone": "blue",
+      "body": "Compare the onboarding journeys on phones and desktop. Flag high-friction steps.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 29",
+        "progress": {
+          "percent": 43
+        }
+      }
+    },
+    {
+      "id": "t6",
+      "bucket": "active",
+      "title": "Review translations",
+      "byline": "Theo Wang",
+      "tone": "violet",
+      "body": "Confirm our language coverage for the next release.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 25",
+        "progress": {
+          "percent": 68
+        }
+      }
+    },
+    {
+      "id": "t7",
+      "bucket": "active",
+      "title": "Finalise handover",
+      "byline": "Amelia Ross",
+      "tone": "rose",
+      "body": "Confirm ownership for ongoing maintenance and prioritise outstanding documentation.",
+      "values": {
+        "status": {
+          "label": "On track",
+          "tone": "teal"
+        },
+        "due": "Jun 30",
+        "progress": {
+          "percent": 19
+        }
+      }
+    }
+  ],
+  "properties": [
+    {
+      "id": "status",
+      "label": "Status"
+    },
+    {
+      "id": "due",
+      "label": "Due date"
+    },
+    {
+      "id": "progress",
+      "label": "Progress"
+    }
+  ]
+}

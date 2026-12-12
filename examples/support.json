@@ -1,0 +1,239 @@
+{
+  "name": "Support",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search support desk",
+  "views": [
+    {
+      "id": "all",
+      "label": "Support desk",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Open",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Escalated",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Resolved",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Priority"
+    },
+    {
+      "id": "extra",
+      "label": "Wait"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Escalate",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Escalated",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Resolve",
+      "icon": "check",
+      "from": [
+        "a",
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Resolved",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Reopen",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Open",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "support-1",
+      "bucket": "a",
+      "title": "Duplicate invoices",
+      "byline": "Harbour Studio",
+      "meta": "Urgent",
+      "tone": "green",
+      "body": "Two invoices show the same order reference. Route this to the billing lead before the customer runs payroll.",
+      "values": {
+        "state": {
+          "label": "Open",
+          "tone": "blue"
+        },
+        "metric": "Urgent",
+        "extra": {
+          "number": 88,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "support-2",
+      "bucket": "a",
+      "title": "Import stalls at 92%",
+      "byline": "Pine Works",
+      "meta": "High",
+      "tone": "indigo",
+      "body": "The import stops on the final group of invoices. The customer has supplied a sample file.",
+      "values": {
+        "state": {
+          "label": "Open",
+          "tone": "blue"
+        },
+        "metric": "High",
+        "extra": {
+          "number": 45,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "support-3",
+      "bucket": "a",
+      "title": "Update billing email",
+      "byline": "Atlas Design",
+      "meta": "Low",
+      "tone": "blue",
+      "body": "The customer wants next month’s receipt sent to the new office.",
+      "values": {
+        "state": {
+          "label": "Open",
+          "tone": "blue"
+        },
+        "metric": "Low",
+        "extra": {
+          "number": 18,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "support-4",
+      "bucket": "a",
+      "title": "New office location",
+      "byline": "Coast Labs",
+      "meta": "Normal",
+      "tone": "teal",
+      "body": "Confirm the address change before the next dispatch.",
+      "values": {
+        "state": {
+          "label": "Open",
+          "tone": "blue"
+        },
+        "metric": "Normal",
+        "extra": {
+          "number": 7,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "support-5",
+      "bucket": "b",
+      "title": "Missing export field",
+      "byline": "Vista Systems",
+      "meta": "High",
+      "tone": "violet",
+      "body": "The finance team needs cost centres in its monthly report.",
+      "values": {
+        "state": {
+          "label": "Escalated",
+          "tone": "amber"
+        },
+        "metric": "High",
+        "extra": {
+          "number": 72,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    },
+    {
+      "id": "support-6",
+      "bucket": "c",
+      "title": "Wrong print margin",
+      "byline": "Northwind",
+      "meta": "Low",
+      "tone": "amber",
+      "body": "The updated print preset fixed the margin.",
+      "values": {
+        "state": {
+          "label": "Resolved",
+          "tone": "teal"
+        },
+        "metric": "Low",
+        "extra": {
+          "number": 0,
+          "prefix": "",
+          "suffix": " min"
+        }
+      }
+    }
+  ]
+}

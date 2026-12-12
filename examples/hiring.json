@@ -1,0 +1,214 @@
+{
+  "name": "Hiring",
+  "account": "Alex Morgan",
+  "presentation": "board",
+  "search_hint": "Search recruitment",
+  "views": [
+    {
+      "id": "all",
+      "label": "Recruitment",
+      "filter": "all",
+      "group": "Views",
+      "icon": "columns-3"
+    },
+    {
+      "id": "a",
+      "label": "Screen",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Interview",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Offer",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Role"
+    },
+    {
+      "id": "extra",
+      "label": "Source"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Interview",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Interview",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Offer",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Offer",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Revisit",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Screen",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "hiring-1",
+      "bucket": "a",
+      "title": "Zoe Carter",
+      "byline": "Product team",
+      "meta": "Designer",
+      "tone": "violet",
+      "body": "Portfolio review is complete. Schedule a panel discussion.",
+      "values": {
+        "state": {
+          "label": "Screen",
+          "tone": "blue"
+        },
+        "metric": "Designer",
+        "extra": "Referral"
+      }
+    },
+    {
+      "id": "hiring-2",
+      "bucket": "a",
+      "title": "Owen Reed",
+      "byline": "Operations",
+      "meta": "Planner",
+      "tone": "amber",
+      "body": "Discuss experience with multi-site scheduling.",
+      "values": {
+        "state": {
+          "label": "Screen",
+          "tone": "blue"
+        },
+        "metric": "Planner",
+        "extra": "Direct"
+      }
+    },
+    {
+      "id": "hiring-3",
+      "bucket": "a",
+      "title": "Jules Tan",
+      "byline": "Engineering",
+      "meta": "Engineer",
+      "tone": "rose",
+      "body": "Candidate is available on Thursday.",
+      "values": {
+        "state": {
+          "label": "Screen",
+          "tone": "blue"
+        },
+        "metric": "Engineer",
+        "extra": "Direct"
+      }
+    },
+    {
+      "id": "hiring-4",
+      "bucket": "b",
+      "title": "Sam Miller",
+      "byline": "Service team",
+      "meta": "Analyst",
+      "tone": "green",
+      "body": "Panel feedback is ready for review.",
+      "values": {
+        "state": {
+          "label": "Interview",
+          "tone": "amber"
+        },
+        "metric": "Analyst",
+        "extra": "Agency"
+      }
+    },
+    {
+      "id": "hiring-5",
+      "bucket": "b",
+      "title": "Casey Lim",
+      "byline": "Finance",
+      "meta": "Accountant",
+      "tone": "indigo",
+      "body": "Second conversation scheduled for next week.",
+      "values": {
+        "state": {
+          "label": "Interview",
+          "tone": "amber"
+        },
+        "metric": "Accountant",
+        "extra": "Direct"
+      }
+    },
+    {
+      "id": "hiring-6",
+      "bucket": "c",
+      "title": "Riley Hall",
+      "byline": "Design team",
+      "meta": "Researcher",
+      "tone": "blue",
+      "body": "The offer is with the candidate.",
+      "values": {
+        "state": {
+          "label": "Offer",
+          "tone": "teal"
+        },
+        "metric": "Researcher",
+        "extra": "Referral"
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "name": "Budgets",
+  "account": "Alex Morgan",
+  "presentation": "dashboard",
+  "search_hint": "Search budget monitor",
+  "views": [
+    {
+      "id": "all",
+      "label": "Budget monitor",
+      "filter": "all",
+      "group": "Views",
+      "icon": "chart-no-axes-column"
+    },
+    {
+      "id": "a",
+      "label": "Healthy",
+      "icon": "circle-dot",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Watch",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "At limit",
+      "icon": "circle-check",
+      "tone": "rose",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Limit"
+    },
+    {
+      "id": "extra",
+      "label": "Used"
+    },
+    {
+      "id": "spent",
+      "label": "Spent"
+    }
+  ],
+  "commands": [
+    {
+      "id": "spend",
+      "label": "Record expense",
+      "icon": "square-pen",
+      "placement": "detail",
+      "effect": {
+        "kind": "form",
+        "submit": "Post",
+        "fields": [
+          {
+            "id": "amount",
+            "label": "Expense in whole dollars",
+            "required": true,
+            "input": "positive"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "budgets-1",
+      "bucket": "a",
+      "title": "Product research",
+      "byline": "Maya Patel",
+      "meta": "$20000",
+      "tone": "amber",
+      "body": "Customer interviews, incentives and testing facilities.",
+      "values": {
+        "state": {
+          "label": "Healthy",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 20000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "percent": 68
+        },
+        "spent": {
+          "number": 13600,
+          "prefix": "$"
+        }
+      }
+    },
+    {
+      "id": "budgets-2",
+      "bucket": "a",
+      "title": "Service operations",
+      "byline": "Ava Nguyen",
+      "meta": "$32000",
+      "tone": "rose",
+      "body": "Vendor support and implementation services.",
+      "values": {
+        "state": {
+          "label": "Healthy",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 32000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "percent": 72
+        },
+        "spent": {
+          "number": 23040,
+          "prefix": "$"
+        }
+      }
+    },
+    {
+      "id": "budgets-3",
+      "bucket": "b",
+      "title": "Events",
+      "byline": "Daniel Brooks",
+      "meta": "$10000",
+      "tone": "green",
+      "body": "Conference fees and venue deposits.",
+      "values": {
+        "state": {
+          "label": "Watch",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 10000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "percent": 92
+        },
+        "spent": {
+          "number": 9200,
+          "prefix": "$"
+        }
+      }
+    },
+    {
+      "id": "budgets-4",
+      "bucket": "b",
+      "title": "Hardware",
+      "byline": "James Wilson",
+      "meta": "$50000",
+      "tone": "indigo",
+      "body": "Refresh programme for remote offices.",
+      "values": {
+        "state": {
+          "label": "Watch",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 50000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "percent": 85
+        },
+        "spent": {
+          "number": 42500,
+          "prefix": "$"
+        }
+      }
+    },
+    {
+      "id": "budgets-5",
+      "bucket": "c",
+      "title": "Training",
+      "byline": "Sofia Chen",
+      "meta": "$8000",
+      "tone": "blue",
+      "body": "Allocated funds have been exhausted.",
+      "values": {
+        "state": {
+          "label": "At limit",
+          "tone": "rose"
+        },
+        "metric": {
+          "number": 8000,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": {
+          "percent": 100
+        },
+        "spent": {
+          "number": 8000,
+          "prefix": "$"
+        }
+      }
+    }
+  ]
+}

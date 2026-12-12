@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>Dual UI examples</title>
+  <link rel="icon" href="mark.svg">
+  <style>
+    * {box-sizing:border-box}
+    html,body {height:100%;margin:0;overflow:hidden;overscroll-behavior:none;font:14px system-ui,sans-serif;color:#172541;background:#f5f7fb}
+    body {display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+    header {background:#fff;display:flex;align-items:center;gap:14px;padding:9px 18px;min-height:54px;border-bottom:1px solid #dce3f0}
+    a {text-decoration:none;color:#1557b8;font-weight:600}
+    a:hover {text-decoration:underline}
+    select,button {font:inherit;min-height:36px;border:1px solid #d8deeb;background:white;color:inherit;padding:4px 9px;border-radius:7px;cursor:pointer}
+    button:hover,select:hover {background:#edf3ff}
+    select:focus-visible,button:focus-visible {outline:2px solid #2564d9}
+    #example {max-width:235px;font-weight:600}
+    #source {margin-left:auto}
+    main {position:relative;flex:1;min-height:0}
+    canvas {position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+    output {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;line-height:1.6}
+    output img {width:min(680px,90vw);max-height:54vh;object-fit:contain;border:1px solid #dce3f0;border-radius:12px}
+    [hidden] {display:none}
+    dialog {max-width:min(440px,92vw);border:1px solid #dae2f0;padding:25px;border-radius:18px;color:inherit;line-height:1.55}
+    dialog::backdrop{background:#09163570}
+    dialog h2 {margin:0}
+    dialog small {color:#52657c}
+    #close{float:right}
+    @media(max-width:780px){header{gap:6px;padding:5px 8px;min-height:50px}#source,#density,#reset{display:none}#example{flex:1;min-width:0}#theme{max-width:105px}select,button{font-size:13px;min-height:40px;padding:2px 4px}header a{font-size:0}header a:before{content:'←';font-size:24px;padding:3px}#help{min-width:40px}}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./" aria-label="All examples">← Examples</a>
+    <select id="example" aria-label="Example"></select>
+    <a id="source" target="_blank" rel="noopener">Source ↗</a>
+    <select id="theme" aria-label="Theme">
+      <option value="light">Light</option><option value="dark">Dark</option>
+      <option value="forest">Forest</option><option value="plum">Plum</option>
+      <option value="contrast">High contrast</option><option value="system">System</option>
+    </select>
+    <select id="density" aria-label="Row density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+    <button id="reset">Reset</button><button id="help">Try it</button>
+  </header>
+  <main><canvas aria-label="Dual UI application"></canvas><output role="status">Starting Dual UI…</output></main>
+  <dialog><button id="close">Close</button><h2></h2><p></p><small>All data is fictional. Changes last until you reload this page.</small>
+    <p><a id="details">View example source ↗</a> &nbsp; <a id="restart" href="">Reset example</a></p>
+  </dialog>
+  <script type="module" src="demo.js"></script>
+</body>
+</html>

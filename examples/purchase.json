@@ -1,0 +1,238 @@
+{
+  "name": "Procurement",
+  "account": "Alex Morgan",
+  "presentation": "board",
+  "search_hint": "Search purchase orders",
+  "views": [
+    {
+      "id": "all",
+      "label": "Purchase orders",
+      "filter": "all",
+      "group": "Views",
+      "icon": "columns-3"
+    },
+    {
+      "id": "a",
+      "label": "Requested",
+      "icon": "circle-dot",
+      "tone": "blue",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "b",
+      "label": "Ordered",
+      "icon": "clock",
+      "tone": "amber",
+      "count": "total",
+      "group": "Views"
+    },
+    {
+      "id": "c",
+      "label": "Received",
+      "icon": "circle-check",
+      "tone": "teal",
+      "count": "total",
+      "group": "Views"
+    }
+  ],
+  "properties": [
+    {
+      "id": "state",
+      "label": "Status"
+    },
+    {
+      "id": "metric",
+      "label": "Total"
+    },
+    {
+      "id": "extra",
+      "label": "PO number"
+    }
+  ],
+  "commands": [
+    {
+      "id": "move-b",
+      "label": "Order",
+      "icon": "arrow-right",
+      "from": [
+        "a"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "b",
+        "set": {
+          "state": {
+            "label": "Ordered",
+            "tone": "amber"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-c",
+      "label": "Receive",
+      "icon": "check",
+      "from": [
+        "b"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "c",
+        "set": {
+          "state": {
+            "label": "Received",
+            "tone": "teal"
+          }
+        }
+      }
+    },
+    {
+      "id": "move-a",
+      "label": "Return",
+      "icon": "undo-2",
+      "from": [
+        "b",
+        "c"
+      ],
+      "effect": {
+        "kind": "move",
+        "to": "a",
+        "set": {
+          "state": {
+            "label": "Requested",
+            "tone": "blue"
+          }
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "purchase-1",
+      "bucket": "a",
+      "title": "Ergonomic chairs",
+      "byline": "Facilities",
+      "meta": "$4200",
+      "tone": "rose",
+      "body": "Twelve workstations require new chairs. Confirm the supplier schedule before ordering.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 4200,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-701"
+      }
+    },
+    {
+      "id": "purchase-2",
+      "bucket": "a",
+      "title": "Meeting room panels",
+      "byline": "Technology",
+      "meta": "$2400",
+      "tone": "green",
+      "body": "Four panels and mounting kits.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 2400,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-704"
+      }
+    },
+    {
+      "id": "purchase-3",
+      "bucket": "a",
+      "title": "Wire shelving",
+      "byline": "Logistics",
+      "meta": "$720",
+      "tone": "indigo",
+      "body": "For the west warehouse.",
+      "values": {
+        "state": {
+          "label": "Requested",
+          "tone": "blue"
+        },
+        "metric": {
+          "number": 720,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-711"
+      }
+    },
+    {
+      "id": "purchase-4",
+      "bucket": "b",
+      "title": "Standing desks",
+      "byline": "Facilities",
+      "meta": "$6900",
+      "tone": "blue",
+      "body": "Supplier confirmed delivery next Tuesday.",
+      "values": {
+        "state": {
+          "label": "Ordered",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 6900,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-688"
+      }
+    },
+    {
+      "id": "purchase-5",
+      "bucket": "b",
+      "title": "USB docks",
+      "byline": "Technology",
+      "meta": "$1800",
+      "tone": "teal",
+      "body": "Ten units for new hires.",
+      "values": {
+        "state": {
+          "label": "Ordered",
+          "tone": "amber"
+        },
+        "metric": {
+          "number": 1800,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-694"
+      }
+    },
+    {
+      "id": "purchase-6",
+      "bucket": "c",
+      "title": "Office stationery",
+      "byline": "Operations",
+      "meta": "$236",
+      "tone": "violet",
+      "body": "Received and counted by reception.",
+      "values": {
+        "state": {
+          "label": "Received",
+          "tone": "teal"
+        },
+        "metric": {
+          "number": 236,
+          "prefix": "$",
+          "suffix": ""
+        },
+        "extra": "PO-672"
+      }
+    }
+  ]
+}
