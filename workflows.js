@@ -45,6 +45,10 @@ export function workflow(id,spec) {
   return (event,app) => {
     if (event.kind!=="command") return;
     const {action,values:v} = event;
+    if (action==="credential") {
+      delete v.password;
+      return app.notify("Demo input discarded");
+    }
     if (action==="export") {
       download(app.rows());
       return;
@@ -79,6 +83,15 @@ export function workflow(id,spec) {
     if (!item) return;
     const {metric,extra}=item.values;
     switch(action) {
+      case "configure":
+        item.values.threshold={percent:Number(v.percent)};
+        item.values.channel=v.route;
+        Object.assign(item.values,{mode:v.mode,start:v.start,limit:{number:Number(v.limit)},time:v.time,enabled:v.enabled});
+        item.values.active=v.enabled==="true"?{label:"Active",tone:"teal"}:{label:"Paused",tone:"slate"};
+        item.body=v.mode+" · "+v.route+"\nStarts "+v.start+" at "+v.time+
+          "\nMaximum alerts per day "+v.limit+"\n\nThis rule runs in memory. No notifications are sent.";
+        app.upsert(item);
+        return app.notify("Preferences updated");
       case "contact":
         item.title=v.title.trim();
         item.byline=v.byline.trim();

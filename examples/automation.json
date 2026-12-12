@@ -1,0 +1,311 @@
+{
+  "name": "Alerts",
+  "account": "Alex Morgan",
+  "theme": "forest",
+  "search_hint": "Search alert preferences",
+  "views": [
+    {
+      "id": "all",
+      "label": "Alert preferences",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "group0",
+      "label": "Operations",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "blue"
+    },
+    {
+      "id": "group1",
+      "label": "Sales",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "teal"
+    },
+    {
+      "id": "group2",
+      "label": "Finance",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "violet"
+    }
+  ],
+  "properties": [
+    {
+      "id": "threshold",
+      "label": "Threshold"
+    },
+    {
+      "id": "channel",
+      "label": "Route"
+    },
+    {
+      "id": "active",
+      "label": "State"
+    },
+    {
+      "id": "mode",
+      "label": "Schedule"
+    },
+    {
+      "id": "limit",
+      "label": "Daily limit"
+    },
+    {
+      "id": "start",
+      "label": "Start date"
+    },
+    {
+      "id": "time",
+      "label": "Time"
+    },
+    {
+      "id": "enabled",
+      "label": "Enabled"
+    }
+  ],
+  "items": [
+    {
+      "id": "automation-1",
+      "title": "Capacity warning",
+      "tone": "blue",
+      "meta": "Cap",
+      "byline": "Operations",
+      "bucket": "group0",
+      "values": {
+        "threshold": {
+          "percent": 70
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    },
+    {
+      "id": "automation-2",
+      "title": "Quota reminder",
+      "tone": "teal",
+      "meta": "Quo",
+      "byline": "Sales",
+      "bucket": "group1",
+      "values": {
+        "threshold": {
+          "percent": 75
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    },
+    {
+      "id": "automation-3",
+      "title": "Exception summary",
+      "tone": "violet",
+      "meta": "Exc",
+      "byline": "Finance",
+      "bucket": "group2",
+      "values": {
+        "threshold": {
+          "percent": 80
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    },
+    {
+      "id": "automation-4",
+      "title": "Delivery delay",
+      "tone": "amber",
+      "meta": "Del",
+      "byline": "Operations",
+      "bucket": "group0",
+      "values": {
+        "threshold": {
+          "percent": 85
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    },
+    {
+      "id": "automation-5",
+      "title": "Renewal notice",
+      "tone": "rose",
+      "meta": "Ren",
+      "byline": "Sales",
+      "bucket": "group1",
+      "values": {
+        "threshold": {
+          "percent": 90
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    },
+    {
+      "id": "automation-6",
+      "title": "Approval overdue",
+      "tone": "indigo",
+      "meta": "App",
+      "byline": "Finance",
+      "bucket": "group2",
+      "values": {
+        "threshold": {
+          "percent": 95
+        },
+        "channel": "Email",
+        "active": {
+          "label": "Active",
+          "tone": "teal"
+        },
+        "enabled": "true",
+        "mode": "Daily",
+        "start": "2027-01-01",
+        "limit": {
+          "number": 3
+        },
+        "time": "09:00"
+      },
+      "body": "Configure delivery preferences for this alert. All changes stay in this demonstration."
+    }
+  ],
+  "commands": [
+    {
+      "id": "configure",
+      "label": "Configure",
+      "icon": "sliders-horizontal",
+      "effect": {
+        "kind": "form",
+        "fields": [
+          {
+            "id": "enabled",
+            "input": "switch",
+            "label": "Notifications",
+            "prefix": "true",
+            "property": "enabled"
+          },
+          {
+            "id": "percent",
+            "input": "slider",
+            "label": "Threshold (%)",
+            "prefix": "80",
+            "min": 1,
+            "max": 100,
+            "property": "threshold"
+          },
+          {
+            "id": "route",
+            "input": "select",
+            "label": "Delivery",
+            "options": [
+              "Email",
+              "Inbox",
+              "Push"
+            ],
+            "prefix": "Email",
+            "required": true,
+            "property": "channel"
+          },
+          {
+            "id": "mode",
+            "input": "radio",
+            "label": "Schedule",
+            "options": [
+              "Immediate",
+              "Daily",
+              "Weekly"
+            ],
+            "prefix": "Daily",
+            "required": true,
+            "property": "mode"
+          },
+          {
+            "id": "limit",
+            "input": "stepper",
+            "min": 1,
+            "max": 12,
+            "label": "Maximum alerts per day",
+            "prefix": "3",
+            "property": "limit"
+          },
+          {
+            "id": "start",
+            "input": "date",
+            "label": "Start date",
+            "prefix": "2027-01-01",
+            "required": true,
+            "property": "start"
+          },
+          {
+            "id": "time",
+            "input": "time",
+            "label": "Delivery time",
+            "prefix": "09:00",
+            "required": true,
+            "property": "time"
+          }
+        ],
+        "submit": "Apply"
+      }
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "name": "Insights",
+  "account": "Alex Morgan",
+  "theme": "dark",
+  "search_hint": "Search demand trends",
+  "views": [
+    {
+      "id": "all",
+      "label": "Demand trends",
+      "filter": "all",
+      "icon": "layout-dashboard",
+      "group": "Workspace"
+    },
+    {
+      "id": "group0",
+      "label": "Direct",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "blue"
+    },
+    {
+      "id": "group1",
+      "label": "Partners",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "teal"
+    },
+    {
+      "id": "group2",
+      "label": "Online",
+      "icon": "circle-dot",
+      "count": "total",
+      "group": "Teams",
+      "tone": "violet"
+    }
+  ],
+  "properties": [
+    {
+      "id": "orders",
+      "label": "Orders"
+    },
+    {
+      "id": "returns",
+      "label": "Returns"
+    },
+    {
+      "id": "delivery",
+      "label": "Delivery"
+    }
+  ],
+  "items": [
+    {
+      "id": "traffic-1",
+      "title": "January",
+      "tone": "blue",
+      "meta": "Jan",
+      "byline": "Direct",
+      "bucket": "group0",
+      "values": {
+        "orders": {
+          "number": 2910,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 20,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 90
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-2",
+      "title": "February",
+      "tone": "teal",
+      "meta": "Feb",
+      "byline": "Partners",
+      "bucket": "group1",
+      "values": {
+        "orders": {
+          "number": 4110,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 39,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 97
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-3",
+      "title": "March",
+      "tone": "violet",
+      "meta": "Mar",
+      "byline": "Online",
+      "bucket": "group2",
+      "values": {
+        "orders": {
+          "number": 3650,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 21,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 93
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-4",
+      "title": "April",
+      "tone": "amber",
+      "meta": "Apr",
+      "byline": "Direct",
+      "bucket": "group0",
+      "values": {
+        "orders": {
+          "number": 6400,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 40,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 100
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-5",
+      "title": "May",
+      "tone": "rose",
+      "meta": "May",
+      "byline": "Partners",
+      "bucket": "group1",
+      "values": {
+        "orders": {
+          "number": 5380,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 22,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 96
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-6",
+      "title": "June",
+      "tone": "indigo",
+      "meta": "Jun",
+      "byline": "Online",
+      "bucket": "group2",
+      "values": {
+        "orders": {
+          "number": 6170,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 41,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 92
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-7",
+      "title": "July",
+      "tone": "blue",
+      "meta": "Jul",
+      "byline": "Direct",
+      "bucket": "group0",
+      "values": {
+        "orders": {
+          "number": 6690,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 23,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 99
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-8",
+      "title": "August",
+      "tone": "teal",
+      "meta": "Aug",
+      "byline": "Partners",
+      "bucket": "group1",
+      "values": {
+        "orders": {
+          "number": 5880,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 42,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 95
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-9",
+      "title": "September",
+      "tone": "violet",
+      "meta": "Sep",
+      "byline": "Online",
+      "bucket": "group2",
+      "values": {
+        "orders": {
+          "number": 9180,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 24,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 91
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-10",
+      "title": "October",
+      "tone": "amber",
+      "meta": "Oct",
+      "byline": "Direct",
+      "bucket": "group0",
+      "values": {
+        "orders": {
+          "number": 8150,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 43,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 98
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-11",
+      "title": "November",
+      "tone": "rose",
+      "meta": "Nov",
+      "byline": "Partners",
+      "bucket": "group1",
+      "values": {
+        "orders": {
+          "number": 9570,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 25,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 94
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    },
+    {
+      "id": "traffic-12",
+      "title": "December",
+      "tone": "indigo",
+      "meta": "Dec",
+      "byline": "Online",
+      "bucket": "group2",
+      "values": {
+        "orders": {
+          "number": 11120,
+          "prefix": "",
+          "suffix": ""
+        },
+        "returns": {
+          "number": 44,
+          "prefix": "",
+          "suffix": ""
+        },
+        "delivery": {
+          "percent": 90
+        }
+      },
+      "body": "Review the monthly delivery rate alongside orders and returns. Reconcile any volume spikes with promotions before arranging extra capacity."
+    }
+  ],
+  "commands": [],
+  "chart": {
+    "metric": "orders",
+    "kind": "line"
+  }
+}

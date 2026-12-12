@@ -13,7 +13,11 @@ export interface View {
   tone?: Tone;
 }
 export interface Field {
-  input?: "text" | "positive" | "email";
+  input?: "text" | "positive" | "email" | "password" | "slider" | "stepper" | "switch" | "checkbox" | "radio" | "select" | "date" | "time";
+  property?: string;
+  options?: string[];
+  min?: number;
+  max?: number;
   id: string;
   label: string;
   required?: boolean;
@@ -48,7 +52,10 @@ export interface Item {
   values?: Record<string, Value>;
   deck?: {name:string; brand:string; slides: {title:string; subtitle:string}[]};
 }
+export type ChartKind = "line" | "bar" | "donut";
 export interface AppSpec {
+  chart?: {metric:string; kind?: ChartKind};
+  grid?: {editable?: string[]};
   theme?: Theme;
   density?: Density;
   presentation?: Presentation;
@@ -60,10 +67,17 @@ export interface AppSpec {
   commands?: Command[];
   items?: Item[];
 }
-export type DualEvent = {kind:"navigate"; view:string}
+export type DualEvent = {kind:"edit"; items:string[]}
+  | {kind:"navigate"; view:string}
   | {kind:"open"; item:string}
   | {kind:"command"; action:string; item:string|null; values:Record<string,string>};
 export interface Snapshot {
+  reducedMotion:boolean;
+  checked:number;
+  columns:string[];
+  columnWidths:Record<string,number>;
+  chart: ChartKind|null;
+  metric: string|null;
   theme: Theme;
   density: Density;
   presentation: Presentation;
@@ -83,6 +97,7 @@ export interface Snapshot {
   frames: number;
 }
 export interface Host {
+  setReducedMotion(value?:boolean):void;
   setTheme(theme: Theme):void;
   setDensity(density: Density):void;
   item(id:string): Item|null;
@@ -94,11 +109,13 @@ export interface Host {
   destroy():void;
 }
 export interface Options {
+  reducedMotion?:boolean;
   theme?: Theme;
   density?: Density;
   platform?: Platform;
   preview?: boolean;
   onEvent?: (event:DualEvent,app:Host)=>void;
 }
+export function preload():Promise<unknown>;
 export function mount(canvas:HTMLCanvasElement,spec:AppSpec,options?:Options):Promise<Host>;
 
