@@ -201,9 +201,11 @@ fn large_list_only_prepares_visible_rows() {
             )),
             ..Default::default()
         };
-        let _ = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             app.show(ui);
         });
+        // This layout-only test has no GPU texture consumer.
+        output.textures_delta.clear();
         assert!((1..=12).contains(&app.rows_painted()));
     }
 }

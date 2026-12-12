@@ -101,9 +101,11 @@ fn every_example_renders_across_breakpoints_and_themes() {
                 )),
                 ..Default::default()
             };
-            let out = ctx.run_ui(input, |ui| {
+            let mut out = ctx.run_ui(input, |ui| {
                 app.show(ui);
             });
+            // The headless renderer stops at CPU tessellation.
+            out.textures_delta.clear();
             assert!(app.rows_painted() > 0, "no rows for {id} at {w}");
             assert!(!ctx.tessellate(out.shapes, out.pixels_per_point).is_empty());
             assert_eq!(app.session.selected().unwrap().id, selected);

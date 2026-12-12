@@ -52,9 +52,10 @@ fn main() -> Result<(), String> {
                 ..Default::default()
             };
             let start = Instant::now();
-            let out = ctx.run_ui(input, |ui| {
+            let mut out = ctx.run_ui(input, |ui| {
                 app.show(ui);
             });
+            out.textures_delta.clear();
             black_box(ctx.tessellate(out.shapes, out.pixels_per_point));
             if n >= 50 {
                 times.push(start.elapsed().as_secs_f64() * 1000.);
